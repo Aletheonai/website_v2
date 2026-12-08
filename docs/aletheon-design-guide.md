@@ -1,0 +1,207 @@
+# Aletheon design guide
+
+The design system of aletheon.ai (the consulting home page `/` and the Eon product page `/eon/`). It shares its palette
+and type with the Eon platform (`Eid-travel/hotel-reservation-confirmation/static/css/palette.css` and `tokens.css`), so
+the website and the product look like one company.
+
+| What | Where |
+|---|---|
+| Tokens, type, shared component classes | `src/styles/index.css` |
+| Font files and licence | `src/assets/fonts/` (Instrument Sans, SIL OFL), `src/styles/instrument-sans.css` |
+| Legal pages (plain HTML) | `privacy-policy.html`, `terms-of-service.html`, `src/styles/legal.css` |
+| Header, footer, logo | `src/app/components/Navigation.tsx`, `Footer.tsx`, `BrandLogo.tsx` |
+| Section wrapper | `src/app/components/Section.tsx` |
+| Links between pages | `src/app/links.ts`, `src/app/useInPageLinks.ts` |
+
+## 1. Principles
+
+1. **Corporate, calm, typographic.** A confident grid, generous whitespace, 1px hairlines, flat surfaces. Think of a
+   top-tier consultancy site, with a product page as crisp as the platform.
+2. **Real product as proof.** The Eon call screen (a scripted replay) is the main visual. No stock illustration.
+3. **Less text.** Short headlines, short intros, one idea per card. Numbers and concrete nouns over claims.
+4. **One palette.** Royal for action, deep ink for dark surfaces, gold as a rare accent, neutral greys for everything
+   else, four status colours that keep their meaning.
+5. **No AI-generated tells.** No radial glows, gradient meshes, animated beams, glassmorphism, "New" pill badges,
+   gradient text, emoji, blobs, decorative icon tiles on every card, scroll fade-ins on every block, or thin weight-300
+   headlines.
+6. **Accessible by default.** WCAG AA contrast, visible focus, keyboard reachable, `prefers-reduced-motion` respected,
+   semantic headings, alt text, 360px to 1440px+.
+
+## 2. Colour tokens
+
+Defined once in `@theme` (`src/styles/index.css`); each becomes Tailwind utilities (`bg-royal`, `text-muted`,
+`border-line`…). Never write a raw hex in a component. Hex below for reference.
+
+### Brand and surfaces
+
+| Token | Hex | Role |
+|---|---|---|
+| `royal` | #3b1a7a | Primary button, links, focus ring, selected state, the agent's name |
+| `royal-hover` | #35196b | Hover of a royal fill |
+| `royal-soft` | #f3f1f7 | A selected row or a count behind royal text. Rarely; never a section background |
+| `menu` | #1a1238 | Deep ink: dark bands, the footer, the call screen's menu |
+| `menu-text` | #c8c6cf | Body text on `menu` (10.5:1) |
+| `menu-faint` | #9a97a7 | Fine print and labels on `menu` (6.2:1) |
+| `menu-line` | #352e50 | Hairlines on `menu` |
+| `gold` | #ae8128 | Accent only (see 2.3) |
+| `page` | #ffffff | Default background |
+| `ivory` | #f7f5f0 | Alternate sections (website only) |
+| `pane` | #f7f7f8 | Panels, table header bands, the call screen's bars |
+| `well` | #f5f5f7 | The well behind the call's checks |
+| `line` | #e6e6ea | Hairlines, card borders |
+| `line-strong` | #cdcdd4 | Field and secondary-button borders |
+| `text` | #16161a | Headings and body |
+| `muted` | #4f4f52 | Leads, second lines, inactive nav (7.5:1 on ivory) |
+| `faint` | #6e6e71 | Fine print, times (≥4.6:1 on page, pane, ivory) |
+
+### Status
+
+| Family | Mark | Soft fill | Text on light | Meaning |
+|---|---|---|---|---|
+| Confirmed | `ok` #2b63c9 | `ok-soft` #e6ecf9 | `ok-ink` #2754a6 | Confirmed, done, written back |
+| Needs a person | `attn` #e3a52e, alone `attn-strong` #c27f00 | `attn-soft` #faefd9 | `attn-ink` #725623 | Mismatch, follow-up, review |
+| Failed | `err` #d13c33 | `err-soft` #f9e8e7 | `err-ink` #99312c | Technical failure, form error |
+| Pending | `neutral` #7c7c7f | `neutral-soft` #efeff0 | `muted` | Scheduled, in progress, no answer |
+
+Rules: blue is confirmed (there is no green). A mark colour (`ok`, `attn`, `err`, `neutral`) is never text: text uses
+the `-ink` variant. Status is never colour alone: always an icon and a word.
+
+### 2.3 Gold
+
+Gold marks *where you are* and *what is live*: the current nav item (a 2px rule), a live dot during a call, one thin
+rule per section at most, an "In production" mark. It is never a status, never a button, never body text on a light
+background (3.5:1). On `menu` it may be text (5:1).
+
+### Legacy aliases (temporary)
+
+`purple`, `purple-deep`, `violet`, `blue`, `lavender`, `mist`, `paper`, `ink`, `ink-soft` still exist in a marked block
+in `index.css` so the old components build. Do not use them; delete the block once grep finds none.
+
+## 3. Type
+
+**Instrument Sans**, self-hosted, variable 400–700 (upright and italic). No weight below 400. Headings 500 with tight
+tracking; card titles 600; body 400.
+
+| Utility (size) | Class (size + colour) | Size | Line / tracking / weight | Use |
+|---|---|---|---|---|
+| `text-display` | `.h-display` | 40 → 72px | 1.03 / −0.035em / 500 | The page's h1, once |
+| `text-title` | `.h-section` | 30 → 48px | 1.08 / −0.03em / 500 | Section h2 |
+| `text-heading` | `.h-card` | 20px | 1.3 / −0.012em / 600 | Card and column h3 |
+| `text-lead` | `.lead` (muted, max 40rem) | 18 → 21px | 1.5 | Intro under a headline |
+| `text-body` | body default | 16px | 1.6 | Paragraphs |
+| `text-small` | `.fine` (faint) | 14px | 1.5 | Captions, fine print, footer |
+| `text-label` | `.eyebrow` (uppercase, muted) | 12px | 1.4 / +0.08em / 600 | Labels over headings, column titles |
+| `text-stat` | `.stat` (tabular) | 36 → 56px | 1 / −0.04em / 500 | Big numbers |
+
+Sizes in the arrows grow with the window from 360px to 1440px (`clamp` with a rem part, so browser zoom still works).
+Headings use `text-wrap: balance`. Keep lines under ~70 characters.
+
+## 4. Space and grid
+
+- Container: `.shell` (max 1280px; side padding 20px, 32px from 768px, 40px from 1280px).
+- Grid: 12 columns from `md`, `gap-x-8` (32px); single column on phones. Typical splits: 5/7 (headline / content),
+  4/8, 6/6, 3×4 for three cards.
+- Sections: `.section` (64px → 120px vertical padding) or `.section-tight` (48px → 80px). Or use the `<Section>`
+  component: `<Section id="…" tone="page|ivory|pane|dark" tight divided labelledBy="…">`.
+- Alternate `page` and `ivory` backgrounds; use `divided` (a hairline) when two page-toned sections meet. One dark
+  (`on-dark`) band per page at most, plus the footer.
+- Spacing steps: 4, 8, 12, 16, 24, 32, 40, 56, 80px. Heading → lead 24px; lead → content 40–56px.
+- Header: fixed, 64px; `html` has `scroll-padding-top: 5.5rem` so anchors land below it. A page without a full-bleed
+  hero gives `<main>` `pt-16`.
+
+## 5. Components
+
+### Buttons (`.btn` + one variant)
+
+| Class | Look | Use |
+|---|---|---|
+| `.btn-primary` | Royal fill, white text | The one main action of a view ("Book a call") |
+| `.btn-secondary` | White, `line-strong` border, text colour | Second action |
+| `.btn-ghost` | Royal words, underline on hover | Inline "See how it works →" |
+| `.btn-light` | White fill, ink text | Main action on `on-dark` |
+| `.btn-on-dark` | White outline | Second action on `on-dark` |
+
+Sizes: default 44px; `.btn-sm` 36px (header); `.btn-lg` 48px (mobile full-width). Radius 4px (`rounded-control`).
+Sentence case, a verb first, ≤ 3 words. One primary per view.
+
+### Fields
+
+`.field-label` above, `.field` (44px min, `line-strong` border, 4px radius; focus: royal border + soft royal ring),
+`.field-error` below in `err-ink`, with `aria-invalid="true"` and `aria-describedby` on the field. Placeholders are
+examples, never the label.
+
+### Cards and lists
+
+- `.card`: white, 1px `line` border, square corners, no shadow, 24px → 32px padding.
+- `.hairlines` on a list: rows separated by hairlines (one above the first, one below the last). Prefer this to cards
+  for three or more parallel items.
+- `.rule` (hairline `<hr>`), `.rule-gold` (32×2px gold rule, at most one per section).
+- No icon tile on every card. An icon only when it carries meaning (a status, a channel).
+
+### Status marks
+
+`<span class="status status-ok"><CheckIcon/> Confirmed</span>`; also `status-attn`, `status-err`, `status-pending`.
+Round (999px): the only rounded shapes besides live dots. Icons 14px (lucide `Check`, `AlertTriangle`, `X`, `Clock`).
+
+### Live dot
+
+`<span class="live-dot is-live" />`: 8px gold dot; `is-live` adds a soft ping (off with reduced motion). Pair it with
+a word ("Live", "On a call").
+
+### Header and footer
+
+- Header: white bar, logo left, links (Approach, Eon, Results, Clients, Contact), "Book a call" (royal, small). A
+  hairline appears once the page scrolls. The current page or section gets a 2px gold rule and `aria-current`. Below
+  1024px a full-screen menu (focus kept inside, Escape closes, focus returns to the toggle).
+- Footer: `on-dark`, logo and one line, four columns (Company, Eon, Contact, Legal) with `.eyebrow` titles, a
+  `menu-line` hairline above the copyright.
+- Logo: `<BrandLogo tone="royal|white" className="h-6" />` (the PNG used as a mask, filled with a token).
+
+### Links between pages
+
+Write full paths with the helpers in `src/app/links.ts`: `homeHref('contact')` → `/#contact`,
+`eonHref('demo')` → `/eon/#demo`. `useInPageLinks()` (call it once per page) scrolls smoothly when the link points at
+the current page and leaves other links to the browser; arriving with a hash, it lands on the section.
+
+Home section ids linked from elsewhere: `approach`, `impact` (Results), `testimonials` (Clients), `contact`.
+Eon section ids: `overview`, `demo`, `how-it-works`, `capabilities`, `integrations`, `languages`, `use-cases`,
+`safeguards`, `rollout`, `contact-cta`.
+
+## 6. Motion
+
+- Motion responds to the user: hover colour (200ms), a menu opening, a tab switch (300ms), the call replay playing.
+- Easing `ease-standard` (`cubic-bezier(0.2, 0.7, 0.2, 1)`). Durations 200 / 300 / 500ms; nothing loops except a live
+  mark during a call.
+- No scroll-triggered fade-ins on blocks. At most one entrance on the first screen.
+- Everything respects `prefers-reduced-motion: reduce` (no animation, final state shown).
+
+## 7. Depth and shape
+
+Lines, never shadows. Surfaces are square; controls 4px; only status marks and live dots are round. No gradients,
+blur or translucency.
+
+## 8. Copy rules
+
+- Section headline ≤ 8 words. Intro ≤ 25 words. Card text ≤ 15 words. No paragraph over 3 lines on desktop.
+- Sentence case everywhere (headings, buttons, nav). No exclamation marks.
+- Plain, specific words. Numbers and concrete nouns ("36 languages", "writes the result back") over claims.
+- Banned: revolutionary, seamless, cutting-edge, unlock, empower, leverage, game-changing, next-gen, supercharge,
+  effortless, world-class.
+- Aletheon is a consulting company (Align, Prepare, Operate). Eon is its phone agent, its first product.
+- Facts about Eon come from the product documents only. Calls are not recorded; the written conversation is kept.
+
+## 9. Disclosure
+
+- Never name vendors or systems (no booking-platform or telephony-provider names). Say "your CRM" or "your booking
+  system".
+- Never name clients in Eon copy. Demo calls use fictional names (Atlas Travel, Cedar Travel, Hotel Marlowe,
+  Hotel Altamar).
+- Client logos and testimonials appear only where the client agreed, on the home page.
+
+## 10. Accessibility checklist
+
+- Text ≥ 4.5:1 (large ≥ 3:1); the token pairs above pass. Never gold text on a light background.
+- Focus: 2px royal outline, 3px offset; white on `on-dark`. Never remove it.
+- One `h1` per page; sections are `<section>` with `aria-labelledby` their `h2`.
+- Skip link (`.skip-link`) to `#main` on every page.
+- Touch targets ≥ 44px. Icons that carry meaning have text; decorative ones `aria-hidden`.

@@ -1,154 +1,211 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
-import { scrollToSection } from '@/utils/scroll';
 import { BrandLogo } from './BrandLogo';
+import { contactEmail, eonHref, homeHref } from '../links';
 
-export function Navigation() {
+type Page = 'home' | 'eon';
+
+type NavItem = {
+  label: string;
+  /** A section of the home page… */
+  section?: string;
+  /** …or a page of its own. */
+  page?: Page;
+};
+
+/** Home page section ids the header links to. Phase B keeps these ids on the home page sections. */
+const navItems: NavItem[] = [
+  { label: 'Approach', section: 'approach' },
+  { label: 'Eon', page: 'eon' },
+  { label: 'Results', section: 'impact' },
+  { label: 'Clients', section: 'testimonials' },
+  { label: 'Contact', section: 'contact' },
+];
+
+const hrefFor = (item: NavItem) => (item.page === 'eon' ? eonHref() : homeHref(item.section));
+
+type NavigationProps = {
+  /** Which page the header sits on: marks the current page and scopes the section tracking. */
+  current?: Page;
+};
+
+export function Navigation({ current = 'home' }: NavigationProps) {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('hero');
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('');
+  const headerRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    let ticking = false;
-
-    const handleScroll = () => {
-      if (ticking) return;
-      ticking = true;
-
-      window.requestAnimationFrame(() => {
-        setIsScrolled(window.scrollY > 20);
-        const sections = ['hero', 'services', 'impact', 'clients', 'testimonials', 'contact'];
-        const current = sections.find((section) => {
-          const element = document.getElementById(section);
-          if (!element) return false;
-          const rect = element.getBoundingClientRect();
-          return rect.top <= 100 && rect.bottom >= 100;
-        });
-        if (current) setActiveSection(current);
-        ticking = false;
-      });
-    };
-
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setIsScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // On the home page, the section crossing a thin band just above the middle of the window is "where you are".
   useEffect(() => {
-    document.body.style.overflow = isMobileMenuOpen ? 'hidden' : '';
+    if (current !== 'home') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
+        }
+      },
+      { rootMargin: '-40% 0px -55% 0px' }
+    );
+    document.querySelectorAll('main section[id]').forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [current]);
+
+  // Mobile menu: lock the page behind it, close on Escape or when the window grows to the desktop header,
+  // keep Tab inside the header while it is open, and give focus back to the toggle when it closes.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    document.body.style.overflow = 'hidden';
+    const header = headerRef.current;
+    header?.querySelector<HTMLElement>('#mobile-menu a')?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsMenuOpen(false);
+        toggleRef.current?.focus();
+        return;
+      }
+      if (e.key !== 'Tab' || !header) return;
+      const focusables = Array.from(
+        header.querySelectorAll<HTMLElement>('#mobile-menu a, #mobile-menu button, [data-menu-toggle]')
+      );
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const onWiden = () => desktop.matches && setIsMenuOpen(false);
+
+    window.addEventListener('keydown', onKeyDown);
+    desktop.addEventListener('change', onWiden);
     return () => {
       document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+      desktop.removeEventListener('change', onWiden);
     };
-  }, [isMobileMenuOpen]);
+  }, [isMenuOpen]);
 
-  const onNavClick = (sectionId: string) => {
-    scrollToSection(sectionId);
-    setIsMobileMenuOpen(false);
-    setActiveSection(sectionId);
-  };
+  const closeMenu = () => setIsMenuOpen(false);
 
-  const navItems = [
-    { id: 'hero', label: 'Home' },
-    { id: 'services', label: 'Services' },
-    { id: 'impact', label: 'Impact' },
-    { id: 'clients', label: 'Clients' },
-    { id: 'testimonials', label: 'Testimonials' },
-  ];
+  const isCurrent = (item: NavItem) =>
+    item.page ? item.page === current : current === 'home' && item.section === activeSection;
+  const ariaCurrent = (item: NavItem) => (isCurrent(item) ? (item.page ? 'page' : 'location') : undefined);
 
   return (
-    <>
-      <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isScrolled ? 'bg-white shadow-md border-b border-gray-100' : 'bg-white/95 backdrop-blur-sm'
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <button onClick={() => onNavClick('hero')} className="flex items-center" aria-label="Go to home">
-              <BrandLogo className="h-10 w-auto" />
-            </button>
+    <header
+      ref={headerRef}
+      className={`fixed inset-x-0 top-0 z-50 border-b bg-page transition-colors duration-200 ${
+        isScrolled || isMenuOpen ? 'border-line' : 'border-transparent'
+      }`}
+    >
+      <div className="shell flex h-16 items-center justify-between gap-6">
+        <a
+          href={current === 'home' ? '#top' : homeHref()}
+          onClick={closeMenu}
+          aria-label="Aletheon, home"
+          className="flex h-11 items-center"
+        >
+          <BrandLogo className="h-6" />
+        </a>
 
-            <div className="hidden md:flex items-center gap-2">
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => onNavClick(item.id)}
-                  className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-                    activeSection === item.id
-                      ? 'text-[var(--brand-primary)] bg-[rgba(var(--brand-primary-rgb),0.1)]'
-                      : 'text-gray-700 hover:text-[var(--brand-primary)] hover:bg-gray-100'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-              <button
-                onClick={() => onNavClick('contact')}
-                className="bg-[var(--brand-primary)] text-white px-6 py-2 rounded-lg font-semibold hover:bg-[var(--brand-primary-dark)] transition-colors ml-2"
+        <nav aria-label="Primary" className="hidden h-full items-stretch lg:flex">
+          {navItems.map((item) => {
+            const on = isCurrent(item);
+            return (
+              <a
+                key={item.label}
+                href={hrefFor(item)}
+                aria-current={ariaCurrent(item)}
+                className={`relative flex items-center px-4 text-[0.9375rem] transition-colors hover:text-text ${
+                  on ? 'font-medium text-text' : 'text-muted'
+                }`}
               >
-                Contact
-              </button>
-            </div>
+                {item.label}
+                {/* The gold rule under the header marks where you are. */}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-4 -bottom-px h-0.5 bg-gold transition-opacity duration-200 ${
+                    on ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+              </a>
+            );
+          })}
+        </nav>
 
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
-              aria-label="Toggle menu"
-              aria-expanded={isMobileMenuOpen}
-            >
-              {isMobileMenuOpen ? (
-                <X className="w-6 h-6 text-gray-700" />
-              ) : (
-                <Menu className="w-6 h-6 text-gray-700" />
-              )}
-            </button>
+        <div className="hidden lg:block">
+          <a href={homeHref('contact')} className="btn btn-primary btn-sm">
+            Book a call
+          </a>
+        </div>
+
+        <button
+          ref={toggleRef}
+          type="button"
+          data-menu-toggle
+          onClick={() => setIsMenuOpen((open) => !open)}
+          className="-mr-2.5 flex h-11 w-11 items-center justify-center rounded-control text-text lg:hidden"
+          aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-menu"
+        >
+          {isMenuOpen ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
+        </button>
+      </div>
+
+      {isMenuOpen && (
+        <div
+          id="mobile-menu"
+          className="fixed inset-x-0 bottom-0 top-16 flex flex-col overflow-y-auto bg-page lg:hidden"
+        >
+          <nav aria-label="Menu" className="shell flex-1 pt-4">
+            <ul className="hairlines">
+              {navItems.map((item) => {
+                const on = isCurrent(item);
+                return (
+                  <li key={item.label}>
+                    <a
+                      href={hrefFor(item)}
+                      onClick={closeMenu}
+                      aria-current={ariaCurrent(item)}
+                      className={`flex items-center gap-3 py-4 text-2xl font-medium tracking-[-0.02em] ${
+                        on ? 'text-text' : 'text-muted'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`h-5 w-0.5 bg-gold ${on ? 'opacity-100' : 'opacity-0'}`}
+                      />
+                      {item.label}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+          <div className="shell pb-8 pt-6">
+            <a href={homeHref('contact')} onClick={closeMenu} className="btn btn-primary btn-lg w-full">
+              Book a call
+            </a>
+            <a href={`mailto:${contactEmail}`} className="fine mt-4 block text-center">
+              {contactEmail}
+            </a>
           </div>
         </div>
-      </nav>
-
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <>
-            <motion.div
-              className="fixed inset-0 z-40 bg-black/25 md:hidden"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsMobileMenuOpen(false)}
-            />
-            <motion.div
-              className="fixed left-4 right-4 top-20 z-50 md:hidden bg-white rounded-xl shadow-xl border border-gray-100 p-3"
-              initial={{ opacity: 0, y: -12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.2 }}
-            >
-              <div className="flex flex-col gap-2">
-                {navItems.map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => onNavClick(item.id)}
-                    className={`px-4 py-3 rounded-lg font-medium text-left transition-colors ${
-                      activeSection === item.id
-                        ? 'text-[var(--brand-primary)] bg-[rgba(var(--brand-primary-rgb),0.1)]'
-                        : 'text-gray-700 hover:text-[var(--brand-primary)] hover:bg-gray-100'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-                <button
-                  onClick={() => onNavClick('contact')}
-                  className="mt-1 bg-[var(--brand-primary)] text-white px-6 py-3 rounded-lg font-semibold hover:bg-[var(--brand-primary-dark)] transition-colors"
-                >
-                  Contact
-                </button>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-    </>
+      )}
+    </header>
   );
 }

@@ -1,27 +1,35 @@
+import { Toaster } from 'sonner';
 import { Navigation } from './components/Navigation';
 import { Hero } from './components/Hero';
-import { Services } from './components/Services';
-import { Impact } from './components/Impact';
 import { Clients } from './components/Clients';
+import { Approach } from './components/Approach';
+import { EonTeaser } from './components/home/EonTeaser';
+import { Impact } from './components/Impact';
 import { Testimonials } from './components/Testimonials';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
-import { Toaster } from 'sonner';
+import { useInPageLinks } from './useInPageLinks';
 
 export default function App() {
+  useInPageLinks();
+
   return (
-    <div className="min-h-screen relative bg-white">
-      <div className="relative z-10">
-        <Navigation />
+    <>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+      <Navigation />
+      <main id="main" className="pt-16">
         <Hero />
-        <Services />
-        <Impact />
         <Clients />
+        <Approach />
+        <EonTeaser />
+        <Impact />
         <Testimonials />
         <Contact />
-        <Footer />
-      </div>
-      <Toaster position="top-right" richColors />
-    </div>
+      </main>
+      <Footer />
+      <Toaster position="bottom-right" richColors toastOptions={{ style: { fontFamily: 'inherit' } }} />
+    </>
   );
 }

@@ -1,56 +1,35 @@
-import { motion } from 'motion/react';
+// Each file has different built-in padding, so heights are tuned per logo to look optically even.
+const clients = [
+  { name: 'CMA CGM', logo: '/logos/cma-cgm-logo.png', note: 'In partnership with e-World', size: 'h-12 md:h-16' },
+  { name: 'Café Najjar', logo: '/logos/cafe-najjar-logo.png', note: '', size: 'h-20 md:h-24' },
+  { name: 'Eid Travel', logo: '/logos/eid-travel-logo.png', note: '', size: 'h-10 md:h-12' },
+  { name: 'e-World', logo: '/logos/e-world-logo.jpg', note: '', size: 'h-7 md:h-9' },
+];
 
 export function Clients() {
-  const clients = [
-    { name: 'CMA CGM', logo: '/logos/cma-cgm-logo.png', subtitle: 'in partnership with e-World' },
-    { name: 'NAJJAR', logo: '/logos/cafe-najjar-logo.png', subtitle: '' },
-    { name: 'Eid Travel', logo: '/logos/eid-travel-logo.png', subtitle: '' },
-    { name: 'e-World', logo: '/logos/e-world-logo.jpg', subtitle: '' }
-  ];
-  const loopingClients = [...clients, ...clients];
-
   return (
-    <section id="clients" className="py-24 relative overflow-hidden bg-white/70">
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.45 }}
-        >
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 text-gray-900">
-            Trusted By Industry Leaders
-          </h2>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Leading organizations worldwide choose Aletheon
-          </p>
-        </motion.div>
+    <section id="clients" aria-labelledby="clients-title" className="section-tight border-t border-line bg-page">
+      <div className="shell grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-x-8">
+        <h2 id="clients-title" className="eyebrow lg:col-span-3">
+          Clients we have trained and worked with
+        </h2>
 
-        <div className="relative overflow-hidden mb-20">
-          <div className="logo-marquee-track">
-            {loopingClients.map((client, index) => (
-              <div
-                key={`${client.name}-${index}`}
-                className="logo-marquee-item flex flex-col items-center justify-center px-10 py-8 bg-transparent rounded-xl"
-              >
-                <img
-                  src={client.logo}
-                  alt={client.name}
-                  loading="lazy"
-                  className={`object-contain ${
-                    client.name === 'NAJJAR' ? 'h-24' : 'h-16'
-                  }`}
-                />
-                {client.subtitle && (
-                  <p className="text-xs text-gray-500 mt-4 text-center whitespace-nowrap">
-                    {client.subtitle}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
+        <ul className="grid grid-cols-2 border-l border-t border-line sm:grid-cols-4 lg:col-span-9">
+          {clients.map((client) => (
+            <li
+              key={client.name}
+              className="flex h-32 flex-col items-center justify-center gap-1 border-b border-r border-line px-4"
+            >
+              <img
+                src={client.logo}
+                alt={client.name}
+                loading="lazy"
+                className={`${client.size} w-auto max-w-full object-contain opacity-80 mix-blend-multiply grayscale`}
+              />
+              {client.note && <p className="fine text-center">{client.note}</p>}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

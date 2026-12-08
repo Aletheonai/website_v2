@@ -1,143 +1,54 @@
-import { TrendingUp, DollarSign, Zap, Layers, Headphones, BarChart3 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { animate, motion, useInView } from 'motion/react';
+import { Section } from './Section';
 
+// Figures our clients reported after working with us. Do not add a number without a source.
 const stats = [
-  {
-    icon: Zap,
-    value: 40,
-    suffix: '%',
-    label: 'Faster workflows',
-    color: 'var(--brand-primary)'
-  },
-  {
-    icon: DollarSign,
-    value: 25,
-    suffix: 'x',
-    label: 'Reduction in operational costs',
-    color: 'var(--brand-primary)'
-  },
-  {
-    icon: TrendingUp,
-    value: 15,
-    suffix: '%',
-    label: 'Improvement in delivery quality',
-    color: 'var(--brand-primary)'
-  }
+  { value: '40%', label: 'Faster workflows' },
+  { value: '25x', label: 'Reduction in operational costs' },
+  { value: '15%', label: 'Improvement in delivery quality' },
 ];
 
-function AnimatedCounter({ target, suffix }: { target: number; suffix: string }) {
-  const [count, setCount] = useState(0);
-  const ref = useRef<HTMLDivElement | null>(null);
-  const isInView = useInView(ref, { once: true, amount: 0.6 });
-
-  useEffect(() => {
-    if (!isInView) return;
-    const controls = animate(0, target, {
-      duration: 1.4,
-      onUpdate: (latest) => setCount(Math.floor(latest)),
-    });
-    return () => controls.stop();
-  }, [isInView, target]);
-
-  return (
-    <div ref={ref} className="text-5xl font-bold">
-      {count}
-      <span>{suffix}</span>
-    </div>
-  );
-}
+const method = [
+  { title: 'A tested method', desc: 'The same frameworks, refined across several industries.' },
+  { title: 'Agreed metrics', desc: 'We set the numbers to track before the work starts.' },
+  { title: 'Support after launch', desc: 'We stay involved once your teams and agents are live.' },
+];
 
 export function Impact() {
   return (
-    <section id="impact" className="py-24 relative overflow-hidden bg-[rgba(var(--brand-primary-rgb),0.03)]">
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.45 }}
-        >
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 text-gray-900">
-            AI-Powered Impact
+    <Section id="impact" tone="dark" labelledBy="impact-title">
+      <div className="grid gap-6 md:grid-cols-12 md:items-end md:gap-x-8">
+        <div className="md:col-span-7">
+          <span className="rule-gold" aria-hidden="true" />
+          <p className="eyebrow mt-6">Results</p>
+          <h2 id="impact-title" className="h-section mt-4">
+            What changed for our clients
           </h2>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Real, measurable results from organizations that embraced AI transformation
-          </p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-          {stats.map((stat, index) => {
-            const Icon = stat.icon;
-            return (
-              <motion.div
-                key={stat.label}
-                className="bg-white rounded-xl p-8 border border-gray-200 text-center hover:border-[rgba(var(--brand-primary-rgb),0.3)] hover:shadow-md transition-all"
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.35, delay: index * 0.08 }}
-              >
-                <div className="w-12 h-12 rounded-lg mb-6 flex items-center justify-center mx-auto bg-[rgba(var(--brand-primary-rgb),0.12)]">
-                  <Icon className="w-6 h-6" style={{ color: stat.color }} />
-                </div>
-                <div className="mb-3" style={{ color: stat.color }}>
-                  <AnimatedCounter target={stat.value} suffix={stat.suffix} />
-                </div>
-                <p className="text-gray-700 font-semibold">
-                  {stat.label}
-                </p>
-              </motion.div>
-            );
-          })}
         </div>
-
-        <motion.div
-          className="text-center mb-12"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.45 }}
-        >
-          <h3 className="text-3xl font-bold mb-4 text-gray-900">
-            Transforming Industries with AI
-          </h3>
-          <p className="text-gray-600 max-w-2xl mx-auto leading-relaxed">
-            Our clients see measurable improvements across all key metrics. From streamlining operations to enhancing decision-making capabilities, AI integration delivers tangible business value.
-          </p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            { icon: Layers, title: 'Proven Methodology', desc: 'Tested frameworks across multiple industries', color: 'var(--brand-primary)' },
-            { icon: Headphones, title: 'Continuous Support', desc: 'Ongoing guidance throughout your AI journey', color: 'var(--brand-primary)' },
-            { icon: BarChart3, title: 'Measurable ROI', desc: 'Clear metrics and KPIs to track success', color: 'var(--brand-primary)' },
-          ].map((item, index) => {
-            const Icon = item.icon;
-            return (
-              <motion.div
-                key={item.title}
-                className="bg-white rounded-xl p-8 border border-gray-200 text-center hover:border-[rgba(var(--brand-primary-rgb),0.3)] hover:shadow-md transition-all"
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.35, delay: index * 0.08 }}
-              >
-                <div className="w-12 h-12 rounded-lg mb-6 flex items-center justify-center mx-auto bg-[rgba(var(--brand-primary-rgb),0.12)]">
-                  <Icon className="w-6 h-6" style={{ color: item.color }} />
-                </div>
-                <h4 className="text-xl font-bold mb-3 text-gray-900">
-                  {item.title}
-                </h4>
-                <p className="text-gray-600 text-sm leading-relaxed">
-                  {item.desc}
-                </p>
-              </motion.div>
-            );
-          })}
-        </div>
+        <p className="lead md:col-span-5">Improvements clients measured after working with us.</p>
       </div>
-    </section>
+
+      <dl className="mt-12 grid border-t border-menu-line md:mt-16 md:grid-cols-3">
+        {stats.map((stat, i) => (
+          <div
+            key={stat.label}
+            className={`flex flex-col-reverse gap-4 border-b border-menu-line py-8 md:border-b-0 md:py-10 ${
+              i > 0 ? 'md:border-l md:pl-8' : ''
+            } ${i < stats.length - 1 ? 'md:pr-8' : ''}`}
+          >
+            <dt className="text-menu-text">{stat.label}</dt>
+            <dd className="stat text-white">{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <ul className="grid gap-6 border-t border-menu-line pt-8 md:grid-cols-3 md:gap-x-8">
+        {method.map((item) => (
+          <li key={item.title}>
+            <h3 className="font-semibold text-white">{item.title}</h3>
+            <p className="mt-1 text-small text-menu-faint">{item.desc}</p>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }

@@ -17,4 +17,16 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  build: {
+    rollupOptions: {
+      // One HTML entry per page. /eon/ is a directory index (eon/index.html), so it works on GitHub Pages as is.
+      // The legal pages are plain HTML entries so they share the site's font and palette.
+      input: {
+        main: path.resolve(__dirname, 'index.html'),
+        eon: path.resolve(__dirname, 'eon/index.html'),
+        privacy: path.resolve(__dirname, 'privacy-policy.html'),
+        terms: path.resolve(__dirname, 'terms-of-service.html'),
+      },
+    },
+  },
 })

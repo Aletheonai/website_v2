@@ -1,3 +1,529 @@
-@import './fonts.css';
-@import './tailwind.css';
-@import './theme.css';
+@import './instrument-sans.css';
+@import 'tailwindcss' source(none);
+@source '../**/*.{js,ts,jsx,tsx}';
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Tokens. The palette is the Eon platform's "royal + gold" (PRODUCT static/css/palette.css); the derived values
+ * follow its tokens.css (same mixes, written out as hex). Ivory is the website's own alternate-section surface.
+ * Components use these names only, never a raw hex. Reference: docs/aletheon-design-guide.md.
+ * ------------------------------------------------------------------------------------------------------------- */
+@theme static {
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Brand */
+  --color-royal: #3b1a7a; /* primary button, links, focus, the agent's name */
+  --color-royal-hover: #35196b; /* royal 84% + text */
+  --color-royal-soft: #f3f1f7; /* royal 6% on page: a selected row, a count behind royal text. Sparingly. */
+  --color-menu: #1a1238; /* deep ink surface: dark bands, footer, the call screen's menu */
+  --color-menu-text: #c8c6cf; /* white 76% on menu: body text on menu */
+  --color-menu-faint: #9a97a7; /* white 56% on menu: fine print on menu */
+  --color-menu-line: #352e50; /* white 12% on menu: hairlines on menu */
+  --color-gold: #ae8128; /* accent only: live marks, a thin rule, the current nav item. Never a status, never body text on light. */
+
+  /* Status: blue confirmed, amber a person needs to look, red failed, grey pending. Never colour alone. */
+  --color-ok: #2b63c9; /* confirmed: marks, icons */
+  --color-ok-soft: #e6ecf9; /* ok 12% on page */
+  --color-ok-ink: #2754a6; /* ok text on light */
+  --color-attn: #e3a52e; /* needs a person: a mark with a glyph on it */
+  --color-attn-strong: #c27f00; /* the amber alone (a dot, a bar): 3:1 on page */
+  --color-attn-soft: #faefd9; /* attn 18% on page */
+  --color-attn-ink: #725623; /* amber text on light (attn 45% + text) */
+  --color-err: #d13c33; /* failed: marks, icons */
+  --color-err-soft: #f9e8e7; /* err 12% on page */
+  --color-err-ink: #99312c; /* err text on light */
+  --color-neutral: #7c7c7f; /* pending, in progress, no answer */
+  --color-neutral-soft: #efeff0; /* neutral 12% on page */
+
+  /* Surfaces and lines */
+  --color-page: #ffffff;
+  --color-ivory: #f7f5f0; /* website only: alternate sections */
+  --color-pane: #f7f7f8; /* panels, table header bands, the call screen's bars */
+  --color-well: #f5f5f7; /* the well behind the checks (pane 90% + line) */
+  --color-line: #e6e6ea; /* hairlines */
+  --color-line-strong: #cdcdd4; /* borders of fields and secondary buttons */
+
+  /* Text */
+  --color-text: #16161a;
+  --color-muted: #4f4f52; /* second lines, leads */
+  --color-faint: #6e6e71; /* fine print, times (AA on page, pane and ivory) */
+
+  /* Type scale. Sizes grow with the window between a phone and 1440px; the rem part keeps browser zoom working. */
+  --text-display: clamp(2.5rem, 1.6rem + 3.4vw, 4.5rem);
+  --text-display--line-height: 1.03;
+  --text-display--letter-spacing: -0.035em;
+  --text-display--font-weight: 500;
+  --text-title: clamp(1.875rem, 1.35rem + 1.9vw, 3rem);
+  --text-title--line-height: 1.08;
+  --text-title--letter-spacing: -0.03em;
+  --text-title--font-weight: 500;
+  --text-heading: 1.25rem;
+  --text-heading--line-height: 1.3;
+  --text-heading--letter-spacing: -0.012em;
+  --text-heading--font-weight: 600;
+  --text-lead: clamp(1.125rem, 1.03rem + 0.35vw, 1.3125rem);
+  --text-lead--line-height: 1.5;
+  --text-lead--letter-spacing: -0.005em;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.08em;
+  --text-label--font-weight: 600;
+  --text-stat: clamp(2.25rem, 1.7rem + 1.9vw, 3.5rem);
+  --text-stat--line-height: 1;
+  --text-stat--letter-spacing: -0.04em;
+  --text-stat--font-weight: 500;
+
+  /* Shape: square surfaces, 4px controls, round only for status marks and live dots. */
+  --radius-control: 4px;
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    color: var(--color-text);
+    background: var(--color-page);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'kern';
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-royal);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-royal);
+    outline-offset: 3px;
+  }
+
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+
+  /* Anything on the deep ink or royal: a white focus ring. */
+  .on-dark :focus-visible {
+    outline-color: #fff;
+  }
+}
+
+@layer components {
+  /* ---- Layout ---------------------------------------------------------------------------------------------------- */
+  .shell {
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .shell {
+      padding-inline: 2rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .shell {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  /* One vertical rhythm for every section: 64px on a phone to 120px on a desk. */
+  .section {
+    padding-block: clamp(4rem, 2.6rem + 4.4vw, 7.5rem);
+  }
+
+  .section-tight {
+    padding-block: clamp(3rem, 2.2rem + 2.6vw, 5rem);
+  }
+
+  /* Dark band on the deep ink. Children use text-white / text-menu-text / text-menu-faint and border-menu-line. */
+  .on-dark {
+    background: var(--color-menu);
+    color: #fff;
+  }
+
+  /* ---- Type ------------------------------------------------------------------------------------------------------ */
+  .h-display {
+    font-size: var(--text-display);
+    line-height: var(--text-display--line-height);
+    letter-spacing: var(--text-display--letter-spacing);
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  .h-section {
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    letter-spacing: var(--text-title--letter-spacing);
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  .h-card {
+    font-size: var(--text-heading);
+    line-height: var(--text-heading--line-height);
+    letter-spacing: var(--text-heading--letter-spacing);
+    font-weight: 600;
+  }
+
+  .lead {
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+    letter-spacing: var(--text-lead--letter-spacing);
+    color: var(--color-muted);
+    max-width: 40rem;
+  }
+
+  .on-dark .lead {
+    color: var(--color-menu-text);
+  }
+
+  /* Small uppercase label above a heading, a column title, a table head. */
+  .eyebrow {
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .on-dark .eyebrow {
+    color: var(--color-menu-faint);
+  }
+
+  .fine {
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    color: var(--color-faint);
+  }
+
+  /* Big number in a result row. */
+  .stat {
+    font-size: var(--text-stat);
+    line-height: var(--text-stat--line-height);
+    letter-spacing: var(--text-stat--letter-spacing);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .link {
+    color: var(--color-royal);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 0.2s ease;
+  }
+
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* ---- Rules ----------------------------------------------------------------------------------------------------- */
+  .rule {
+    border: 0;
+    border-top: 1px solid var(--color-line);
+  }
+
+  /* The thin gold rule: one per section at most, above an eyebrow or a key figure. */
+  .rule-gold {
+    display: block;
+    width: 2rem;
+    height: 2px;
+    background: var(--color-gold);
+  }
+
+  /* A list whose rows are separated by hairlines, with one above the first and below the last. */
+  .hairlines > * {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .hairlines > :last-child {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .on-dark .hairlines > *,
+  .on-dark .hairlines > :last-child {
+    border-color: var(--color-menu-line);
+  }
+
+  /* ---- Buttons --------------------------------------------------------------------------------------------------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.75rem;
+    padding-inline: 1.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .btn-sm {
+    height: 2.25rem;
+    padding-inline: 0.875rem;
+    font-size: 0.875rem;
+  }
+
+  .btn-lg {
+    height: 3rem;
+    padding-inline: 1.5rem;
+    font-size: 1rem;
+  }
+
+  .btn-primary {
+    background: var(--color-royal);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: var(--color-royal-hover);
+  }
+
+  .btn-secondary {
+    border-color: var(--color-line-strong);
+    background: var(--color-page);
+    color: var(--color-text);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--color-text);
+  }
+
+  /* Text-only action: royal words, underline on hover. Pair with an arrow icon when it leaves the section. */
+  .btn-ghost {
+    height: auto;
+    padding-inline: 0;
+    color: var(--color-royal);
+    text-underline-offset: 0.25em;
+  }
+
+  .btn-ghost:hover {
+    text-decoration: underline;
+  }
+
+  /* On the deep ink: a white fill, or a white outline. */
+  .btn-light {
+    background: #fff;
+    color: var(--color-menu);
+  }
+
+  .btn-light:hover {
+    background: var(--color-pane);
+  }
+
+  .btn-on-dark {
+    border-color: rgb(255 255 255 / 0.32);
+    color: #fff;
+  }
+
+  .btn-on-dark:hover {
+    border-color: #fff;
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  /* ---- Fields ---------------------------------------------------------------------------------------------------- */
+  .field-label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .field {
+    width: 100%;
+    min-height: 2.75rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-control);
+    background: var(--color-page);
+    padding: 0.625rem 0.875rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-text);
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .field::placeholder {
+    color: var(--color-faint);
+  }
+
+  .field:hover {
+    border-color: var(--color-faint);
+  }
+
+  .field:focus {
+    outline: none;
+    border-color: var(--color-royal);
+    box-shadow: 0 0 0 3px rgb(59 26 122 / 0.16);
+  }
+
+  .field[aria-invalid='true'] {
+    border-color: var(--color-err);
+  }
+
+  .field-error {
+    margin-top: 0.375rem;
+    font-size: var(--text-small);
+    color: var(--color-err-ink);
+  }
+
+  /* ---- Surfaces -------------------------------------------------------------------------------------------------- */
+  /* Flat card: a hairline, no radius, no shadow. */
+  .card {
+    border: 1px solid var(--color-line);
+    background: var(--color-page);
+    padding: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .card {
+      padding: 2rem;
+    }
+  }
+
+  /* ---- Status marks (icon + word, never colour alone) ------------------------------------------------------------ */
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 1.625rem;
+    padding-inline: 0.625rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .status > svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    flex: none;
+  }
+
+  .status-ok {
+    background: var(--color-ok-soft);
+    color: var(--color-ok-ink);
+  }
+
+  .status-attn {
+    background: var(--color-attn-soft);
+    color: var(--color-attn-ink);
+  }
+
+  .status-err {
+    background: var(--color-err-soft);
+    color: var(--color-err-ink);
+  }
+
+  .status-pending {
+    background: var(--color-neutral-soft);
+    color: var(--color-muted);
+  }
+
+  /* Gold "live" dot. It pulses only while something is live and the visitor allows motion. */
+  .live-dot {
+    position: relative;
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: none;
+    border-radius: 999px;
+    background: var(--color-gold);
+  }
+
+  .live-dot.is-live::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--color-gold);
+    animation: live-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  /* ---- Skip link ------------------------------------------------------------------------------------------------- */
+  .skip-link {
+    position: fixed;
+    left: 1rem;
+    top: 1rem;
+    z-index: 60;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-control);
+    background: var(--color-royal);
+    color: #fff;
+    font-weight: 500;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+}
+
+@keyframes live-ping {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot.is-live::after {
+    animation: none;
+  }
+}
+

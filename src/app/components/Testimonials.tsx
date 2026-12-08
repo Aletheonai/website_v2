@@ -1,64 +1,71 @@
-import { Quote } from 'lucide-react';
-import { motion } from 'motion/react';
+import { ChevronDown } from 'lucide-react';
+import { Section } from './Section';
+import { SectionHeader } from './SectionHeader';
 
+// Real reviews, quoted as published. `pull` is a sentence from `quote`.
 const testimonials = [
   {
+    company: 'Café Najjar',
+    role: 'L&D Director',
+    program: 'Generative AI and Data Analysis training',
+    pull: 'In a time where everything is driven by AI, this training is truly a must.',
     quote:
       'We attended the Generative AI and Data Analysis training. Thank you, Aletheon, for these three amazing days! We truly delved into AI and gained numerous practical insights. The interaction and passion you brought to the sessions were both memorable and highly beneficial. In a time where everything is driven by AI, this training is truly a must.',
-    name: 'L&D Director',
-    company: 'Café Najjar',
   },
   {
+    company: 'e-world',
+    role: 'Chief Executive Officer',
+    program: 'Prompt Engineering for AI training, delivered for CMA CGM',
+    pull: 'Participants displayed unmatched zeal, commitment, and an insatiable curiosity.',
     quote:
       'Today, e-world beams with pride as we wrap up Prompt Engineering for AI training for our esteemed client, CMA CGM. Under the expert guidance of Aletheon, participants displayed unmatched zeal, commitment, and an insatiable curiosity. To all our stellar students: Your AI journey is just taking off! With the vast universe of prompt engineering ahead. Stay ignited, keep the questions coming, and forge ahead in the AI frontier!',
-    name: 'Chief Executive Officer',
-    company: 'e-world',
   },
   {
-    quote:
-      'Unlocking Achievement: Prompt Engineering Certification feat. Aletheon With great enthusiasm, I share the successful completion of the Prompt Engineering for AI certification, guided by Aletheon. Standing as one of the pioneers in Lebanon to attain this accolade fills me with immense pride. Under Aletheon\'s mentorship, I\'ve cultivated a deep understanding of AI and chatbot technologies, positioning myself to drive innovation and shape the AI landscape.',
-    name: 'Senior Data  Engineer',
     company: 'CMA CGM',
+    role: 'Senior Data Engineer',
+    program: 'Prompt Engineering for AI certification',
+    pull: 'Standing as one of the pioneers in Lebanon to attain this accolade fills me with immense pride.',
+    quote:
+      "Unlocking Achievement: Prompt Engineering Certification feat. Aletheon With great enthusiasm, I share the successful completion of the Prompt Engineering for AI certification, guided by Aletheon. Standing as one of the pioneers in Lebanon to attain this accolade fills me with immense pride. Under Aletheon's mentorship, I've cultivated a deep understanding of AI and chatbot technologies, positioning myself to drive innovation and shape the AI landscape.",
   },
 ];
 
 export function Testimonials() {
   return (
-    <section id="testimonials" className="py-24 relative overflow-hidden bg-[rgba(var(--brand-primary-rgb),0.03)]">
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
-        <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.45 }}
-        >
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 text-gray-900">What Clients Say</h2>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Feedback from leaders who partnered with Aletheon to turn AI strategy into business outcomes.
-          </p>
-        </motion.div>
+    <Section id="testimonials" tone="ivory" labelledBy="testimonials-title">
+      <SectionHeader
+        id="testimonials-title"
+        eyebrow="Clients"
+        title="What clients say"
+        intro="Feedback from teams we have trained."
+      />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {testimonials.map((item, index) => (
-            <motion.article
-              key={`${item.name}-${item.company}`}
-              className="bg-white rounded-2xl p-8 border border-gray-200 hover:border-[rgba(var(--brand-primary-rgb),0.3)] hover:shadow-md transition-all"
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.35, delay: index * 0.08 }}
-            >
-              <Quote className="w-8 h-8 text-[var(--brand-primary)] mb-5" />
-              <p className="text-gray-700 leading-relaxed mb-6">&ldquo;{item.quote}&rdquo;</p>
-              <div>
-                <p className="font-semibold text-gray-900">{item.name}</p>
-                <p className="text-sm text-gray-500">{item.company}</p>
-              </div>
-            </motion.article>
-          ))}
-        </div>
-      </div>
-    </section>
+      <ul className="mt-12 grid gap-x-8 md:mt-16 lg:grid-cols-3">
+        {testimonials.map((t) => (
+          <li key={t.company} className="border-t border-line-strong py-8 lg:pb-0">
+            <figure className="flex h-full flex-col">
+              <blockquote className="flex-1">
+                <p className="text-[1.375rem] leading-[1.4] tracking-[-0.012em] text-text">
+                  &ldquo;{t.pull}&rdquo;
+                </p>
+              </blockquote>
+              <figcaption className="mt-8">
+                <p className="font-semibold">{t.role}</p>
+                <p className="text-muted">{t.company}</p>
+                <p className="fine mt-2">{t.program}</p>
+              </figcaption>
+              <details className="group mt-6">
+                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-small font-medium text-royal hover:underline [&::-webkit-details-marker]:hidden">
+                  <span className="group-open:hidden">Read the full review</span>
+                  <span className="hidden group-open:inline">Hide the full review</span>
+                  <ChevronDown className="h-4 w-4 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <p className="mt-2 text-small leading-relaxed text-muted">{t.quote}</p>
+              </details>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }
