@@ -18,7 +18,6 @@ type NavItem = {
 const navItems: NavItem[] = [
   { label: 'Approach', section: 'approach' },
   { label: 'Eon', page: 'eon' },
-  { label: 'Results', section: 'impact' },
   { label: 'Clients', section: 'testimonials' },
   { label: 'Contact', section: 'contact' },
 ];

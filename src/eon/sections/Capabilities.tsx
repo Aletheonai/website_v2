@@ -5,10 +5,11 @@ import { LiveDashboard } from '../../app/components/signature';
 /*
  * What Eon does on the call and after it: the live operations dashboard as the one big visual, the capabilities as
  * a row of short labels under it. Sources: DOCS/4_Product_overview (Calls, Dashboard, Test mode) and the product
- * brief ("What it can do today": phone menus and hold, three attempts then flagged, live follow and the written
+ * brief (phone menus and hold, incoming calls answered, three attempts then flagged, live follow and the written
  * conversation with an English translation, test mode on your own phone, Excel export).
  */
 const ITEMS = [
+  { title: 'Answers incoming calls', line: 'Picks up, checks the details, writes them back.' },
   { title: 'Phone menus and hold', line: 'Picks the option, waits for a person.' },
   { title: 'Callbacks and retries', line: 'Tries again, calls back when asked.' },
   { title: 'Live and in writing', line: 'Follow live. Kept in writing, in English too.' },

@@ -43,10 +43,7 @@ export function Hero() {
         </div>
 
         <figure className="w-full max-w-[46rem] xl:col-span-7 xl:max-w-none xl:pl-6">
-          <figcaption className="mb-4 flex items-center gap-2.5 text-small font-medium text-gold-light">
-            <span className="live-dot is-live" aria-hidden="true" />
-            Eon, in production
-          </figcaption>
+          <figcaption className="mb-4 text-small font-medium text-gold-light">Eon, our phone agent</figcaption>
           <Tilt max={3} className="hm-hero__console">
             <CallConsole scenario="hotel-fr" />
           </Tilt>

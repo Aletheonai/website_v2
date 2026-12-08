@@ -451,7 +451,7 @@
 
   /* Small uppercase label above a heading, a column title, a table head. */
   .eyebrow {
-    font-size: var(--text-label);
+    font-size: 0.875rem; /* owner, 2026-12-08: section labels a step bigger than --text-label */
     line-height: var(--text-label--line-height);
     letter-spacing: var(--text-label--letter-spacing);
     font-weight: 600;

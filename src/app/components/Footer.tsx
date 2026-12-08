@@ -9,7 +9,6 @@ const columns: FooterColumn[] = [
     title: 'Company',
     links: [
       { label: 'Approach', href: homeHref('approach') },
-      { label: 'Results', href: homeHref('impact') },
       { label: 'Clients', href: homeHref('testimonials') },
     ],
   },

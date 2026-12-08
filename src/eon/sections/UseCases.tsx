@@ -3,10 +3,10 @@ import { Stagger } from '../../app/components/motion';
 import { CheckRows, StatusMark, type CheckRow } from '../../app/components/visuals';
 
 /*
- * Use cases, editorial on ivory: the call in production (travel: hotel reservation reconfirmation, its eight checks
- * as the call screen shows them, how each booking ends), then the same call applied elsewhere with what gets checked.
- * Sources: DOCS/4_Product_overview (In production, booking checks), the product brief ("Other kinds of calls") and
- * the one-pagers. No status tags and no client names on the other calls. Placeholder names only (John Doe).
+ * Use cases, editorial on ivory: one worked example (travel: hotel reservation reconfirmation, its eight checks as
+ * the call screen shows them, how each booking ends), then the same call applied elsewhere with what gets checked.
+ * Booking words belong to this example only. Sources: DOCS/4_Product_overview (booking checks), the product brief
+ * ("Other kinds of calls") and the one-pagers. No client names. Placeholder names only (John Doe, invented references).
  */
 const HOTEL_CHECKS: CheckRow[] = [
   { label: 'Guest name', value: 'John Doe', status: 'confirmed' },
@@ -15,7 +15,7 @@ const HOTEL_CHECKS: CheckRow[] = [
   { label: 'Room type', value: 'Deluxe double', status: 'confirmed' },
   { label: 'Board basis', value: 'Breakfast', status: 'mismatch', note: 'Hotel has room only' },
   { label: 'Payment terms', value: 'Prepaid', status: 'confirmed' },
-  { label: 'Booking reference', value: 'ACME-0001', status: 'confirmed' },
+  { label: 'Booking reference', value: 'TAL-40217', status: 'confirmed' },
   { label: 'Hotel confirmation no.', value: '12345', status: 'confirmed' },
 ];
 
@@ -30,10 +30,7 @@ export function UseCases() {
     <Section id="use-cases" tone="ivory" labelledBy="use-cases-title">
       <article aria-labelledby="use-cases-title" className="grid gap-x-12 gap-y-12 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-5">
-          <p className="eon-kicker">
-            <span className="live-dot is-live" aria-hidden="true" />
-            In production · Travel
-          </p>
+          <p className="eon-kicker">Example · Travel</p>
           <h2 id="use-cases-title" className="title mt-6">
             Hotel reservation reconfirmation.
           </h2>
@@ -53,7 +50,7 @@ export function UseCases() {
 
         <div className="eon-sheet lg:col-span-7" data-visual>
           <div className="eon-sheet__head">
-            <span>Booking ACME-0001</span>
+            <span>Booking TAL-40217</span>
             <span className="example-tag example-tag--light">Example</span>
           </div>
           <CheckRows className="eon-sheet__body" title="Checked against the booking" rows={HOTEL_CHECKS} step={200} />

@@ -1,18 +1,18 @@
 /*
- * LiveDashboard — a dark Eon operations view that is running: KPI tiles that tick, a 14-day stacked bar chart
- * (confirmed / differences / no answer) with a crosshair and tooltip on hover, a live call feed where new rows slide
+ * LiveDashboard: a dark Eon operations view that is running: KPI tiles that tick, a 14-day stacked bar chart
+ * (handled / differences / no answer) with a crosshair and tooltip on hover, a live call feed where new rows slide
  * in, and today's languages.
  * FIXED API:
  *   <LiveDashboard className="…" />
  * Sizing (by its own width): ≥ 900px a sidebar and 16:10 (a .stage); 600–900px no sidebar, height by content;
  * < 600px KPIs (2 × 2), the chart and the feed only.
  * State is a pure function of a clock that runs only on screen (a new call every 2.6s); reduced motion → still.
- * Fictional data, placeholder names (the feed's businesses come from cities.ts: hotels, clinics, hospitals, depots),
+ * Fictional data, placeholder names (the feed's invented businesses come from cities.ts: clinics, hotels, stores, logistics firms, insurers),
  * "Example" label; the feed is not announced (aria-hidden), a text summary stands in.
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { crisp, useCanvas, withAlpha } from '@/app/components/engine';
-import { EMEA } from './cities';
+import { PLACES } from './cities';
 import { LiveTag, Mark, hash, mmss, sansFont, useLiveClock, type MarkStatus } from './shared';
 
 export type LiveDashboardProps = {
@@ -20,10 +20,11 @@ export type LiveDashboardProps = {
 };
 
 const EVERY = 2.6;
-const LANGS = ['French', 'Arabic', 'Turkish', 'Italian', 'English'];
-const LANG_BASE = [38, 31, 24, 19, 16];
+// Today's five busiest languages (of the feed's places; calls in the others still count in "Calls today").
+const LANGS = ['English', 'Arabic', 'French', 'Spanish', 'German'];
+const LANG_BASE = [41, 33, 26, 21, 17];
 const DAYS = ['Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu'];
-// 13 past days (1–13 May; 14 May is today, a Thursday): [confirmed, differences, no answer]. Weekends are quieter.
+// 13 past days (1 to 13 May; 14 May is today, a Thursday): [handled, differences, no answer]. Weekends are quieter.
 const PAST: [number, number, number][] = [
   [118, 9, 4], [74, 6, 3], [61, 4, 2], [131, 11, 5], [126, 8, 4], [138, 10, 6], [129, 7, 3],
   [121, 9, 5], [80, 5, 2], [66, 5, 3], [134, 12, 4], [141, 9, 5], [133, 8, 4],
@@ -34,7 +35,7 @@ const outcome = (k: number): Outcome => {
   const r = hash(k + 0.5);
   return r < 0.12 ? 'attn' : r < 0.17 ? 'none' : 'ok';
 };
-const hotelOf = (k: number) => EMEA[(k * 8 + 5) % EMEA.length];
+const placeOf = (k: number) => PLACES[(k * 8 + 5) % PLACES.length];
 
 function stateAt(e: number) {
   // Calls resolve two beats after they start.
@@ -48,7 +49,8 @@ function stateAt(e: number) {
     if (o === 'ok') ok++;
     else if (o === 'attn') attn++;
     else none++;
-    lang[LANGS.indexOf(hotelOf(k)[4])]++;
+    const li = LANGS.indexOf(placeOf(k).language);
+    if (li >= 0) lang[li]++;
   }
   return {
     calls: 128 + resolved,
@@ -100,12 +102,25 @@ function Spark({ seed, tone }: { seed: number; tone: string }) {
 
 const STATUS: Record<Outcome | 'live', [MarkStatus, string]> = {
   live: ['live', 'Live'],
-  ok: ['ok', 'Confirmed'],
+  ok: ['ok', 'Handled'],
   attn: ['attn', 'Difference'],
   none: ['none', 'No answer'],
 };
 
-const LANG_CODE: Record<string, string> = { French: 'FR', Arabic: 'AR', Turkish: 'TR', Italian: 'IT', English: 'EN' };
+const LANG_CODE: Record<string, string> = {
+  English: 'EN',
+  Arabic: 'AR',
+  French: 'FR',
+  Spanish: 'ES',
+  German: 'DE',
+  Italian: 'IT',
+  Turkish: 'TR',
+  Greek: 'EL',
+  Portuguese: 'PT',
+  Hindi: 'HI',
+  Mandarin: 'ZH',
+  Japanese: 'JA',
+};
 
 export function LiveDashboard({ className = '' }: LiveDashboardProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -236,7 +251,7 @@ export function LiveDashboard({ className = '' }: LiveDashboardProps) {
             <span>Settings</span>
           </nav>
           <p className="sg-db__ws">
-            Acme
+            Kestro
             <span>4 call lists</span>
           </p>
         </aside>
@@ -261,7 +276,7 @@ export function LiveDashboard({ className = '' }: LiveDashboardProps) {
             {(
               [
                 ['Calls today', s.calls, 'accent', `${s.calls - 128 + 9} this hour`],
-                ['Confirmed', s.ok, 'ok', `${Math.round((s.ok / s.calls) * 100)}% of calls`],
+                ['Handled', s.ok, 'ok', `${Math.round((s.ok / s.calls) * 100)}% of calls`],
                 ['Differences', s.attn, 'attn', 'Written back to the record'],
                 ['Waiting for review', s.waiting, 'muted', 'Oldest 12 min'],
               ] as const
@@ -285,7 +300,7 @@ export function LiveDashboard({ className = '' }: LiveDashboardProps) {
               <div className="sg-panel__head">
                 <p>Calls, last 14 days</p>
                 <p className="sg-legend">
-                  <span className="sg-legend__i sg-legend__i--ok">Confirmed</span>
+                  <span className="sg-legend__i sg-legend__i--ok">Handled</span>
                   <span className="sg-legend__i sg-legend__i--attn">Differences</span>
                   <span className="sg-legend__i sg-legend__i--none">No answer</span>
                 </p>
@@ -300,7 +315,7 @@ export function LiveDashboard({ className = '' }: LiveDashboardProps) {
                     <p className="sg-tip__title">{hd.label}</p>
                     {(
                       [
-                        ['ok', 'Confirmed', hd.d[0]],
+                        ['ok', 'Handled', hd.d[0]],
                         ['attn', 'Differences', hd.d[1]],
                         ['none', 'No answer', hd.d[2]],
                       ] as const
@@ -331,16 +346,16 @@ export function LiveDashboard({ className = '' }: LiveDashboardProps) {
                 {rows.map((k) => {
                   const live = e - k < 2;
                   const st = STATUS[live ? 'live' : outcome(k)];
-                  const h = hotelOf(k);
+                  const h = placeOf(k);
                   return (
                     <li key={k} className={`sg-feed__row ${live ? 'is-live' : ''}`}>
                       <div className="sg-feed__in">
                         <Mark status={st[0]} />
                         <span className="sg-feed__main">
-                          <span className="sg-feed__hotel">{h[3]}</span>
-                          <span className="sg-feed__city">{h[2]}</span>
+                          <span className="sg-feed__hotel">{h.place}</span>
+                          <span className="sg-feed__city">{h.city}</span>
                         </span>
-                        <span className="sg-feed__lang">{LANG_CODE[h[4]]}</span>
+                        <span className="sg-feed__lang">{LANG_CODE[h.language]}</span>
                         <span className={`sg-feed__st sg-feed__st--${st[0]}`}>
                           {live ? mmss(((t % EVERY) + (e - k) * EVERY) * 1.6 + 8) : st[1]}
                         </span>
@@ -372,9 +387,9 @@ export function LiveDashboard({ className = '' }: LiveDashboardProps) {
         </div>
       </div>
       <p className="sr-only">
-        Example operations dashboard with fictional data: {s.calls} calls today, {s.ok} confirmed, {s.attn} with a
+        Example operations dashboard with fictional data: {s.calls} calls today, {s.ok} handled, {s.attn} with a
         difference, {s.waiting} waiting for review. A chart shows calls over the last 14 days and a feed lists calls to
-        hotels, clinics, hospitals and stores as they happen, in French, Arabic, Turkish, Italian and English.
+        clinics, hotels, stores, logistics firms and insurers as they happen, each in the local language.
       </p>
     </div>
   );

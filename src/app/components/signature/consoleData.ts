@@ -1,6 +1,7 @@
 /*
  * The looping calls of CallConsole (and the call CallStory tells). Placeholder names only: John Doe, Jane Doe,
- * Richard Roe, Mary Roe; generic businesses (Seaside Hotel, City Hospital); the client is Acme. Each call settles six
+ * Richard Roe, Mary Roe; invented businesses (Hotel Ostrelle, Brivenza Hospital); Eon's clients are invented too
+ * (Taliora Travel, Meridane Health). Each call settles six
  * details against the record; exactly one differs (so the panel can keep room for one note and never changes size).
  */
 export type Settle = [key: string, status: 'ok' | 'attn', value?: string];
@@ -24,6 +25,8 @@ export type Script = {
   note: string;
   /** For the text alternative: what was called and checked ("a hotel booking"). */
   what: string;
+  /** The result written back after the call ("Confirmed with differences"). */
+  result: string;
   lines: Line[];
 };
 
@@ -33,12 +36,12 @@ const HOTEL_CHECKS = (guest: string, dates: string, room: string, party: string)
   { key: 'room', label: 'Room type', value: room },
   { key: 'party', label: 'Party', value: party },
   { key: 'breakfast', label: 'Breakfast', value: 'Included' },
-  { key: 'conf', label: 'Confirmation no.', value: '—' },
+  { key: 'conf', label: 'Confirmation no.', value: 'Pending' },
 ];
 
 export const SCRIPTS: Record<'hotel-fr' | 'hotel-tr' | 'hotel-it' | 'hotel-ar' | 'claim-it', Script> = {
   'hotel-fr': {
-    place: 'Seaside Hotel',
+    place: 'Hotel Ostrelle',
     city: 'Nice',
     language: 'French',
     lang: 'fr',
@@ -47,12 +50,13 @@ export const SCRIPTS: Record<'hotel-fr' | 'hotel-tr' | 'hotel-it' | 'hotel-ar' |
     checks: HOTEL_CHECKS('John Doe', '14 to 17 May', 'Superior double', 'Two adults'),
     note: 'Hotel has room only',
     what: 'a hotel booking',
+    result: 'Confirmed with differences',
     lines: [
-      { who: 'them', text: 'Seaside Hotel, bonjour.', en: 'Seaside Hotel, good morning.' },
+      { who: 'them', text: 'Hotel Ostrelle, bonjour.', en: 'Hotel Ostrelle, good morning.' },
       {
         who: 'eon',
-        text: 'Bonjour, ici Eon, d’Acme Travel. J’appelle pour confirmer la réservation de M. John Doe.',
-        en: 'Hello, this is Eon from Acme Travel. I’m calling to confirm Mr John Doe’s booking.',
+        text: 'Bonjour, ici Eon, d’Taliora Travel. J’appelle pour confirmer la réservation de M. John Doe.',
+        en: 'Hello, this is Eon from Taliora Travel. I’m calling to confirm Mr John Doe’s booking.',
       },
       {
         who: 'them',
@@ -77,7 +81,7 @@ export const SCRIPTS: Record<'hotel-fr' | 'hotel-tr' | 'hotel-it' | 'hotel-ar' |
     ],
   },
   'hotel-tr': {
-    place: 'Harbour Hotel',
+    place: 'Hotel Calvessa',
     city: 'Antalya',
     language: 'Turkish',
     lang: 'tr',
@@ -86,12 +90,13 @@ export const SCRIPTS: Record<'hotel-fr' | 'hotel-tr' | 'hotel-it' | 'hotel-ar' |
     checks: HOTEL_CHECKS('Jane Doe', '2 to 6 June', 'Double, sea view', '2 adults, 1 child'),
     note: 'Hotel has two adults',
     what: 'a hotel booking',
+    result: 'Confirmed with differences',
     lines: [
-      { who: 'them', text: 'Harbour Hotel, iyi günler.', en: 'Harbour Hotel, good afternoon.' },
+      { who: 'them', text: 'Hotel Calvessa, iyi günler.', en: 'Hotel Calvessa, good afternoon.' },
       {
         who: 'eon',
-        text: 'İyi günler, ben Acme Travel’dan Eon. Jane Doe adına rezervasyonu teyit etmek için arıyorum.',
-        en: 'Good afternoon, this is Eon from Acme Travel. I’m calling to confirm the booking for Jane Doe.',
+        text: 'İyi günler, ben Taliora Travel’dan Eon. Jane Doe adına rezervasyonu teyit etmek için arıyorum.',
+        en: 'Good afternoon, this is Eon from Taliora Travel. I’m calling to confirm the booking for Jane Doe.',
       },
       {
         who: 'them',
@@ -112,7 +117,7 @@ export const SCRIPTS: Record<'hotel-fr' | 'hotel-tr' | 'hotel-it' | 'hotel-ar' |
     ],
   },
   'hotel-it': {
-    place: 'Lakeside Hotel',
+    place: 'Hotel Orvenna',
     city: 'Lake Como',
     language: 'Italian',
     lang: 'it',
@@ -121,12 +126,13 @@ export const SCRIPTS: Record<'hotel-fr' | 'hotel-tr' | 'hotel-it' | 'hotel-ar' |
     checks: HOTEL_CHECKS('Mary Roe', '9 to 12 July', 'Double, lake view', 'Two adults'),
     note: 'Hotel has classic double',
     what: 'a hotel booking',
+    result: 'Confirmed with differences',
     lines: [
-      { who: 'them', text: 'Lakeside Hotel, buongiorno.', en: 'Lakeside Hotel, good morning.' },
+      { who: 'them', text: 'Hotel Orvenna, buongiorno.', en: 'Hotel Orvenna, good morning.' },
       {
         who: 'eon',
-        text: 'Buongiorno, sono Eon di Acme Travel. Chiamo per confermare la prenotazione della signora Mary Roe.',
-        en: 'Good morning, this is Eon from Acme Travel. I’m calling to confirm Ms Mary Roe’s booking.',
+        text: 'Buongiorno, sono Eon di Taliora Travel. Chiamo per confermare la prenotazione della signora Mary Roe.',
+        en: 'Good morning, this is Eon from Taliora Travel. I’m calling to confirm Ms Mary Roe’s booking.',
       },
       {
         who: 'them',
@@ -142,21 +148,22 @@ export const SCRIPTS: Record<'hotel-fr' | 'hotel-tr' | 'hotel-it' | 'hotel-ar' |
     ],
   },
   'hotel-ar': {
-    place: 'City Hotel',
+    place: 'Hotel Samarel',
     city: 'Beirut',
-    language: 'Arabic (Lebanese)',
+    language: 'Arabic',
     lang: 'ar-LB',
     them: 'Reception',
     checksTitle: 'Checked against the booking',
     checks: HOTEL_CHECKS('Richard Roe', '20 to 23 Aug', 'Double, city view', 'Two adults'),
     note: 'Hotel has room only',
     what: 'a hotel booking',
+    result: 'Confirmed with differences',
     lines: [
-      { who: 'them', text: 'سيتي أوتيل، مرحبا.', en: 'City Hotel, hello.' },
+      { who: 'them', text: 'أوتيل سامريل، مرحبا.', en: 'Hotel Samarel, hello.' },
       {
         who: 'eon',
-        text: 'مرحبا، معك إيون من أكمي ترافل. عم اتصل لأكّد حجز السيد ريتشارد رو.',
-        en: 'Hello, this is Eon from Acme Travel. I’m calling to confirm Mr Richard Roe’s booking.',
+        text: 'مرحبا، معك إيون من تاليورا ترافل. عم اتصل لأكّد حجز السيد ريتشارد رو.',
+        en: 'Hello, this is Eon from Taliora Travel. I’m calling to confirm Mr Richard Roe’s booking.',
       },
       {
         who: 'them',
@@ -177,7 +184,7 @@ export const SCRIPTS: Record<'hotel-fr' | 'hotel-tr' | 'hotel-it' | 'hotel-ar' |
     ],
   },
   'claim-it': {
-    place: 'City Hospital, admissions',
+    place: 'Brivenza Hospital',
     city: 'Milan',
     language: 'Italian',
     lang: 'it',
@@ -188,17 +195,18 @@ export const SCRIPTS: Record<'hotel-fr' | 'hotel-tr' | 'hotel-it' | 'hotel-ar' |
       { key: 'admitted', label: 'Admitted', value: '3 March' },
       { key: 'ward', label: 'Department', value: 'Cardiology' },
       { key: 'stay', label: 'Expected stay', value: '3 nights' },
-      { key: 'approval', label: 'Approval no.', value: '—' },
-      { key: 'claim', label: 'Claim status', value: '—' },
+      { key: 'approval', label: 'Approval no.', value: 'Pending' },
+      { key: 'claim', label: 'Claim status', value: 'Pending' },
     ],
     note: 'Hospital has 5 nights',
     what: 'a hospital admission and its claim',
+    result: 'Checked, one difference',
     lines: [
       { who: 'them', text: 'Accettazione, buongiorno.', en: 'Admissions, good morning.' },
       {
         who: 'eon',
-        text: 'Buongiorno, sono Eon di Acme Health. Chiamo per verificare il ricovero del signor John Doe.',
-        en: 'Good morning, this is Eon from Acme Health. I’m calling to check Mr John Doe’s admission.',
+        text: 'Buongiorno, sono Eon di Meridane Health. Chiamo per verificare il ricovero del signor John Doe.',
+        en: 'Good morning, this is Eon from Meridane Health. I’m calling to check Mr John Doe’s admission.',
       },
       {
         who: 'them',
@@ -215,9 +223,9 @@ export const SCRIPTS: Record<'hotel-fr' | 'hotel-tr' | 'hotel-it' | 'hotel-ar' |
       },
       {
         who: 'them',
-        text: 'Autorizzazione ACME-0001, pratica inviata ieri.',
-        en: 'Approval ACME-0001, claim sent yesterday.',
-        set: [['approval', 'ok', 'ACME-0001'], ['claim', 'ok', 'Sent']],
+        text: 'Autorizzazione MRD-0001, pratica inviata ieri.',
+        en: 'Approval MRD-0001, claim sent yesterday.',
+        set: [['approval', 'ok', 'MRD-0001'], ['claim', 'ok', 'Sent']],
       },
       { who: 'eon', text: 'Grazie mille, buona giornata.', en: 'Thank you very much, have a good day.' },
     ],

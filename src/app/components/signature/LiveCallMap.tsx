@@ -1,21 +1,24 @@
 /*
- * LiveCallMap — calls going out in real time on a calm dotted map (canvas).
+ * LiveCallMap: calls going out in real time on a calm dotted map (canvas).
  * FIXED API:
- *   <LiveCallMap className="…" density="hero" />   hero: Europe, the Mediterranean and the Gulf, 16:10, busier
- *   <LiveCallMap density="section" />             section: wider (to the Maldives and Bangkok), 2:1, calmer
+ *   <LiveCallMap className="…" density="hero" />   hero: Europe, the Mediterranean and the Gulf, 16:10
+ *   <LiveCallMap density="section" />             section: the world (15 places, New York to Sydney), 2:1, calmer
  * Sizing: fills its parent's width at its aspect; pass className to override (e.g. "aspect-auto h-full"): the map
  * covers any box, centred on its region. Transparent: sits on ink.
  *
- * From one origin, a call draws an arc to a business, rings (soft pulses), goes live (an accent ring), then settles as
- * a blue tick (confirmed) or an amber mark (a difference) and fades. Flat: solid lines, crisp rings, no glows. A small counter ticks as calls finish. Hover a
- * city (fine pointers) for its business, language and status. The schedule is a pure function of time (seeded), so
- * reduced motion shows one composed frame with calls at every stage. Paused off-screen (useCanvas).
- * Generic businesses (cities.ts: hotels, clinics, hospitals, depots); "Live demo" label; text alternative below.
+ * From one of a few origins (cities.ts ORIGINS, picked per call, never the same twice in a row), a call draws an arc to a business, rings (soft pulses), goes live (an accent ring), then settles as
+ * a blue tick (handled) or an amber mark (a difference) and fades. Flat: solid lines, crisp rings, no glows. A small
+ * counter ticks as calls finish. Each place has a detail (its business, city and country, language, what the call is
+ * about, its status): hover it (mouse), tap it (touch), or, on the section map, Tab to the places and move between
+ * them with the arrow keys. The schedule is a pure function of time (seeded), so reduced motion shows one composed
+ * frame with calls at every stage. Paused off-screen (useCanvas). The hero map is decorative (no keyboard stops).
+ * Invented businesses (cities.ts: clinics, hotels, stores, logistics firms, insurers); "Example" label; text
+ * alternative below.
  */
-import { useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { FINE_POINTER, crisp, matches, useCanvas, withAlpha, type Palette } from '@/app/components/engine';
 import { LAND } from '@/app/components/visuals/dotmapData';
-import { EMEA, WIDE } from './cities';
+import { ORIGINS, PLACES, originsIn, placesIn } from './cities';
 import { LiveTag, clamp, easeOut, hash, mmss, sansFont, step, token } from './shared';
 
 export type LiveCallMapProps = {
@@ -23,11 +26,14 @@ export type LiveCallMapProps = {
   density?: 'hero' | 'section';
 };
 
-const ORIGIN: [number, number] = [35.5, 33.89];
-
+// A call never repeats a place before its last call has faded: every × places > LIFE (about 14.4s).
 const CFG = {
-  hero: { lon: 22, lat: 38, span: 74, latSpan: 36, cities: EMEA, every: 1.45, aspect: 'aspect-[16/10]' },
-  section: { lon: 42, lat: 27, span: 138, latSpan: 62, cities: WIDE, every: 2.1, aspect: 'aspect-[2/1]' },
+  hero: {
+    lon: 22, lat: 38, span: 74, latSpan: 36,
+    cities: placesIn(-12, 60, 22, 56), origins: originsIn(-12, 60, 22, 56),
+    every: 1.9, aspect: 'aspect-[16/10]',
+  },
+  section: { lon: 33, lat: 12, span: 262, latSpan: 128, cities: PLACES, origins: ORIGINS, every: 1.9, aspect: 'aspect-[2/1]' },
 } as const;
 
 const PREWARM = 48;
@@ -35,15 +41,47 @@ const DRAW = 1.1;
 
 type Call = { start: number; city: number; ring: number; live: number; attn: boolean; res: number };
 
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+/** A stride coprime with n, so the calls visit every place in turn and a place is never called twice at once. */
+const strideFor = (n: number) => [8, 7, 5, 3, 1].find((k) => gcd(k, n) === 1) ?? 1;
+
 function callAt(i: number, every: number, n: number): Call {
   const start = i * every + hash(i) * every * 0.6;
   const ring = 1.2 + hash(i + 0.31) * 1.3;
   const live = 2.6 + hash(i + 0.73) * 3.4;
-  // Cities step by a number coprime with n, so a city is never called twice at once.
-  return { start, city: (i * 8 + 3) % n, ring, live, attn: hash(i + 0.97) < 0.11, res: start + DRAW + ring + live };
+  return { start, city: (i * strideFor(n) + 3) % n, ring, live, attn: hash(i + 0.97) < 0.11, res: start + DRAW + ring + live };
 }
 
 const LIFE = DRAW + 2.5 + 6 + 4.4;
+
+/**
+ * The origin of call i: a seeded pick among the density's origins, never the previous call's origin and never the
+ * destination's own city. A pure function of i (the sequence is grown lazily and cached), so reduced motion and
+ * scrubbing stay stable.
+ */
+const originSeqs: Partial<Record<'hero' | 'section', number[]>> = {};
+function originOf(i: number, density: 'hero' | 'section'): number {
+  const c = CFG[density];
+  const m = c.origins.length;
+  const seq = (originSeqs[density] ??= []);
+  while (seq.length <= i) {
+    const k = seq.length;
+    const prev = k ? seq[k - 1] : -1;
+    const dest = c.cities[callAt(k, c.every, c.cities.length).city];
+    const start = Math.floor(hash(k + 0.53) * m);
+    let pick = start;
+    for (let t = 0; t < m; t++) {
+      const cand = (start + t) % m;
+      const [lon, lat] = c.origins[cand];
+      if (cand !== prev && Math.hypot(lon - dest.lon, lat - dest.lat) > 3) {
+        pick = cand;
+        break;
+      }
+    }
+    seq.push(pick);
+  }
+  return seq[i];
+}
 
 // ---- Land dots ------------------------------------------------------------------------------------------------
 const POLYS = Object.values(LAND).map((p) => {
@@ -70,7 +108,8 @@ type Geo = {
   key: string;
   layer: HTMLCanvasElement;
   pts: [number, number][];
-  o: [number, number];
+  /** The origins, projected. */
+  os: [number, number][];
 };
 
 /** The cached land layer is drawn with the palette: rebuild it on a new size or a new theme. */
@@ -127,15 +166,13 @@ function buildGeo(w: number, h: number, dpr: number, density: 'hero' | 'section'
     }
     g.fill();
   });
-  const ox = X(ORIGIN[0]);
-  const oy = Y(ORIGIN[1]);
 
 
   return {
     key: geoKey(w, h, dpr, p),
     layer,
-    pts: c.cities.map((ct) => [X(ct[0]), Y(ct[1])]),
-    o: [ox, oy],
+    pts: c.cities.map((ct) => [X(ct.lon), Y(ct.lat)]),
+    os: c.origins.map((o) => [X(o[0]), Y(o[1])]),
   };
 }
 
@@ -166,9 +203,9 @@ function cityStage(T: number, ci: number, every: number, n: number): Stage {
 const STAGE_WORDS: Record<Stage['kind'], string> = {
   ring: 'Calling',
   live: 'Live',
-  ok: 'Confirmed',
+  ok: 'Handled',
   attn: 'Difference recorded',
-  queued: 'Confirmed earlier today',
+  queued: 'Handled earlier today',
 };
 
 /** Calls finished by time T (deterministic). */
@@ -209,12 +246,19 @@ export function LiveCallMap({ className = '', density = 'hero' }: LiveCallMapPro
   const okEl = useRef<HTMLSpanElement>(null);
   const statusEl = useRef<HTMLSpanElement>(null);
   const [hover, setHover] = useState<{ i: number; x: number; y: number } | null>(null);
+  // The places' positions, for the keyboard stops (section map only); updated when the land layer is rebuilt.
+  const [pts, setPts] = useState<[number, number][]>([]);
+  const [roving, setRoving] = useState(0);
+  const keys = density === 'section';
   const base = useMemo(() => finished(PREWARM, cfg.every, n), [cfg.every, n]);
 
-  const { ref } = useCanvas(
+  const { ref, invalidate } = useCanvas(
     ({ ctx, width: w, height: h, dpr, px, time, palette: p, reduced }) => {
       const key = geoKey(w, h, dpr, p);
-      if (!geo.current || geo.current.key !== key) geo.current = buildGeo(w, h, dpr, density, p);
+      if (!geo.current || geo.current.key !== key) {
+        geo.current = buildGeo(w, h, dpr, density, p);
+        if (keys) setPts(geo.current.pts);
+      }
       const G = geo.current;
       const T = time + PREWARM;
       ctx.drawImage(G.layer, 0, 0, w, h);
@@ -222,26 +266,31 @@ export function LiveCallMap({ className = '', density = 'hero' }: LiveCallMapPro
       const small = w < 560;
       const sc = small ? 0.8 : 1;
 
-      // Destinations at rest.
-      ctx.fillStyle = withAlpha(p.inkMuted, 0.55);
+      // Destinations at rest (a little stronger on the section map, where each one has a detail).
+      const rest = (keys ? 2.2 : 1.6) * sc;
+      ctx.fillStyle = withAlpha(p.inkMuted, keys ? 0.75 : 0.55);
       ctx.beginPath();
       for (const [x, y] of G.pts) {
-        ctx.moveTo(x + 1.6 * sc, y);
-        ctx.arc(x, y, 1.6 * sc, 0, Math.PI * 2);
+        ctx.moveTo(x + rest, y);
+        ctx.arc(x, y, rest, 0, Math.PI * 2);
       }
       ctx.fill();
 
       const last = Math.floor(T / cfg.every);
       const first = Math.max(0, last - Math.ceil(LIFE / cfg.every) - 1);
       const labels: [number, number, string][] = [];
+      // How strongly each origin is in use now (its brightest arc), for its marker.
+      const busy = G.os.map(() => 0);
       for (let i = first; i <= last; i++) {
         const c = callAt(i, cfg.every, n);
         const age = T - c.start;
         if (age < 0 || T > c.res + 4.4) continue;
         const d = G.pts[c.city];
-        const o = G.o;
+        const oi = originOf(i, density);
+        const o = G.os[oi];
         const drawn = easeOut(age / DRAW);
         const arcA = 1 - step(c.res, c.res + 1.4, T);
+        busy[oi] = Math.max(busy[oi], arcA);
 
         // The arc, drawn from the origin: a solid line.
         if (arcA > 0) {
@@ -288,7 +337,7 @@ export function LiveCallMap({ className = '', density = 'hero' }: LiveCallMapPro
           ctx.beginPath();
           ctx.arc(d[0], d[1], 2.4 * sc, 0, Math.PI * 2);
           ctx.fill();
-          if (!small) labels.push([d[0], d[1], `${cfg.cities[c.city][2]} · ${mmss(lt)}`]);
+          if (!small) labels.push([d[0], d[1], `${cfg.cities[c.city].city} · ${mmss(lt)}`]);
         } else {
           // Settled: a blue tick or an amber mark, then it fades.
           const a = 1 - step(c.res + 2.6, c.res + 4.4, T);
@@ -337,18 +386,22 @@ export function LiveCallMap({ className = '', density = 'hero' }: LiveCallMapPro
         }
       }
 
-      // The origin.
-      const [ox, oy] = G.o;
+      // The origins: a quiet accent dot each; one with a call in flight grows a breathing ring.
       const br = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(time * 1.6);
-      ctx.strokeStyle = withAlpha(p.accent, 0.3 + 0.25 * br);
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(ox, oy, 8 + 2 * br, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = p.accent;
-      ctx.beginPath();
-      ctx.arc(ox, oy, 3.4, 0, Math.PI * 2);
-      ctx.fill();
+      G.os.forEach(([ox, oy], oi) => {
+        const b = busy[oi];
+        if (b > 0) {
+          ctx.strokeStyle = withAlpha(p.accent, (0.3 + 0.25 * br) * b);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(ox, oy, (8 + 2 * br) * sc, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.fillStyle = withAlpha(p.accent, 0.5 + 0.5 * b);
+        ctx.beginPath();
+        ctx.arc(ox, oy, (2.4 + 1 * b) * sc, 0, Math.PI * 2);
+        ctx.fill();
+      });
 
       // Hover.
       const hv = hoverRef.current;
@@ -377,49 +430,115 @@ export function LiveCallMap({ className = '', density = 'hero' }: LiveCallMapPro
     { staticTime: 6.2 },
   );
 
-  const onMove = (e: PointerEvent) => {
-    if (e.pointerType !== 'mouse' || !geo.current || !matches(FINE_POINTER)) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - r.left;
-    const y = e.clientY - r.top;
+  // Draw the hover ring and the status at once (and at all with reduced motion, where there is no loop).
+  useEffect(() => invalidate(), [hover, invalidate]);
+
+  const nearest = (x: number, y: number, radius: number) => {
     let best = -1;
-    let bd = 18 * 18;
-    geo.current.pts.forEach(([px, py], i) => {
+    let bd = radius * radius;
+    geo.current?.pts.forEach(([px, py], i) => {
       const dd = (px - x) ** 2 + (py - y) ** 2;
       if (dd < bd) {
         bd = dd;
         best = i;
       }
     });
-    if (best !== hoverRef.current) {
-      hoverRef.current = best;
-      setHover(best < 0 ? null : { i: best, x: geo.current.pts[best][0], y: geo.current.pts[best][1] });
-    }
+    return best;
   };
-  const onLeave = () => {
-    hoverRef.current = -1;
-    setHover(null);
+  const show = (best: number) => {
+    if (best === hoverRef.current) return;
+    hoverRef.current = best;
+    const pt = best >= 0 ? geo.current?.pts[best] : undefined;
+    setHover(pt ? { i: best, x: pt[0], y: pt[1] } : null);
+  };
+
+  // Mouse: the nearest place within 18px.
+  const onMove = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse' || !geo.current || !matches(FINE_POINTER)) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    show(nearest(e.clientX - r.left, e.clientY - r.top, 18));
+  };
+  const onLeave = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse') show(-1);
+  };
+  // Touch and pen: a tap opens the nearest place (a wider target), a tap elsewhere closes it.
+  const onDown = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse' || !geo.current) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    show(nearest(e.clientX - r.left, e.clientY - r.top, 26));
+  };
+
+  // Keyboard (section map): one Tab stop; the arrow keys, Home and End move between places; Escape closes.
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const last = n - 1;
+    const next =
+      e.key === 'ArrowRight' || e.key === 'ArrowDown'
+        ? Math.min(last, roving + 1)
+        : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+          ? Math.max(0, roving - 1)
+          : e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? last
+              : -1;
+    if (e.key === 'Escape') {
+      show(-1);
+      return;
+    }
+    if (next < 0) return;
+    e.preventDefault();
+    setRoving(next);
+    const btn = e.currentTarget.querySelectorAll<HTMLButtonElement>('button')[next];
+    btn?.focus();
   };
 
   const hc = hover ? cfg.cities[hover.i] : null;
   const w = wrap.current?.clientWidth ?? 0;
 
   return (
-    <div ref={wrap} className={`sg-map relative w-full ${cfg.aspect} ${className}`} onPointerMove={onMove} onPointerLeave={onLeave}>
+    <div
+      ref={wrap}
+      className={`sg-map relative w-full ${cfg.aspect} ${className}`}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      onPointerDown={onDown}
+    >
       <canvas ref={ref} className="canvas-fill" aria-hidden="true" />
+      {keys && pts.length === n && (
+        <div className="sg-map__pins" role="group" aria-label="Example calls on the map: use the arrow keys to move between places" onKeyDown={onKey}>
+          {cfg.cities.map((c, i) => (
+            <button
+              key={c.city}
+              type="button"
+              className="sg-map__pin"
+              style={{ left: pts[i][0], top: pts[i][1] }}
+              tabIndex={i === roving ? 0 : -1}
+              aria-label={`${c.place}, ${c.city}, ${c.country}: ${c.call.toLowerCase()} in ${c.language}`}
+              onFocus={() => {
+                setRoving(i);
+                show(i);
+              }}
+              onBlur={() => show(-1)}
+            />
+          ))}
+        </div>
+      )}
       {hc && hover && (
         <div
           className="panel-popover sg-pop"
           aria-hidden="true"
           style={{
-            left: Math.min(Math.max(hover.x, 110), w - 110),
+            left: Math.min(Math.max(hover.x, 116), w - 116),
             top: hover.y,
-            transform: `translate(-50%, ${hover.y < 120 ? '18px' : 'calc(-100% - 18px)'})`,
+            transform: `translate(-50%, ${hover.y < 150 ? '18px' : 'calc(-100% - 18px)'})`,
           }}
         >
-          <p className="sg-pop__title">{hc[3]}</p>
+          <p className="sg-pop__title">{hc.place}</p>
           <p className="sg-pop__sub">
-            {hc[2]} · {hc[4]}
+            {hc.city}, {hc.country}
+          </p>
+          <p className="sg-pop__call">
+            {hc.call} · {hc.language}
           </p>
           <p className="sg-pop__status">
             <span className="sg-pop__dot" aria-hidden="true" />
@@ -434,14 +553,15 @@ export function LiveCallMap({ className = '', density = 'hero' }: LiveCallMapPro
         <span className="sg-map__count">
           Calls today <span ref={callsEl}>128</span>
           <span className="sg-map__sep" aria-hidden="true">·</span>
-          Confirmed <span ref={okEl}>117</span>
+          Handled <span ref={okEl}>117</span>
         </span>
       </div>
       <p className="sr-only">
-        Live demo with placeholder names: Eon calling hotels, clinics, hospitals and stores across Europe, the Middle
-        East and Africa
-        {density === 'section' ? ' and Asia' : ''} in French, Italian, Turkish, Arabic and English. Most calls end
-        confirmed; a few record a difference for a person to review.
+        Example with placeholder names: Eon calling clinics, hotels, stores, logistics firms and insurers in{' '}
+        {density === 'section'
+          ? `${n} cities worldwide, from New York and São Paulo to Shanghai, Tokyo and Sydney,`
+          : 'Europe, the Middle East and Africa,'}{' '}
+        each in the local language. Most calls are handled; a few record a difference for a person to review.
       </p>
     </div>
   );

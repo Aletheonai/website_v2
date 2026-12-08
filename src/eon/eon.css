@@ -13,10 +13,10 @@
   line-height: 0.9;
 }
 
-/* The facts as the platform's figures: a label over a value, split by hairlines. */
+/* The facts as the platform's figures: a label over a value, split by a hairline. The second fact carries a note. */
 .eon-facts {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   border-top: 1px solid var(--color-ink-line);
 }
 
@@ -27,21 +27,6 @@
 .eon-fact + .eon-fact {
   padding-left: 1.25rem;
   border-left: 1px solid var(--color-ink-line);
-}
-
-/* Two figures in a row and the hours under them: on phones, and beside the console on a small desk. */
-@media (max-width: 639.98px), (min-width: 1024px) and (max-width: 1279.98px) {
-  .eon-facts {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .eon-fact:nth-child(3) {
-    grid-column: 1 / -1;
-    margin-top: 1rem;
-    padding-left: 0;
-    border-left: 0;
-    border-top: 1px solid var(--color-ink-line);
-  }
 }
 
 .eon-fact__label {
@@ -59,8 +44,15 @@
   font-weight: 500;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
   color: var(--color-ink-text);
+}
+
+.eon-fact__note {
+  margin-top: 0.5rem;
+  max-width: 22rem;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-muted);
 }
 
 @media (min-width: 1280px) {
@@ -404,8 +396,8 @@
 
 @media (min-width: 1024px) {
   .eon-caps {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    column-gap: 1.5rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 2rem;
   }
 
   .eon-cap {
@@ -437,20 +429,6 @@
 
 .on-royal .eon-numeral-label {
   color: var(--color-royal-text);
-}
-
-.eon-chips-label {
-  font-size: var(--text-label);
-  line-height: var(--text-label--line-height);
-  letter-spacing: var(--text-label--letter-spacing);
-  font-weight: 600;
-  text-transform: uppercase;
-  color: var(--color-royal-faint);
-}
-
-/* ---- Rollout: the chapter numerals ---------------------------------------------------------------------------- */
-.eon-chapter-numeral {
-  color: var(--color-accent-ink);
 }
 
 /* ---- Use cases ------------------------------------------------------------------------------------------------ */

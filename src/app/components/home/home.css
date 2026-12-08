@@ -2,7 +2,7 @@
  * Home page only (imported by App.tsx). Tokens only: every colour is a palette variable from index.css, every font
  * comes from the type classes (.display, .title, .numeral) or the body font, so a palette or font swap is one change
  * in the global CSS. Sections: hero, client logos, the Approach story (pinned on desktop) and its stage panels,
- * Results figures, quotes, the contact form on ink.
+ * quotes, the contact form on ink. (The Results figures styles stay for when that section returns.)
  */
 
 /* Full-bleed sections: an in-page link lands with the section's own edge right under the 64px header (the global
@@ -32,7 +32,7 @@
   }
 }
 
-/* The map's own counter and "Live demo" pill stay off here: the map is the backdrop (the console carries the tag),
+/* The map's own counter and tag stay off here: the map is the backdrop (the console carries the tag),
    and its bottom-left corner falls under the buttons on a phone. */
 .hm-hero__map .sg-map__meta {
   display: none;
@@ -314,12 +314,6 @@ li:hover > .hm-logo {
 .hm-sp__row.is-active {
   background: var(--color-ink-800);
   box-shadow: inset 2px 0 0 var(--color-accent);
-}
-
-.hm-sp__time {
-  font-family: var(--font-mono);
-  color: var(--color-ink-faint);
-  font-variant-numeric: tabular-nums;
 }
 
 .hm-sp__name {

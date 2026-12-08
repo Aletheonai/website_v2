@@ -27,7 +27,7 @@ const SEND_FAILED = `Your message couldn't be sent. Email us at ${contactEmail} 
 // The message prompt follows the topic the visitor picked.
 const placeholders: Record<InterestId | 'none', string> = {
   none: 'What are you working on?',
-  eon: 'Which calls should Eon make? Roughly how many a week?',
+  eon: 'Which calls should Eon make or answer? Roughly how many a week?',
   training: 'Who would attend, and what should they be able to do afterwards?',
   audit: 'Which teams, tools or processes should we look at?',
   agents: 'Which task should an agent take off your team’s plate?',

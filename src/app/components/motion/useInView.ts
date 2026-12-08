@@ -84,7 +84,7 @@ export function usePageVisible(): boolean {
 }
 
 /**
- * useActive(options): a ref and whether a looping visual should run now — on screen and the tab visible.
+ * useActive(options): a ref and whether a looping visual should run now: on screen and the tab visible.
  *
  *   const [ref, active] = useActive<HTMLDivElement>();
  *   useEffect(() => { if (!active) return; const id = setInterval(step, 1000); return () => clearInterval(id); }, [active]);

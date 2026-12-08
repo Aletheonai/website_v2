@@ -55,7 +55,7 @@ export function useInPageLinks() {
             }
           };
           window.setTimeout(settle, isSmooth ? 1100 : 50);
-          history.replaceState(null, '', `#${id}`);
+          // The address stays clean (no #section): reopening or reloading the page starts at the top (owner, 2026-12-08).
           focusSection(target);
         })
       );
@@ -68,11 +68,16 @@ export function useInPageLinks() {
     let settleTimer: number | undefined;
     let landTimer: number | undefined;
     const initialId = window.location.hash ? decodeURIComponent(window.location.hash.slice(1)) : '';
+    // Every visit and reload opens at the top of the page (owner, 2026-12-08), not where the browser last was.
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (!initialId) window.scrollTo({ top: 0, behavior: 'instant' });
     if (initialId) {
       landTimer = window.setTimeout(() => {
         const target = document.getElementById(initialId);
         if (!target) return;
         target.scrollIntoView({ behavior: 'instant', block: 'start' });
+        // Drop the hash once landed, so a reload starts at the top of the page.
+        history.replaceState(history.state, '', window.location.pathname + window.location.search);
         settleTimer = window.setTimeout(() => {
           if (Math.abs(target.getBoundingClientRect().top - scrollOffset()) > 8) {
             target.scrollIntoView({ behavior: 'instant', block: 'start' });

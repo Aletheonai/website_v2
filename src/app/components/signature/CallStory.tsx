@@ -1,5 +1,5 @@
 /*
- * CallStory — the four moments of one call, at a scroll progress: (1) today's list arrives from the client's system
+ * CallStory: the four moments of one call, at a scroll progress: (1) today's list arrives from the client's system
  * (several kinds of calls: a hotel booking, a clinic appointment, a delivery, a hospital admission), (2) one record,
  * the hotel booking, becomes a live call, (3) its details are checked against the booking (one difference), (4) the
  * outcome is written back to the record as a note, with a status and a follow-up. Placeholder names only.
@@ -24,19 +24,19 @@ export type CallStoryProps = {
 export const CALL_STORY_STEPS: { title: string; line: string }[] = [
   { title: 'Today’s list arrives', line: 'Records to check come from your system.' },
   { title: 'Eon makes the call', line: 'A natural call, in their language.' },
-  { title: 'Checked against the record', line: 'Each detail confirmed, or recorded as a difference.' },
+  { title: 'Checked against the record', line: 'Each detail matches, or a difference is recorded.' },
   { title: 'Written back to the record', line: 'A note, a status and a follow-up when needed.' },
 ];
 
 const S = SCRIPTS['hotel-fr'];
 // Today's list: a mix of the calls Eon makes. Ours (the hotel booking) is the call told in moments 2 and 3.
 const ROWS: [ref: string, person: string, place: string, when: string, end: MarkStatus, endWord: string][] = [
-  ['ACME-0101', 'Jane Doe', 'City Clinic, Paris', 'Thu 08:30', 'ok', 'Confirmed'],
-  ['ACME-0102', 'Richard Roe', 'Main Store, Beirut', 'Thu 09–12', 'ok', 'Confirmed'],
-  ['ACME-0103', 'John Doe', 'Seaside Hotel, Nice', '14–17 May', 'attn', 'Confirmed with differences'],
-  ['ACME-0104', 'Mary Roe', 'City Hospital, Milan', '12–17 May', 'live', 'Calling'],
-  ['ACME-0105', 'John Doe', 'Harbour Hotel, Antalya', '18–20 May', 'pending', 'Queued'],
-  ['ACME-0106', 'Jane Doe', 'Park Clinic, Istanbul', 'Fri 10:00', 'pending', 'Queued'],
+  ['REC-0101', 'Jane Doe', 'Valmora Clinic, Paris', 'Thu 08:30', 'ok', 'Confirmed'],
+  ['REC-0102', 'Richard Roe', 'Corvane Market, Beirut', 'Thu 09–12', 'ok', 'Confirmed'],
+  ['REC-0103', 'John Doe', 'Hotel Ostrelle, Nice', '14–17 May', 'attn', 'Confirmed with differences'],
+  ['REC-0104', 'Mary Roe', 'Brivenza Hospital, Milan', '12–17 May', 'live', 'Calling'],
+  ['REC-0105', 'John Doe', 'Quintar Logistics, Vienna', 'Fri 10–12', 'pending', 'Queued'],
+  ['REC-0106', 'Jane Doe', 'Brisande Dental, Istanbul', 'Fri 15:00', 'pending', 'Queued'],
 ];
 const OURS = 2;
 
@@ -148,7 +148,7 @@ export function CallStory({ progress, className = '' }: CallStoryProps) {
               <div className="min-w-0">
                 <p className="sg-cc__hotel">{S.place}</p>
                 <p className="sg-cc__sub">
-                  {S.city} · {S.language} · ACME-0103
+                  {S.city} · {S.language} · {ROWS[OURS][0]}
                 </p>
               </div>
               <span className="sg-cc__live">
@@ -228,9 +228,9 @@ export function CallStory({ progress, className = '' }: CallStoryProps) {
         </div>
       </div>
       <p className="sr-only">
-        Example with placeholder names, in four steps. One: today’s list of six calls (hotel bookings, clinic
-        appointments, a delivery, a hospital admission) arrives from the client’s system. Two: Eon calls Seaside Hotel
-        in Nice, in French. Three: it checks six details against the booking; five are confirmed and breakfast differs.
+        Example with placeholder names, in four steps. One: today’s list of six calls (clinic appointments, a delivery,
+        a hotel booking, a hospital admission) arrives from the client’s system. Two: Eon calls {S.place} in {S.city},
+        in {S.language}. Three: it checks six details against the booking; five are confirmed and breakfast differs.
         Four: the result is written back to the booking as a note, with the status “Confirmed with differences” and a
         follow-up to check breakfast.
       </p>

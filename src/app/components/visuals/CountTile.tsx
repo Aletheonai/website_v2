@@ -4,8 +4,8 @@
  * The number counts up once (CountUp). Example figures must sit under an "Example" label (.vx-example).
  *
  *   <div className="vx-counts">
- *     <CountTile label="Bookings called" value="124" sub="at 10 hotels" />
- *     <CountTile label="Bookings confirmed" value="95" sub="of 124 called" />
+ *     <CountTile label="Calls made" value="124" sub="from 3 lists" />
+ *     <CountTile label="Handled" value="95" sub="of 124 called" />
  *     <CountTile label="Needs your decision" value="4" sub="in To check" tone="attn" />
  *   </div>
  *

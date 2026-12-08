@@ -1,6 +1,7 @@
 /*
  * The scripted calls of the Eon demo: a hotel reconfirmation (English), a clinic appointment (French) and a delivery
- * check (Lebanese Arabic). Placeholder names only (John Doe, Jane Doe, Acme…): no real client, business or system.
+ * check (Arabic). Placeholder people (John Doe, Jane Doe, Dr Roe) and invented businesses (Hotel Ostrelle, Taliora
+ * Travel, Meridane Health, Tavrin Market, Kestro Distribution): no real client, business or system.
  *
  * A scenario is a list of steps (turns and events) on the call's own clock (`t`, seconds from the start of the call),
  * and the details Eon checks. A turn may settle details (`settles`): they change the moment its words appear.
@@ -87,8 +88,8 @@ export const scenarios: Scenario[] = [
   {
     id: 'hotel',
     tab: 'Hotel, English',
-    name: 'Seaside Hotel, reservations',
-    client: 'Acme Travel',
+    name: 'Hotel Ostrelle, reservations',
+    client: 'Taliora Travel',
     them: 'Front desk',
     start: '10:01:36',
     checksTitle: 'Checked against your booking',
@@ -105,33 +106,33 @@ export const scenarios: Scenario[] = [
         kind: 'turn',
         who: 'machine',
         t: 4,
-        text: 'Thank you for calling Seaside Hotel. For reservations, press 1. For all other enquiries, press 2.',
+        text: 'Thank you for calling Hotel Ostrelle. For reservations, press 1. For all other enquiries, press 2.',
       },
-      { kind: 'event', icon: 'keypad', t: 10.9, text: 'Eon pressed 1 for “Reservations”' },
-      { kind: 'turn', who: 'them', t: 13.8, text: 'Reservations, good morning.' },
+      { kind: 'event', icon: 'keypad', t: 11.1, text: 'Eon pressed 1 for “Reservations”' },
+      { kind: 'turn', who: 'them', t: 14, text: 'Reservations, good morning.' },
       {
         kind: 'turn',
         who: 'agent',
-        t: 16.1,
-        text: 'Good morning. I’m calling from Acme Travel to reconfirm a booking for John Doe, arriving on the 14th of November.',
+        t: 16.3,
+        text: 'Good morning. I’m calling from Taliora Travel to reconfirm a booking for John Doe, arriving on the 14th of November.',
       },
-      { kind: 'turn', who: 'them', t: 23.1, text: 'One moment, please.' },
-      { kind: 'event', icon: 'hold', t: 24.5, text: 'On hold. Eon waited.' },
+      { kind: 'turn', who: 'them', t: 23.5, text: 'One moment, please.' },
+      { kind: 'event', icon: 'hold', t: 24.9, text: 'On hold. Eon waited.' },
       {
         kind: 'turn',
         who: 'them',
-        t: 29,
+        t: 29.4,
         text: 'Thanks for waiting. Yes, John Doe, the 14th to the 17th.',
         settles: [
           { key: 'guest', status: 'confirmed' },
           { key: 'dates', status: 'confirmed' },
         ],
       },
-      { kind: 'turn', who: 'agent', t: 33.5, text: 'Is that a deluxe double for two adults, with breakfast included?' },
+      { kind: 'turn', who: 'agent', t: 33.9, text: 'Is that a deluxe double for two adults, with breakfast included?' },
       {
         kind: 'turn',
         who: 'them',
-        t: 37.8,
+        t: 38.2,
         text: 'Deluxe double, two adults, yes. But I have it as room only, no breakfast.',
         settles: [
           { key: 'room', status: 'confirmed' },
@@ -142,18 +143,18 @@ export const scenarios: Scenario[] = [
       {
         kind: 'turn',
         who: 'agent',
-        t: 43.6,
+        t: 44,
         text: 'Thank you. Our booking shows breakfast included, so I’ll pass that to our team. Could I have your confirmation number?',
       },
       {
         kind: 'turn',
         who: 'them',
-        t: 50.3,
+        t: 50.7,
         text: 'Of course. It’s 1 2 3 4 5.',
         settles: [{ key: 'number', status: 'confirmed', value: '12345' }],
       },
-      { kind: 'turn', who: 'agent', t: 55.8, text: '1 2 3 4 5. Thank you, and have a good day.' },
-      { kind: 'event', icon: 'end', t: 61.4, text: 'The front desk ended the call.' },
+      { kind: 'turn', who: 'agent', t: 56.2, text: '1 2 3 4 5. Thank you, and have a good day.' },
+      { kind: 'event', icon: 'end', t: 61.8, text: 'The front desk ended the call.' },
     ],
     report: {
       tone: 'attn',
@@ -168,7 +169,7 @@ export const scenarios: Scenario[] = [
     id: 'clinic',
     tab: 'Clinic, French',
     name: 'Jane Doe, patient',
-    client: 'Acme Health',
+    client: 'Meridane Health',
     them: 'Patient',
     start: '16:40:05',
     checksTitle: 'Checked against the appointment',
@@ -194,13 +195,13 @@ export const scenarios: Scenario[] = [
         who: 'agent',
         t: 5.1,
         lang: 'fr',
-        text: 'Bonjour, ici Eon, l’assistante du centre Acme Health. Puis-je parler à Madame Jane Doe ?',
-        en: 'Hello, this is Eon, the assistant of the Acme Health centre. May I speak to Ms Jane Doe?',
+        text: 'Bonjour, ici Eon, l’assistante du centre Meridane Health. Puis-je parler à Madame Jane Doe ?',
+        en: 'Hello, this is Eon, the assistant of the Meridane Health centre. May I speak to Ms Jane Doe?',
       },
       {
         kind: 'turn',
         who: 'them',
-        t: 11.4,
+        t: 11.6,
         lang: 'fr',
         text: 'Oui, c’est moi.',
         en: 'Yes, speaking.',
@@ -209,7 +210,7 @@ export const scenarios: Scenario[] = [
       {
         kind: 'turn',
         who: 'agent',
-        t: 12.9,
+        t: 13.1,
         lang: 'fr',
         text: 'Pour vérifier votre identité, pouvez-vous me donner votre date de naissance ?',
         en: 'To check your identity, could you give me your date of birth?',
@@ -217,7 +218,7 @@ export const scenarios: Scenario[] = [
       {
         kind: 'turn',
         who: 'them',
-        t: 17,
+        t: 17.2,
         lang: 'fr',
         text: 'Le 14 mai 1986.',
         en: '14 May 1986.',
@@ -226,7 +227,7 @@ export const scenarios: Scenario[] = [
       {
         kind: 'turn',
         who: 'agent',
-        t: 20.7,
+        t: 20.9,
         lang: 'fr',
         text: 'Merci. J’appelle pour confirmer votre rendez-vous du jeudi 12 mars à 8 h 30 avec le docteur Roe, pour une prise de sang. Vous serez présente ?',
         en: 'Thank you. I’m calling to confirm your appointment on Thursday 12 March at 8:30 with Dr Roe, for a blood test. Will you be there?',
@@ -234,7 +235,7 @@ export const scenarios: Scenario[] = [
       {
         kind: 'turn',
         who: 'them',
-        t: 30,
+        t: 30.2,
         lang: 'fr',
         text: 'Oui, jeudi à 8 h 30 avec le docteur Roe, je serai là.',
         en: 'Yes, Thursday at 8:30 with Dr Roe, I will be there.',
@@ -247,7 +248,7 @@ export const scenarios: Scenario[] = [
       {
         kind: 'turn',
         who: 'agent',
-        t: 34.3,
+        t: 34.5,
         lang: 'fr',
         text: 'Parfait. Pour la prise de sang, il faut être à jeun : rien à manger après 20 h la veille, seulement de l’eau.',
         en: 'Perfect. For the blood test you need to fast: nothing to eat after 8 pm the evening before, water only.',
@@ -255,7 +256,7 @@ export const scenarios: Scenario[] = [
       {
         kind: 'turn',
         who: 'them',
-        t: 40.8,
+        t: 41,
         lang: 'fr',
         text: 'D’accord. Et mon traitement du matin, je peux le prendre ?',
         en: 'All right. And my morning medication, can I take it?',
@@ -264,12 +265,12 @@ export const scenarios: Scenario[] = [
       {
         kind: 'turn',
         who: 'agent',
-        t: 44.7,
+        t: 44.8,
         lang: 'fr',
         text: 'Je ne peux pas vous répondre moi-même. Je transmets votre question à l’équipe soignante, qui vous rappellera. Bonne journée, Madame Doe.',
         en: 'I can’t answer that myself. I’m passing your question to the care team, who will call you back. Have a good day, Ms Doe.',
       },
-      { kind: 'event', icon: 'end', t: 52, text: 'The patient ended the call.' },
+      { kind: 'event', icon: 'end', t: 52.2, text: 'The patient ended the call.' },
     ],
     report: {
       tone: 'attn',
@@ -283,14 +284,13 @@ export const scenarios: Scenario[] = [
   {
     id: 'delivery',
     tab: 'Delivery, Arabic',
-    tabNote: 'Lebanese',
-    name: 'Corner Market, Beirut',
-    client: 'Acme Distribution',
+    name: 'Tavrin Market, Beirut',
+    client: 'Kestro Distribution',
     them: 'Store',
     start: '15:12:48',
     checksTitle: 'Checked against the order',
     checks: [
-      { key: 'order', label: 'Order', value: 'ACME-0001' },
+      { key: 'order', label: 'Order', value: 'KES-31862' },
       { key: 'items', label: 'Items', value: 'Bottled water' },
       { key: 'quantity', label: 'Quantity', value: '20 cases' },
       { key: 'window', label: 'Delivery window', value: 'Tomorrow, 09:00–12:00' },
@@ -298,28 +298,28 @@ export const scenarios: Scenario[] = [
       { key: 'receiver', label: 'Received by', value: '' },
     ],
     steps: [
-      { kind: 'turn', who: 'them', t: 4, lang: 'ar-LB', text: 'ألو، كورنر ماركت، تفضّل.', en: 'Hello, Corner Market, go ahead.' },
+      { kind: 'turn', who: 'them', t: 4, lang: 'ar-LB', text: 'ألو، تافرين ماركت، تفضّل.', en: 'Hello, Tavrin Market, go ahead.' },
       {
         kind: 'turn',
         who: 'agent',
-        t: 7.3,
+        t: 7.4,
         lang: 'ar-LB',
-        text: 'مرحبا، معك إيون من أكمي للتوزيع. عم اتّصل لأكّد توصيلة بكرا الصبح.',
-        en: 'Hello, this is Eon from Acme Distribution. I’m calling to confirm tomorrow morning’s delivery.',
+        text: 'مرحبا، معك إيون من كيسترو للتوزيع. عم اتّصل لأكّد توصيلة بكرا الصبح.',
+        en: 'Hello, this is Eon from Kestro Distribution. I’m calling to confirm tomorrow morning’s delivery.',
       },
       {
         kind: 'turn',
         who: 'them',
-        t: 13.2,
+        t: 13.3,
         lang: 'ar-LB',
         text: 'إيه أكيد، لحظة خلّيني جيب الطلبية.',
         en: 'Yes, sure. One moment, let me get the order.',
       },
-      { kind: 'event', icon: 'hold', t: 16.4, text: 'On hold. Eon waited.' },
+      { kind: 'event', icon: 'hold', t: 16.5, text: 'On hold. Eon waited.' },
       {
         kind: 'turn',
         who: 'them',
-        t: 20.9,
+        t: 21,
         lang: 'ar-LB',
         text: 'إيه، الطلبية معي هون.',
         en: 'Yes, I have the order here.',
@@ -328,7 +328,7 @@ export const scenarios: Scenario[] = [
       {
         kind: 'turn',
         who: 'agent',
-        t: 23.4,
+        t: 23.5,
         lang: 'ar-LB',
         text: 'تمام. عشرين كرتونة مي، والتسليم بكرا بين التسعة والطنعش. صح؟',
         en: 'Great. Twenty cases of water, delivered tomorrow between nine and twelve. Right?',
@@ -336,7 +336,7 @@ export const scenarios: Scenario[] = [
       {
         kind: 'turn',
         who: 'them',
-        t: 29.2,
+        t: 29.3,
         lang: 'ar-LB',
         text: 'الوقت منيح، بس نحنا طالبين تلاتين كرتونة، مش عشرين.',
         en: 'The time is fine, but we ordered thirty cases, not twenty.',
@@ -349,7 +349,7 @@ export const scenarios: Scenario[] = [
       {
         kind: 'turn',
         who: 'agent',
-        t: 34.1,
+        t: 34.2,
         lang: 'ar-LB',
         text: 'ماشي، بسجّل إنّكن طالبين تلاتين، وبخبّر الفريق قبل ما تطلع الشحنة. والدفع عند التسليم، صح؟',
         en: 'Okay, I’m noting that you ordered thirty, and I’ll tell the team before the truck leaves. And payment is on delivery, right?',
@@ -357,7 +357,7 @@ export const scenarios: Scenario[] = [
       {
         kind: 'turn',
         who: 'them',
-        t: 41.9,
+        t: 42,
         lang: 'ar-LB',
         text: 'إيه، كاش عند التسليم. وجون بيكون موجود ليستلم.',
         en: 'Yes, cash on delivery. And John will be there to receive it.',
@@ -366,8 +366,8 @@ export const scenarios: Scenario[] = [
           { key: 'receiver', status: 'confirmed', value: 'John' },
         ],
       },
-      { kind: 'turn', who: 'agent', t: 47.4, lang: 'ar-LB', text: 'ممتاز، شكراً كتير. نهارك سعيد.', en: 'Great, thank you very much. Have a nice day.' },
-      { kind: 'event', icon: 'end', t: 50.6, text: 'Eon ended the call.' },
+      { kind: 'turn', who: 'agent', t: 47.5, lang: 'ar-LB', text: 'ممتاز، شكراً كتير. نهارك سعيد.', en: 'Great, thank you very much. Have a nice day.' },
+      { kind: 'event', icon: 'end', t: 50.7, text: 'Eon ended the call.' },
     ],
     report: {
       tone: 'attn',

@@ -4,15 +4,18 @@ import { CallConsole } from '../../app/components/signature';
 import { bookDemoHref, demoHref } from '../hrefs';
 
 /*
- * The hero: a full-viewport night band. The name, one promise, two pill actions, and a live call in Turkish (the
+ * The hero: a full-viewport night band. The name, one promise, two pill actions, and a call in Turkish (the
  * CallConsole, leaning towards the cursor) as the dominant visual. The facts sit under the actions as a strip of the
- * platform's figures. Sources: DOCS/4_Product_overview (in production, 36 languages, the eight booking checks,
- * 9:00–18:00 local time).
+ * platform's figures. Sources: DOCS/4_Product_overview (36 languages; calling hours, callbacks and the details checked
+ * are set per client).
  */
-const FACTS = [
+const FACTS: { value: string; label: string; note?: string }[] = [
   { value: '36', label: 'Languages' },
-  { value: 'Up to 8', label: 'Details checked per call' },
-  { value: '9:00–18:00', label: 'Local calling hours' },
+  {
+    value: 'Highly customizable',
+    label: 'Your rules',
+    note: 'Local calling hours, calling back when asked, the details it checks.',
+  },
 ];
 
 export function Overview() {
@@ -24,14 +27,13 @@ export function Overview() {
     >
       <div className="shell grid w-full gap-x-10 gap-y-14 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-5">
-          <p className="flex items-center gap-2.5 text-sm font-medium text-accent">
-            <span className="live-dot is-live" aria-hidden="true" />
-            In production
-          </p>
+          <p className="text-sm font-medium text-accent">Phone agent by Aletheon AI</p>
           <h1 id="overview-title" className="display eon-hero__name mt-4 text-ink-text">
             Eon
           </h1>
-          <p className="lead mt-6 max-w-[26rem]">The phone agent that calls your list, checks every detail and writes the result back.</p>
+          <p className="lead mt-6 max-w-[27rem]">
+            The phone agent that makes and answers your calls, checks every detail and writes the result back.
+          </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <a href={bookDemoHref} className="btn btn-light btn-pill nudge">
               Book a demo
@@ -48,6 +50,7 @@ export function Overview() {
               <div key={fact.label} className="eon-fact">
                 <dt className="eon-fact__label">{fact.label}</dt>
                 <dd className="eon-fact__value">{fact.value}</dd>
+                {fact.note && <dd className="eon-fact__note">{fact.note}</dd>}
               </div>
             ))}
           </dl>

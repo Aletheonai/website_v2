@@ -336,7 +336,10 @@
   line-height: var(--text-micro--line-height);
 }
 
+/* The speaker's name: 13px, a step above the time beside it (the same size as the CallConsole's names). */
 .ec-turn__who {
+  font-size: 0.8125rem;
+  line-height: 1.3;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--color-royal-bright);

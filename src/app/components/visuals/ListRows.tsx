@@ -1,13 +1,13 @@
 /*
  * ListRows: the day's list being worked through. Rows start "Scheduled"; one at a time a row is called (gold live dot,
- * "Calling") and lands on its result (Confirmed / a difference / failed), the count and the gold progress line follow.
+ * "Calling") and lands on its result (Handled / a difference / failed), the count and the gold progress line follow.
  * Plays once when it reaches the reader and stays finished; `loop` starts again after a pause (only while on screen
  * and the tab is visible). Reduced motion → the finished list. Fictional names only.
  *
  *   <ListRows />                                        example list, title "Today's list"
  *   <ListRows tone="dark" loop title="Tuesday, 14 May" />
- *   <ListRows rows={[{ name: 'Seaside Hotel', sub: 'Nice · 2 nights', result: 'confirmed' },
- *                    { name: 'City Clinic', sub: 'Paris · Thu 08:30', result: 'mismatch', word: 'New time' }]} />
+ *   <ListRows rows={[{ name: 'Hotel Ostrelle', sub: 'Nice · 2 nights', result: 'confirmed' },
+ *                    { name: 'Valmora Clinic', sub: 'Paris · Thu 08:30', result: 'mismatch', word: 'New time' }]} />
  *
  * Screen readers get the finished list; the moving one is hidden from them. Fixed row heights: nothing jumps.
  */
@@ -21,20 +21,20 @@ export type ListRow = {
   name: string;
   sub?: string;
   result: Exclude<MarkStatus, 'pending'>;
-  /** The result in words. Defaults: Confirmed / 1 difference / Failed. */
+  /** The result in words. Defaults: Handled / 1 difference / Failed. */
   word?: string;
 };
 
 export const EXAMPLE_ROWS: ListRow[] = [
-  { name: 'Seaside Hotel', sub: 'Nice · 2 nights', result: 'confirmed' },
-  { name: 'City Clinic', sub: 'Paris · Thu 08:30', result: 'confirmed' },
-  { name: 'North Depot', sub: 'Rome · 20 cases', result: 'mismatch', word: '1 difference' },
-  { name: 'City Hospital', sub: 'Milan · admission', result: 'confirmed' },
-  { name: 'Harbour Hotel', sub: 'Istanbul · 2 nights', result: 'confirmed' },
+  { name: 'Valmora Clinic', sub: 'Paris · Thu 08:30', result: 'confirmed' },
+  { name: 'Hotel Ostrelle', sub: 'Nice · 2 nights', result: 'confirmed' },
+  { name: 'Quintar Logistics', sub: 'Vienna · 20 cases', result: 'mismatch', word: '1 difference' },
+  { name: 'Brivenza Hospital', sub: 'Milan · admission', result: 'confirmed' },
+  { name: 'Lumarra Insurance', sub: 'São Paulo · renewal', result: 'confirmed' },
 ];
 
 const DEFAULT_WORD: Record<ListRow['result'], string> = {
-  confirmed: 'Confirmed',
+  confirmed: 'Handled',
   mismatch: '1 difference',
   failed: 'Failed',
 };

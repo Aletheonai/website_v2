@@ -1,5 +1,5 @@
 /*
- * Waveform — the voice waveform (canvas): mirrored bars that move with speech.
+ * Waveform: the voice waveform (canvas): mirrored bars that move with speech.
  * FIXED API:
  *   <Waveform speaker="eon" className="h-12 w-full" />
  *   speaker: 'eon' (the accent) | 'other' (the confirmed blue, light) | 'idle' (a low breathing line).

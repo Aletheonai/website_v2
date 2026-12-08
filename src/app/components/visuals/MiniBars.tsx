@@ -41,9 +41,9 @@ type Props = {
 };
 
 const DEFAULT_WORDS: Record<Series, string> = {
-  confirmed: 'Confirmed',
+  confirmed: 'Handled',
   mismatch: 'Difference caught',
-  failed: 'Cancelled or not found',
+  failed: 'Not reached',
   pending: 'Pending',
 };
 

@@ -3,11 +3,12 @@
  * in the pinned scroll story `t` is the reader's progress through that stage, so the work happens as they scroll
  * (the coffee-pour idea); in the stacked layout useAutoProgress plays it once when the panel is seen.
  *
- *   <AlignPanel t={…} />     a workshop day: sessions pass from upcoming → now → done
- *   <PreparePanel t={…} />   an operations audit: checks are ticked; one is amber ("Fix first")
- *   <OperatePanel t={…} />   an agent's day: tasks go Queued → Working → Done / To approve
+ *   <AlignPanel t={…} />     what the stage produces: use cases, trained teams, rules, a plan
+ *   <PreparePanel t={…} />   a readiness review: areas are checked; one is amber ("Fix first")
+ *   <OperatePanel t={…} />   an agent's tasks: Queued → Working → Done / To approve
  *
- * Dark panels (.stage) floating on the ivory section; home.css (.hm-sp*) has the look. Fictional data, "Example"
+ * Kept generic on purpose (owner, 2026-12-08): each panel shows what a stage produces, never a schedule or a plan
+ * precise enough to read as one client's. Dark panels (.stage) floating on the ivory section; home.css (.hm-sp*) has the look. Fictional data, "Example"
  * tag. The moving rows are aria-hidden; screen readers get the finished list (sr-only).
  */
 import { useEffect, useState, type ReactNode } from 'react';
@@ -94,153 +95,41 @@ function State({ kind, children }: { kind: 'pending' | 'working' | 'confirmed' |
   return <span className={`hm-sp__state hm-sp__state--${kind}`}>{children}</span>;
 }
 
-/* ---- Align -------------------------------------------------------------------------------------------------------- */
-
-const sessions = [
-  { time: '09:00', name: 'Where AI fits', who: 'Leaders' },
-  { time: '11:00', name: 'Hands-on practice', who: 'Teams' },
-  { time: '14:00', name: 'Safe use rules', who: 'Everyone' },
-  { time: '16:00', name: 'Your AI plan', who: 'Leaders' },
-];
-
-export function AlignPanel({ t }: { t: number }) {
-  // Step s: sessions before s are done, session s is on now (4 = the day is over).
-  const s = stepOf(t, sessions.length + 1) - 1;
-  const done = Math.max(0, Math.min(sessions.length, s));
+/**
+ * One stage's outcomes, worked through in order. Step 2i+1: row i is being worked on; from step 2i+2 it shows its
+ * result (blue for done, amber for "a person needs to look").
+ */
+function WorkList({
+  t,
+  title,
+  rows,
+  doneWord,
+  workingWord,
+  pendingWord,
+  srLabel,
+  footer,
+}: {
+  t: number;
+  title: string;
+  rows: Row[];
+  doneWord: string;
+  workingWord: string;
+  pendingWord: string;
+  srLabel: string;
+  footer: (finished: number) => ReactNode;
+}) {
+  const step = stepOf(t, rows.length * 2);
+  const finished = Math.min(rows.length, Math.floor(step / 2));
   return (
     <Panel
-      title="Workshop · day 1"
-      meta={`${done} of ${sessions.length} sessions`}
-      progress={done / sessions.length}
-      srLabel="Example workshop day"
-      srRows={sessions.map((x) => `${x.time} ${x.name}, for ${x.who}`)}
-      footer={
-        <>
-          <span>
-            <b>24</b> people
-          </span>
-          <span>
-            <b>2</b> days
-          </span>
-          <span>
-            <b>1</b> AI plan
-          </span>
-        </>
-      }
+      title={title}
+      meta={`${finished} of ${rows.length} ${doneWord}`}
+      progress={finished / rows.length}
+      srLabel={srLabel}
+      srRows={rows.map((x) => `${x.name}, ${x.sub}: ${x.word}`)}
+      footer={footer(finished)}
     >
-      {sessions.map((x, i) => {
-        const state = i < s ? 'done' : i === s ? 'now' : 'next';
-        return (
-          <li key={x.time} className={`hm-sp__row ${state === 'now' ? 'is-active' : ''}`}>
-            <span className="hm-sp__time">{x.time}</span>
-            <span className="min-w-0">
-              <span className="hm-sp__name">{x.name}</span>
-              <span className="hm-sp__sub">{x.who}</span>
-            </span>
-            {state === 'done' ? (
-              <State kind="confirmed">
-                <StatusMark status="confirmed" tone="dark" size="sm" />
-                Done
-              </State>
-            ) : state === 'now' ? (
-              <State kind="working">
-                <span className="live-dot is-live" />
-                Now
-              </State>
-            ) : (
-              <State kind="pending">Next</State>
-            )}
-          </li>
-        );
-      })}
-    </Panel>
-  );
-}
-
-/* ---- Prepare ------------------------------------------------------------------------------------------------------ */
-
-const checks: Row[] = [
-  { name: 'Tools', sub: '12 reviewed', status: 'confirmed', word: 'Ready' },
-  { name: 'Workflows', sub: '8 mapped', status: 'confirmed', word: 'Ready' },
-  { name: 'Data', sub: 'Customer records', status: 'mismatch', word: 'Fix first' },
-  { name: 'Access', sub: 'Roles, approvals', status: 'confirmed', word: 'Ready' },
-];
-
-export function PreparePanel({ t }: { t: number }) {
-  const n = stepOf(t, checks.length);
-  const ready = checks.slice(0, n).filter((c) => c.status === 'confirmed').length;
-  return (
-    <Panel
-      title="Operations audit"
-      meta={`${ready} of ${checks.length} ready`}
-      progress={n / checks.length}
-      srLabel="Example operations audit"
-      srRows={checks.map((c) => `${c.name}, ${c.sub}: ${c.word}`)}
-      footer={
-        <>
-          <span>
-            <b>{ready}</b> ready for AI
-          </span>
-          <span>
-            <b>{n > 2 ? 1 : 0}</b> to fix first
-          </span>
-        </>
-      }
-    >
-      {checks.map((c, i) => {
-        const done = i < n;
-        return (
-          <li key={c.name} className={`hm-sp__row hm-sp__row--mark ${i === n ? 'is-active' : ''}`}>
-            <StatusMark status={done ? c.status : 'pending'} tone="dark" size="lg" />
-            <span className="min-w-0">
-              <span className="hm-sp__name">{c.name}</span>
-              <span className="hm-sp__sub">{c.sub}</span>
-            </span>
-            {done ? (
-              <State kind={c.status}>{c.word}</State>
-            ) : i === n ? (
-              <State kind="working">
-                <span className="live-dot is-live" />
-                Checking
-              </State>
-            ) : (
-              <State kind="pending">To check</State>
-            )}
-          </li>
-        );
-      })}
-    </Panel>
-  );
-}
-
-/* ---- Operate ------------------------------------------------------------------------------------------------------ */
-
-const tasks: Row[] = [
-  { name: 'Update records', sub: 'CRM', status: 'confirmed', word: 'Done' },
-  { name: 'Reconfirm bookings', sub: 'Phone · Eon', status: 'confirmed', word: 'Done' },
-  { name: 'Supplier replies', sub: 'Email · drafts', status: 'mismatch', word: 'To approve' },
-  { name: 'Confirm appointments', sub: 'Phone · Eon', status: 'confirmed', word: 'Done' },
-];
-
-export function OperatePanel({ t }: { t: number }) {
-  // Step 2i+1: task i is being worked on; from 2i+2 it has its result.
-  const step = stepOf(t, tasks.length * 2);
-  const finished = Math.min(tasks.length, Math.floor(step / 2));
-  return (
-    <Panel
-      title="Agent · today"
-      meta={`${finished} of ${tasks.length} done`}
-      progress={finished / tasks.length}
-      srLabel="Example: an agent's tasks today"
-      srRows={tasks.map((x) => `${x.name}, ${x.sub}: ${x.word}`)}
-      footer={
-        <>
-          <span>Works in your tools</span>
-          <span>Your team approves changes</span>
-        </>
-      }
-    >
-      {tasks.map((x, i) => {
+      {rows.map((x, i) => {
         const state = step >= i * 2 + 2 ? 'result' : step === i * 2 + 1 ? 'working' : 'pending';
         return (
           <li key={x.name} className={`hm-sp__row hm-sp__row--mark ${state === 'working' ? 'is-active' : ''}`}>
@@ -254,14 +143,108 @@ export function OperatePanel({ t }: { t: number }) {
             ) : state === 'working' ? (
               <State kind="working">
                 <span className="live-dot is-live" />
-                Working
+                {workingWord}
               </State>
             ) : (
-              <State kind="pending">Queued</State>
+              <State kind="pending">{pendingWord}</State>
             )}
           </li>
         );
       })}
     </Panel>
+  );
+}
+
+/* ---- Align -------------------------------------------------------------------------------------------------------- */
+
+const outcomes: Row[] = [
+  { name: 'Where AI fits', sub: 'Use cases for your work', status: 'confirmed', word: 'Ready' },
+  { name: 'Trained teams', sub: 'Hands-on, on real tasks', status: 'confirmed', word: 'Ready' },
+  { name: 'Safe use rules', sub: 'What to share and check', status: 'confirmed', word: 'Ready' },
+  { name: 'An AI plan', sub: 'Priorities and owners', status: 'confirmed', word: 'Ready' },
+];
+
+export function AlignPanel({ t }: { t: number }) {
+  return (
+    <WorkList
+      t={t}
+      title="What you get"
+      rows={outcomes}
+      doneWord="ready"
+      workingWord="In progress"
+      pendingWord="Next"
+      srLabel="Example: what the Align stage produces"
+      footer={() => (
+        <>
+          <span>Workshops for leaders</span>
+          <span>Training for teams</span>
+        </>
+      )}
+    />
+  );
+}
+
+/* ---- Prepare ------------------------------------------------------------------------------------------------------ */
+
+const checks: Row[] = [
+  { name: 'Tools', sub: 'What you use today', status: 'confirmed', word: 'Ready' },
+  { name: 'Workflows', sub: 'Where the time goes', status: 'confirmed', word: 'Ready' },
+  { name: 'Data', sub: 'Quality and access', status: 'mismatch', word: 'Fix first' },
+  { name: 'Priorities', sub: 'What to automate first', status: 'confirmed', word: 'Ready' },
+];
+
+export function PreparePanel({ t }: { t: number }) {
+  return (
+    <WorkList
+      t={t}
+      title="Readiness review"
+      rows={checks}
+      doneWord="checked"
+      workingWord="Checking"
+      pendingWord="To check"
+      srLabel="Example: what the Prepare stage produces"
+      footer={(n) => {
+        const seen = checks.slice(0, n);
+        return (
+          <>
+            <span>
+              <b>{seen.filter((c) => c.status === 'confirmed').length}</b> ready for AI
+            </span>
+            <span>
+              <b>{seen.filter((c) => c.status === 'mismatch').length}</b> to fix first
+            </span>
+          </>
+        );
+      }}
+    />
+  );
+}
+
+/* ---- Operate ------------------------------------------------------------------------------------------------------ */
+
+const tasks: Row[] = [
+  { name: 'Update records', sub: 'CRM', status: 'confirmed', word: 'Done' },
+  { name: 'Follow-up calls', sub: 'Phone · Eon', status: 'confirmed', word: 'Done' },
+  { name: 'Draft replies', sub: 'Email', status: 'mismatch', word: 'To approve' },
+  { name: 'Weekly summary', sub: 'Spreadsheet', status: 'confirmed', word: 'Done' },
+];
+
+export function OperatePanel({ t }: { t: number }) {
+  return (
+    <WorkList
+      t={t}
+      title="Agent tasks"
+      rows={tasks}
+      doneWord="done"
+      workingWord="Working"
+      pendingWord="Queued"
+      srLabel="Example: an agent's tasks"
+      footer={() => (
+        <>
+          <span>Works in your tools</span>
+          <span>Your team approves changes</span>
+        </>
+      )}
+    />
   );
 }

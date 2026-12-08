@@ -1,5 +1,5 @@
 /*
- * Shared bits of the signature visuals: the "Live demo" tag, the status marks, a live clock that pauses off-screen,
+ * Shared bits of the signature visuals: the "Example" tag, the status marks, a live clock that pauses off-screen,
  * and small maths helpers. Colours come from the CSS tokens only (signature.css, readPalette in canvases).
  */
 import { useEffect, useState, type ReactNode, type RefObject } from 'react';
@@ -69,8 +69,8 @@ export function sansFont(): string {
   return v || 'sans-serif';
 }
 
-/** "Live demo" / "Example": the label every live visual carries. */
-export function LiveTag({ children = 'Live demo', dot = true }: { children?: ReactNode; dot?: boolean }) {
+/** "Example": the quiet label every live visual carries (the names in it are placeholders). */
+export function LiveTag({ children = 'Example', dot = false }: { children?: ReactNode; dot?: boolean }) {
   return (
     <span className="example-tag">
       {dot && <span className="live-dot" aria-hidden="true" />}
@@ -81,7 +81,7 @@ export function LiveTag({ children = 'Live demo', dot = true }: { children?: Rea
 
 export type MarkStatus = 'ok' | 'attn' | 'pending' | 'live' | 'none';
 
-/** A status mark: blue tick (confirmed), amber "!" (a person needs to look), empty ring, gold live dot, grey dash. */
+/** A status mark: blue tick (handled), amber "!" (a person needs to look), empty ring, gold live dot, grey dash. */
 export function Mark({ status, className = '' }: { status: MarkStatus; className?: string }) {
   return (
     <span className={`sg-mark sg-mark--${status} ${className}`} aria-hidden="true">

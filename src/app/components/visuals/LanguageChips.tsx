@@ -1,10 +1,10 @@
 /*
- * LanguageChips: the platform's chips (28px, 1px border, 4px radius). Proven languages are "on" chips (ink border,
+ * LanguageChips: the platform's chips (28px, 1px border, 4px radius). Listed languages are "on" chips (ink border,
  * semibold, a small tick); an optional last chip is plain (e.g. "36 languages"). They arrive one after another once.
  *
- *   <LanguageChips />                                   Arabic, English, French, Italian, Turkish (tested on live calls)
+ *   <LanguageChips />                                   an example set: Arabic, English, French, Italian, Turkish
  *   <LanguageChips more="36 languages" />               …and a plain chip at the end
- *   <LanguageChips languages={['Arabic (Lebanese)', 'French']} tone="dark" />
+ *   <LanguageChips languages={['Arabic', 'French']} tone="dark" />
  *
  * A list for screen readers (ul/li); the tick is decorative.
  */

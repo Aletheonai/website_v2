@@ -1,19 +1,20 @@
-import { Check, Clock, FileText, Lock, MicOff, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { Ban, Check, Clock, FileText, MicOff, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { Section } from '../../app/components/Section';
 import { Stagger } from '../../app/components/motion';
 
 /*
  * Safeguards and data as the platform's settings rows: what the rule is about, and its state. Sources:
- * DOCS/4_Product_overview (Safeguards, Data and privacy) and the product brief ("Never"; a detail is confirmed only
- * when the person confirmed it; says it is an automated assistant if asked; 9:00–18:00 at the destination).
+ * DOCS/4_Product_overview (Safeguards, Data and privacy) and the product brief ("Never"; a detail is recorded only
+ * when the person confirmed it; says it is an automated assistant if asked; calling hours local to the person called).
+ * Generic on purpose: no rule that belongs to one kind of call.
  */
 const RULES: { icon: LucideIcon; label: string; state: string }[] = [
   { icon: MicOff, label: 'Call recording', state: 'Off' },
   { icon: FileText, label: 'Written conversation', state: 'Kept' },
   { icon: ShieldCheck, label: 'An unclear answer', state: 'Left open' },
   { icon: Check, label: 'Asked if it is automated', state: 'Says so' },
-  { icon: Clock, label: 'Calling hours', state: '9:00–18:00 local' },
-  { icon: Lock, label: 'After the cancellation date', state: 'No call' },
+  { icon: Clock, label: 'Calling hours', state: 'Local, set by you' },
+  { icon: Ban, label: 'Asked not to be called again', state: 'Never called again' },
 ];
 
 export function Safeguards() {
@@ -24,7 +25,7 @@ export function Safeguards() {
           <h2 id="safeguards-title" className="title text-ink-text">
             The rules every call follows.
           </h2>
-          <p className="lead mt-6">Confirms only what it is sure of.</p>
+          <p className="lead mt-6">Writes back only what it is sure of.</p>
         </div>
 
         <div className="panel lg:col-span-7 xl:col-span-8">

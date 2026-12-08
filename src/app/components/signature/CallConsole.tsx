@@ -1,14 +1,14 @@
 /*
- * CallConsole — a large live call panel in the platform's dark mode: header (who Eon calls, city · language, live dot
+ * CallConsole: a large live call panel in the platform's dark mode: header (who Eon calls, city · language, live dot
  * and timer), the conversation with English under each line, the voice waveform, and the six details checked against
  * the record with its segmented bar. Loops one call per scenario.
  * FIXED API:
  *   <CallConsole scenario="hotel-fr" className="…" />
  *   scenario: hotel reconfirmations 'hotel-fr' (Nice) | 'hotel-tr' (Antalya) | 'hotel-it' (Lake Como) | 'hotel-ar'
- *   (Beirut, Lebanese Arabic); a health-claim admission check 'claim-it' (Milan). Default 'hotel-fr'.
+ *   (Beirut, Arabic); a health-claim admission check 'claim-it' (Milan). Default 'hotel-fr'.
  * Sizing: full width of its parent. Side by side from 540px of its own width (square), 16:11 from 700px; stacked
  * below 540px with fixed heights. Nothing changes size while the call runs. It is a .stage (own ink surface).
- * Runs only on screen; reduced motion → the finished call. Placeholder names (consoleData.ts), "Live demo" label.
+ * Runs only on screen; reduced motion → the finished call. Placeholder names (consoleData.ts), "Example" label.
  */
 import { useRef } from 'react';
 import { HOLD, RING, SCRIPTS, timeline } from './consoleData';
@@ -54,7 +54,7 @@ export function CallConsole({ className = '', scenario = 'hotel-fr' }: CallConso
           </div>
           <div className="sg-cc__state">
             <span className="sg-cc__tag">
-              <LiveTag dot={false} />
+              <LiveTag />
             </span>
             <span className="sg-cc__live">
               {phase === 'ended' ? (
@@ -129,7 +129,7 @@ export function CallConsole({ className = '', scenario = 'hotel-fr' }: CallConso
                 <>
                   <Mark status="attn" />
                   <span>
-                    <strong>Confirmed with differences</strong>
+                    <strong>{s.result}</strong>
                     <span>Written back · waiting for review</span>
                   </span>
                 </>
@@ -141,7 +141,7 @@ export function CallConsole({ className = '', scenario = 'hotel-fr' }: CallConso
         </div>
       </div>
       <p className="sr-only">
-        Live demo with placeholder names: Eon calls {s.place} in {s.city} in {s.language}, checks six details of{' '}
+        Example with placeholder names: Eon calls {s.place} in {s.city} in {s.language}, checks six details of{' '}
         {s.what}, confirms five and records one difference ({s.note.toLowerCase()}).
       </p>
     </div>

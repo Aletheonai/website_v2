@@ -11,7 +11,6 @@ import { Capabilities } from './sections/Capabilities';
 import { Languages } from './sections/Languages';
 import { UseCases } from './sections/UseCases';
 import { Safeguards } from './sections/Safeguards';
-import { Rollout } from './sections/Rollout';
 import { ContactCta } from './sections/ContactCta';
 import './eon.css';
 
@@ -20,8 +19,8 @@ import './eon.css';
  * with surface tokens, so it follows the theme by itself). One dominant visual per section, night and ivory in turn:
  *   overview (night: the live call console) → demo (night: the call replay in a product window) → how it works
  *   (night, pinned: the call story driven by scroll) → integrations (ivory: the system diagram) → capabilities (night:
- *   the live dashboard) → languages (dark band: the live call map) → use cases (ivory) → safeguards (night: the call
- *   rules) → rollout (ivory) → contact-cta (dark band) → footer (night).
+ *   the live dashboard) → languages (dark band: the call map) → use cases (ivory) → safeguards (night: the call
+ *   rules) → contact-cta (dark band) → footer (night). (The rollout section is out for now: Rollout.tsx deleted.)
  * Section ids are linked from the header, the footer and the home page: keep them. Facts come from the product
  * documents only (see each section's source note). Never name vendors or clients.
  */
@@ -44,7 +43,6 @@ export default function EonPage() {
         <Languages />
         <UseCases />
         <Safeguards />
-        <Rollout />
         <ContactCta />
       </main>
       <Footer />

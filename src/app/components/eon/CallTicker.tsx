@@ -8,7 +8,7 @@
  *   <CallTicker className="mx-auto" />   it is w-full, max 28rem (448px) wide; its height never changes
  *
  * It runs only while on screen and while the tab is visible. Reduced motion → one finished call, still.
- * Screen readers get one sentence (role="img"); the moving card is hidden from them. Placeholder names only (John Doe, Dr Roe); four kinds of calls.
+ * Screen readers get one sentence (role="img"); the moving card is hidden from them. Placeholder people (John Doe, Dr Roe) and invented businesses; four kinds of calls.
  * Styles: call.css (the call screen's own classes) + callticker.css.
  */
 import { useEffect, useState } from 'react';
@@ -39,7 +39,7 @@ type TickerCall = {
 
 const CALLS: TickerCall[] = [
   {
-    name: 'Seaside Hotel',
+    name: 'Hotel Ostrelle',
     place: 'Nice',
     language: 'French',
     them: 'Front desk',
@@ -67,7 +67,7 @@ const CALLS: TickerCall[] = [
     result: { status: 'confirmed', word: 'Confirmed', line: 'Written back to the booking' },
   },
   {
-    name: 'Corner Market',
+    name: 'Tavrin Market',
     place: 'Antalya',
     language: 'Turkish',
     them: 'Store',
@@ -95,7 +95,7 @@ const CALLS: TickerCall[] = [
     result: { status: 'mismatch', word: '1 difference', line: 'Quantity: the store expects 30 cases' },
   },
   {
-    name: 'City Hospital',
+    name: 'Calvero Hospital',
     place: 'Milan',
     language: 'Italian',
     them: 'Admissions',
@@ -123,7 +123,7 @@ const CALLS: TickerCall[] = [
     result: { status: 'mismatch', word: 'Waiting for review', line: 'Sent to your team to follow up' },
   },
   {
-    name: 'City Clinic',
+    name: 'Valmora Clinic',
     place: 'Beirut',
     language: 'Arabic',
     them: 'Patient',
@@ -273,7 +273,7 @@ export function CallTicker({ className = '', variant = 'light' }: { className?: 
 
         <div className="ct-checks">
           <p className="ct-checks__title">
-            <span>Checked against the booking</span>
+            <span>Checked against your records</span>
             <span className="ct-checks__count">{confirmed} of 4 confirmed</span>
           </p>
           <div className="ec-segs ct-segs">

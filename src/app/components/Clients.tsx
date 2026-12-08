@@ -1,10 +1,10 @@
 // Logos, quiet and monochrome on the night ground right under the hero (home.css .hm-logo turns each file into a
 // light single-colour mark). Heights are tuned per file: each has different built-in padding.
 const clients = [
-  { name: 'CMA CGM', logo: '/logos/cma-cgm-logo.png', note: 'With e-World', size: 'h-10 md:h-12' },
-  { name: 'Café Najjar', logo: '/logos/cafe-najjar-logo.png', note: '', size: 'h-16 md:h-20' },
-  { name: 'Eid Travel', logo: '/logos/eid-travel-logo.png', note: '', size: 'h-8 md:h-10' },
-  { name: 'e-World', logo: '/logos/e-world-logo.jpg', note: '', size: 'h-6 md:h-7' },
+  { name: 'CMA CGM', logo: '/logos/cma-cgm-logo.png', note: 'With e-World', size: 'h-12 md:h-14' },
+  { name: 'Café Najjar', logo: '/logos/cafe-najjar-logo.png', note: '', size: 'h-20 md:h-24' },
+  { name: 'Eid Travel', logo: '/logos/eid-travel-logo.png', note: '', size: 'h-10 md:h-12' },
+  { name: 'e-World', logo: '/logos/e-world-logo.jpg', note: '', size: 'h-7 md:h-9' },
 ];
 
 export function Clients() {
@@ -16,7 +16,7 @@ export function Clients() {
         </h2>
         <ul className="grid grid-cols-2 gap-y-4 sm:grid-cols-4 lg:col-span-9">
           {clients.map((client) => (
-            <li key={client.name} className="flex h-24 flex-col items-center justify-center gap-1 px-4">
+            <li key={client.name} className="flex h-28 flex-col items-center justify-center gap-1 px-4">
               <img
                 src={client.logo}
                 alt={client.name}
