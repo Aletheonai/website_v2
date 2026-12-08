@@ -1,97 +1,83 @@
-import { Clock } from 'lucide-react';
 import { Section } from '../../app/components/Section';
+import { Stagger } from '../../app/components/motion';
+import { CheckRows, StatusMark, type CheckRow } from '../../app/components/visuals';
 import { Head } from './Head';
 
-// In production: DOCS/4_Product_overview and the travel one-pager. Next: the pitch deck ("Calls Eon can take on
-// next"), the one-pager's use-case columns and DOCS/7_Prospecting/research. None of the "next" calls is live.
-const hotelChecks = [
-  'Guest name',
-  'Hotel confirmation number',
-  'Adults and children',
-  'Stay dates',
-  'Room type',
-  'Board basis',
-  'Payment terms',
-  'Booking reference',
+/*
+ * The call in production (travel: hotel reservation reconfirmation, its eight checks as the call screen shows them),
+ * then the same call applied elsewhere. Sources: DOCS/4_Product_overview (Booking checks), the product brief ("Other
+ * kinds of calls") and the one-pagers. No status tags and no client names on the other calls.
+ */
+const HOTEL_CHECKS: CheckRow[] = [
+  { label: 'Guest name', value: 'Karim Haddad', status: 'confirmed' },
+  { label: 'Stay dates', value: '14–17 Nov', status: 'confirmed' },
+  { label: 'Adults and children', value: '2 adults', status: 'confirmed' },
+  { label: 'Room type', value: 'Deluxe double', status: 'confirmed' },
+  { label: 'Board basis', value: 'Breakfast', status: 'mismatch', note: 'Hotel has room only' },
+  { label: 'Payment terms', value: 'Prepaid', status: 'confirmed' },
+  { label: 'Booking reference', value: 'AT-48213', status: 'confirmed' },
+  { label: 'Hotel confirmation no.', value: 'M4821', status: 'confirmed' },
 ];
 
-const nextCalls = [
-  { call: 'Appointment confirmation', who: 'Hospitals and clinics', checks: 'Patient, time, doctor. Preparation read out.' },
-  { call: 'Admission and claim checks', who: 'Health-claims administrators', checks: 'Admission, approval and claim status, with the hospital.' },
-  { call: 'Order and delivery checks', who: 'Distributors and logistics', checks: 'Order, quantity, ship date. Delivery dock and window.' },
-  { call: 'Delivery follow-up', who: 'Couriers', checks: 'Address and time slot, when a message got no answer.' },
-  { call: 'Pick-up and service reminders', who: 'Car rental firms and dealers', checks: 'Pick-up time and place. Service date.' },
+const LIKE_THESE = [
+  { who: 'Clinics', call: 'Appointment confirmation', checks: ['Patient', 'Time', 'Doctor', 'Preparation'] },
+  { who: 'Health claims', call: 'Admission and claim checks', checks: ['Admission', 'Approval', 'Claim status'] },
+  { who: 'Distribution', call: 'Order and delivery checks', checks: ['Order', 'Quantity', 'Delivery window'] },
 ];
 
 export function UseCases() {
   return (
     <Section id="use-cases" labelledBy="use-cases-title">
-      <Head
-        id="use-cases-title"
-        eyebrow="Use cases"
-        title="One call in production. More to build."
-        intro="Each new kind of call is built with a first client who shapes it."
-      />
+      <Head id="use-cases-title" eyebrow="Use cases" title="One call in production. Built for many." />
 
-      {/* In production */}
       <article
         aria-labelledby="use-case-travel"
-        className="mt-12 grid gap-x-8 gap-y-8 border border-line bg-page p-6 md:mt-16 md:p-8 lg:grid-cols-12 lg:p-10"
+        className="mt-12 grid border border-line md:mt-16 lg:grid-cols-12"
       >
-        <div className="lg:col-span-5">
-          <p className="flex items-center gap-2 text-sm font-semibold text-text">
-            <span className="live-dot" aria-hidden="true" />
+        <div className="flex flex-col p-6 md:p-8 lg:col-span-5 lg:p-10">
+          <p className="flex items-center gap-2 text-sm font-semibold">
+            <span className="live-dot is-live" aria-hidden="true" />
             In production
-            <span className="font-normal text-faint">· Travel</span>
+            <span className="font-normal text-muted">· Travel</span>
           </p>
           <h3 id="use-case-travel" className="h-section mt-5 !text-[clamp(1.5rem,1.2rem+1vw,2.125rem)]">
             Hotel reservation reconfirmation
           </h3>
-          <p className="mt-4 text-muted">
-            For a regional travel wholesaler, Eon calls hotels abroad and reconfirms each booking before the guest
-            travels.
-          </p>
+          <p className="mt-4 text-muted">Hotels abroad, called before each guest travels.</p>
+          <ul className="mt-8 space-y-2.5 border-t border-line pt-6 lg:mt-auto" aria-label="Each booking ends">
+            <li>
+              <StatusMark status="confirmed" label="Confirmed" />
+            </li>
+            <li>
+              <StatusMark status="mismatch" label="Confirmed with differences" />
+            </li>
+            <li>
+              <StatusMark status="pending" label="Waiting for review" />
+            </li>
+          </ul>
         </div>
-        <div className="lg:col-span-6 lg:col-start-7">
-          <h4 className="eyebrow">What it checks</h4>
-          <ol className="mt-3 grid border-t border-line sm:grid-cols-2 sm:gap-x-8">
-            {hotelChecks.map((check, i) => (
-              <li key={check} className="flex gap-3 border-b border-line py-2.5">
-                <span className="w-4 flex-none tabular-nums text-faint">{i + 1}</span>
-                {check}
-              </li>
-            ))}
-          </ol>
-          <p className="fine mt-4">
-            Confirmed only with the name of the person spoken to or the hotel's confirmation number.
-          </p>
+        <div className="border-t border-line bg-royal-50 p-6 md:p-8 lg:col-span-7 lg:border-l lg:border-t-0 lg:p-10">
+          <p className="vx-example">Example</p>
+          <CheckRows className="mt-3" title="Checked against the booking" rows={HOTEL_CHECKS} step={220} />
         </div>
       </article>
 
-      {/* Next */}
-      <div className="mt-14">
-        <div className="hidden grid-cols-12 gap-x-8 pb-3 md:grid">
-          <p className="eyebrow col-span-4">The call</p>
-          <p className="eyebrow col-span-3">Who makes it today</p>
-          <p className="eyebrow col-span-5">What gets checked</p>
-        </div>
-        <ul className="hairlines">
-          {nextCalls.map((item) => (
-            <li key={item.call} className="grid gap-x-8 gap-y-1 py-5 md:grid-cols-12 md:items-baseline">
-              <h3 className="flex flex-wrap items-center gap-x-3 gap-y-2 font-semibold md:col-span-4">
-                {item.call}
-                <span className="status status-pending">
-                  <Clock aria-hidden="true" />
-                  Next
-                </span>
-              </h3>
-              <p className="text-muted md:col-span-3">{item.who}</p>
-              <p className="text-muted md:col-span-5">{item.checks}</p>
-            </li>
-          ))}
-        </ul>
-        <p className="fine mt-4">Examples of calls Eon can take on next. None is live yet.</p>
-      </div>
+      <h3 className="h-card mt-16 md:mt-20">Built for calls like these</h3>
+      <Stagger as="ul" className="mt-6 grid border-l border-t border-line md:grid-cols-3">
+        {LIKE_THESE.map((item) => (
+          <li key={item.call} className="border-b border-r border-line p-6">
+            <p className="eyebrow">{item.who}</p>
+            <h4 className="mt-2 font-semibold">{item.call}</h4>
+            <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="What gets checked">
+              {item.checks.map((check) => (
+                <li key={check} className="vx-chip !min-h-6 !px-2 !text-[0.8125rem]">
+                  {check}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </Stagger>
     </Section>
   );
 }

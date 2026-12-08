@@ -1,3 +1,6 @@
+import type { CSSProperties } from 'react';
+import { Stagger } from './motion';
+
 // Each file has different built-in padding, so heights are tuned per logo to look optically even.
 const clients = [
   { name: 'CMA CGM', logo: '/logos/cma-cgm-logo.png', note: 'In partnership with e-World', size: 'h-12 md:h-16' },
@@ -11,10 +14,14 @@ export function Clients() {
     <section id="clients" aria-labelledby="clients-title" className="section-tight border-t border-line bg-page">
       <div className="shell grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-x-8">
         <h2 id="clients-title" className="eyebrow lg:col-span-3">
-          Clients we have trained and worked with
+          Trained and worked with
         </h2>
 
-        <ul className="grid grid-cols-2 border-l border-t border-line sm:grid-cols-4 lg:col-span-9">
+        <Stagger
+          as="ul"
+          step={90}
+          style={{ '--reveal-y': '6px' } as CSSProperties}
+          className="grid grid-cols-2 border-l border-t border-line sm:grid-cols-4 lg:col-span-9">
           {clients.map((client) => (
             <li
               key={client.name}
@@ -29,7 +36,7 @@ export function Clients() {
               {client.note && <p className="fine text-center">{client.note}</p>}
             </li>
           ))}
-        </ul>
+        </Stagger>
       </div>
     </section>
   );

@@ -132,22 +132,13 @@ export function Contact() {
         <h2 id="contact-title" className="h-section mt-4">
           Tell us what you need
         </h2>
-        <p className="lead mt-6">We reply within one business day, then set up a call or a demo.</p>
+        <p className="lead mt-6">We reply within one business day.</p>
 
-        <dl className="hairlines mt-10">
-          <div className="py-4">
-            <dt className="fine">Email</dt>
-            <dd className="mt-0.5">
-              <a href={`mailto:${contactEmail}`} className="link">
-                {contactEmail}
-              </a>
-            </dd>
-          </div>
-          <div className="py-4">
-            <dt className="fine">Where we work</dt>
-            <dd className="mt-0.5">Remote and on-site, worldwide</dd>
-          </div>
-        </dl>
+        <p className="mt-10 border-t border-line pt-4">
+          <a href={`mailto:${contactEmail}`} className="link">
+            {contactEmail}
+          </a>
+        </p>
       </div>
 
       <div className="lg:col-span-7 lg:col-start-6">

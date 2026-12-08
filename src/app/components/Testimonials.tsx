@@ -1,4 +1,5 @@
 import { ChevronDown } from 'lucide-react';
+import { Stagger } from './motion';
 import { Section } from './Section';
 import { SectionHeader } from './SectionHeader';
 
@@ -33,39 +34,41 @@ const testimonials = [
 export function Testimonials() {
   return (
     <Section id="testimonials" tone="ivory" labelledBy="testimonials-title">
-      <SectionHeader
-        id="testimonials-title"
-        eyebrow="Clients"
-        title="What clients say"
-        intro="Feedback from teams we have trained."
-      />
+      <SectionHeader id="testimonials-title" eyebrow="Clients" title="What clients say" />
 
-      <ul className="mt-12 grid gap-x-8 md:mt-16 lg:grid-cols-3">
+      <Stagger as="ul" step={120} className="mt-12 grid gap-x-8 md:mt-16 lg:grid-cols-3">
         {testimonials.map((t) => (
           <li key={t.company} className="border-t border-line-strong py-8 lg:pb-0">
             <figure className="flex h-full flex-col">
-              <blockquote className="flex-1">
-                <p className="text-[1.375rem] leading-[1.4] tracking-[-0.012em] text-text">
-                  &ldquo;{t.pull}&rdquo;
-                </p>
+              <span
+                className="block h-10 select-none text-[4.5rem] font-medium leading-[1] text-gold-ink"
+                aria-hidden="true"
+              >
+                &ldquo;
+              </span>
+              <blockquote className="mt-2 flex-1">
+                <p className="text-[1.375rem] leading-[1.4] tracking-[-0.012em] text-text">{t.pull}</p>
               </blockquote>
               <figcaption className="mt-8">
                 <p className="font-semibold">{t.role}</p>
                 <p className="text-muted">{t.company}</p>
-                <p className="fine mt-2">{t.program}</p>
               </figcaption>
-              <details className="group mt-6">
+              <details className="group/full mt-6">
                 <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-small font-medium text-royal hover:underline [&::-webkit-details-marker]:hidden">
-                  <span className="group-open:hidden">Read the full review</span>
-                  <span className="hidden group-open:inline">Hide the full review</span>
-                  <ChevronDown className="h-4 w-4 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+                  <span className="group-open/full:hidden">Read the full review</span>
+                  <span className="hidden group-open/full:inline">Hide the full review</span>
+                  <ChevronDown
+                    className="h-4 w-4 transition-transform duration-200 group-open/full:rotate-180"
+                    aria-hidden="true"
+                  />
                 </summary>
+                <p className="fine mt-2">{t.program}</p>
                 <p className="mt-2 text-small leading-relaxed text-muted">{t.quote}</p>
               </details>
             </figure>
           </li>
         ))}
-      </ul>
+      </Stagger>
     </Section>
   );
 }

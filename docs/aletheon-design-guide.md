@@ -11,13 +11,17 @@ the website and the product look like one company.
 | Legal pages (plain HTML) | `privacy-policy.html`, `terms-of-service.html`, `src/styles/legal.css` |
 | Header, footer, logo | `src/app/components/Navigation.tsx`, `Footer.tsx`, `BrandLogo.tsx` |
 | Section wrapper | `src/app/components/Section.tsx` |
+| Motion (hooks and triggers) | `src/app/components/motion/` (CSS in `index.css`) |
+| Illustration atoms, UI fragments | `src/app/components/visuals/` (`visuals.css`), `src/app/components/eon/CallTicker.tsx` |
 | Links between pages | `src/app/links.ts`, `src/app/useInPageLinks.ts` |
 
 ## 1. Principles
 
 1. **Corporate, calm, typographic.** A confident grid, generous whitespace, 1px hairlines, flat surfaces. Think of a
    top-tier consultancy site, with a product page as crisp as the platform.
-2. **Real product as proof.** The Eon call screen (a scripted replay) is the main visual. No stock illustration.
+2. **Real product as proof.** The Eon call screen (a scripted replay) is the main visual. Where a fact can be shown as a
+   piece of the product's interface (a status row, a check list, a dashboard figure, a note written back, a language
+   chip, a call card), show that piece instead of a sentence. No stock illustration, no generic "AI dashboard".
 3. **Less text.** Short headlines, short intros, one idea per card. Numbers and concrete nouns over claims.
 4. **One palette.** Royal for action, deep ink for dark surfaces, gold as a rare accent, neutral greys for everything
    else, four status colours that keep their meaning.
@@ -68,14 +72,59 @@ the `-ink` variant. Status is never colour alone: always an icon and a word.
 
 ### 2.3 Gold
 
-Gold marks *where you are* and *what is live*: the current nav item (a 2px rule), a live dot during a call, one thin
-rule per section at most, an "In production" mark. It is never a status, never a button, never body text on a light
-background (3.5:1). On `menu` it may be text (5:1).
+Gold marks *where you are*, *what is live* and *what matters*: the current nav item (a 2px rule), a live dot, a thin
+rule (one per section), a key numeral or highlight, an "In production" mark. More visible than before, still an
+accent: never a status, never a button. As text: `gold-ink` on light grounds, `gold` or `gold-light` on the deep ink,
+`gold-light` on royal. Never `gold` itself as text on a light ground (3.5:1).
 
-### Legacy aliases (temporary)
+### 2.4 Tints, bands and layers
 
-`purple`, `purple-deep`, `violet`, `blue`, `lavender`, `mist`, `paper`, `ink`, `ink-soft` still exist in a marked block
-in `index.css` so the old components build. Do not use them; delete the block once grep finds none.
+Flat fills only. A very light linear tint inside an illustration tile is acceptable; radial glows never.
+
+| Token | Hex | Role |
+|---|---|---|
+| `royal-50` | #f7f6fa | Lightest illustration tile (`.vx-tile`). Every text token passes, `faint` too |
+| `royal-100` | #ebe8f2 | A tile or a track. Text, `muted`, `royal` only (`faint` fails) |
+| `royal-200` | #d4cde2 | Decorative fills: map dots, bars at rest. Text, `muted`, `royal` only |
+| `royal-400` | #9381b6 | A decorative line or mark (map arcs, the agent's rule on ink), 3.5:1 on page. Never text |
+| `royal-text` | #d8d1e4 | Body text on a royal band |
+| `royal-faint` | #b5a8cc | Labels and fine print on a royal band |
+| `royal-line` | #5e4392 | Hairlines on a royal band; map dots on the deep ink |
+| `gold-soft` | #f7f2ea | A warm illustration tile |
+| `gold-ink` | #836324 | Gold as text on light grounds |
+| `gold-light` | #c5a464 | Gold as text on the deep ink and on royal |
+| `menu-2` | #251e42 | A raised surface on a dark band (a card, a tile: `.vx-tile--dark`) |
+| `menu-3` | #2f274a | One step higher on `menu-2` (a turn, an active row) |
+| `ok-bright` | #7c9ede | Confirmed blue as a *mark* on the deep ink (`ok` is too weak there). Marks only |
+
+Bands: `<Section tone="royal">` (classes `on-dark on-royal`) is a royal feature band, white focus ring included; on it
+`.lead` uses `royal-text`, `.eyebrow` and `.fine` `royal-faint`, `.hairlines` `royal-line`, `.btn-light` royal words.
+At most one dark *or* royal band per page besides the footer, and a hero band. No status colours directly on royal
+(`ok` 2.3:1): put product fragments on their own white or ink card.
+
+Contrast of the new pairs (WCAG 2.1; text needs 4.5:1, marks 3:1):
+
+| Pair | Ratio | | Pair | Ratio |
+|---|---|---|---|---|
+| text / royal-50 | 16.8 | | white / royal | 13.0 |
+| muted / royal-50 | 7.6 | | royal-text / royal | 8.8 |
+| faint / royal-50 | 4.7 | | royal-faint / royal | 5.8 |
+| royal / royal-50 | 12.1 | | gold-light / royal | 5.5 |
+| ok-ink / royal-50 | 6.7 | | gold (mark) / royal | 3.7 |
+| muted / royal-100 | 6.8 | | gold-light / menu | 7.5 |
+| faint / royal-100 | 4.2 ✗ | | gold / menu | 5.0 |
+| muted / royal-200 | 5.3 | | gold-light / menu-2 | 6.6 |
+| royal-400 (mark) / page | 3.5 | | gold / menu-2 | 4.5 (marks, large text) |
+| royal-400 (mark) / ivory | 3.2 | | white / menu-2 | 15.6 |
+| gold-ink / page | 5.6 | | menu-text / menu-2 | 9.3 |
+| gold-ink / ivory | 5.1 | | menu-faint / menu-2 | 5.5 |
+| gold-ink / gold-soft | 5.0 | | menu-text / menu-3 | 8.2 |
+| text / gold-soft | 15.7 | | menu-faint / menu-3 | 4.9 |
+| muted / gold-soft | 7.3 | | royal-200 / menu-3 | 9.0 |
+| faint / gold-soft | 4.6 | | ok-bright (mark) / menu | 6.6 |
+| attn-ink / gold-soft | 6.1 | | ok-bright (mark) / menu-2 | 5.8 |
+| | | | attn (mark) / menu-2 | 7.2 |
+| | | | err (mark) / menu-2 | 3.3 |
 
 ## 3. Type
 
@@ -102,9 +151,9 @@ Headings use `text-wrap: balance`. Keep lines under ~70 characters.
 - Grid: 12 columns from `md`, `gap-x-8` (32px); single column on phones. Typical splits: 5/7 (headline / content),
   4/8, 6/6, 3×4 for three cards.
 - Sections: `.section` (64px → 120px vertical padding) or `.section-tight` (48px → 80px). Or use the `<Section>`
-  component: `<Section id="…" tone="page|ivory|pane|dark" tight divided labelledBy="…">`.
-- Alternate `page` and `ivory` backgrounds; use `divided` (a hairline) when two page-toned sections meet. One dark
-  (`on-dark`) band per page at most, plus the footer.
+  component: `<Section id="…" tone="page|ivory|pane|dark|royal" tight divided labelledBy="…">`.
+- Alternate `page` and `ivory` backgrounds; use `divided` (a hairline) when two page-toned sections meet. Besides the
+  footer, a page may have a dark hero band and one more dark (`dark`) or royal (`royal`) band.
 - Spacing steps: 4, 8, 12, 16, 24, 32, 40, 56, 80px. Heading → lead 24px; lead → content 40–56px.
 - Header: fixed, 64px; `html` has `scroll-padding-top: 5.5rem` so anchors land below it. A page without a full-bleed
   hero gives `<main>` `pt-16`.
@@ -169,16 +218,84 @@ Eon section ids: `overview`, `demo`, `how-it-works`, `capabilities`, `integratio
 
 ## 6. Motion
 
-- Motion responds to the user: hover colour (200ms), a menu opening, a tab switch (300ms), the call replay playing.
-- Easing `ease-standard` (`cubic-bezier(0.2, 0.7, 0.2, 1)`). Durations 200 / 300 / 500ms; nothing loops except a live
-  mark during a call.
-- No scroll-triggered fade-ins on blocks. At most one entrance on the first screen.
-- Everything respects `prefers-reduced-motion: reduce` (no animation, final state shown).
+Motion is how the page shows that things *happen*: a list being worked through, a check being ticked, a line drawing,
+a number counting, a call going on. It is purposeful and quiet, and it never moves the layout.
+
+### 6.1 Values (tokens in `index.css`)
+
+| Token | Value | Use |
+|---|---|---|
+| `--ease-standard` | cubic-bezier(0.2, 0.7, 0.2, 1) | Everything that arrives or responds |
+| `--ease-draw` | cubic-bezier(0.16, 1, 0.3, 1) | A line drawing, a bar growing, a number counting |
+| `--duration-fast` | 200ms | Hover, focus, colour |
+| `--duration-base` | 300ms | A tab, a mark changing state, a note folding open |
+| `--duration-slow` | 500ms | A reveal, a row arriving |
+| `--duration-draw` | 900ms | A line or an arc drawing itself (a count: 800ms) |
+| `--reveal-distance` | 12px | Rise of a reveal (8–16px allowed) |
+| `--stagger-step` | 70ms | Between two children of a `Stagger` |
+
+### 6.2 What moves, what never moves
+
+- **Builds in, once**, when the reader reaches it: rows and lists (`Stagger`), a figure or product fragment (`Reveal`),
+  a line or an arc (`DrawPath`, `DrawRule`), a number (`CountUp`), bars (`MiniBars`), checks (`CheckRows`).
+- **Lives quietly**: one looping product moment per view at most (`CallTicker`, `ListRows loop`), paused off-screen
+  and in a hidden tab. The live dot pings only while something is live.
+- **Responds**: hover and focus. A card that is a link lifts 2px and its hairline darkens (`.lift`); an arrow nudges
+  3px (`ArrowRight`/`ArrowUpRight` from lucide, or `.nudge`); a gold rule extends (2rem → 3rem) on its card's hover; a
+  text link's underline draws (`.underline-draw`).
+- **Never**: headings and paragraphs fading in one by one, parallax, cursor effects, scroll-jacking, flashy infinite
+  loops, glows, blur, bouncing or springy easing, anything over 16px of travel, anything that shifts other content
+  (reserve the space: fixed heights, `CountUp` reserves its final width).
+- The first screen: at most one entrance (the hero's product moment); the headline is there at once.
+
+### 6.3 Reduced motion
+
+With `prefers-reduced-motion: reduce` every entrance is in its final state at once (CSS and the hooks both say so),
+loops show one finished state (`CallTicker`: a finished call; `ListRows`: the finished list), counts show their
+value, lines are drawn, nothing lifts or nudges. Print shows the final state too.
+
+### 6.4 Motion toolkit (`src/app/components/motion`, import from `../motion` or `@/app/components/motion`)
+
+| Name | Use |
+|---|---|
+| `useInView(opts?)` → `[ref, inView]` | IntersectionObserver; `once` (default true), `threshold` (0.2), `rootMargin` ('0px 0px -8% 0px'), `initial` |
+| `useActive(opts?)` → `[ref, active]` | On screen *and* tab visible: run or pause a loop |
+| `usePageVisible()` / `usePrefersReducedMotion()` | The tab's visibility / the visitor's motion setting (live, SSR-safe) |
+| `<Reveal as delay distance fade>` | Fade + 12px rise, once. `fade` for large blocks and screens |
+| `<Stagger as step delay>` | Its children reveal 70ms apart (12 steps max). For rows, lists, cards in a row |
+| `<InView as>` | A trigger with no motion of its own (`.draw-scope`): for `.draw` / `.draw-x` inside it |
+| `<CountUp value prefix suffix duration delay from>` | "40%", "25x", "36", "1,250", "1.5"; tabular, width reserved |
+| `<DrawPath d delay scoped …svg props>` | An SVG path drawing itself (`pathLength=1`); colour via `stroke-*` class |
+| `<DrawRule className delay scoped>` | A rule extending from the left: `bg-gold h-0.5 w-8`, `bg-line h-px w-full` |
+
+CSS classes (the hooks only add `.is-in`): `.reveal`, `.reveal-fade`, `.stagger`, `.draw` (needs `pathLength="1"`),
+`.draw-x`, `.draw-scope`, `.count`, `.lift`, `.nudge`, `.underline-draw`; variables `--reveal-delay`, `--reveal-y`,
+`--stagger-step`, `--stagger-delay`, `--draw-delay`. Entrances are CSS animations with fill `backwards`, so `.lift`
+and other transitions on the same element keep working.
+
+### 6.5 Product fragments and illustration atoms (`src/app/components/visuals`, `eon/CallTicker.tsx`)
+
+Each looks like the Eon platform (same marks, chips, figures, rules), has `tone="light|dark"`, and shows its final
+state with reduced motion. Fictional data only; put `<p className="vx-example">Example</p>` above any figures a reader
+could take as real.
+
+| Name | One line |
+|---|---|
+| `<CallTicker variant="light\|dark">` | A call card looping through four fictional calls (header, two turns, checks, result). Max 448px, fixed height |
+| `<StatusMark status size tone label>` | The round mark: confirmed tick, mismatch "!", pending ring, failed cross; `label` adds the word |
+| `<CheckRows rows title tone step>` | The call's checks, ticked one by one when seen; the difference folds open in amber ink |
+| `<CountTile label value sub tone theme delay>` in `.vx-counts` | A dashboard figure; tiles split by hairlines |
+| `<LanguageChips languages more tone>` | The platform's chips: the five proven languages ticked, optional plain "36 languages" |
+| `<RecordNote record meta lines tone>` | The note written back to the record; "Writing back…" turns to "Written back" |
+| `<ListRows rows title tone loop>` | The day's list worked through: Scheduled → Calling → result; count and gold line follow |
+| `<MiniBars days tone height legend words>` | Calls per day by how they ended: thin stacked bars that grow in |
+| `<DotMap origin to region tone labels>` | Dotted world (or `region="emea"`) with gold cities and arcs drawing from one origin |
+| `.vx-tile` (+ `--ivory`, `--gold`, `--ok`, `--attn`, `--dark`) | The flat tinted ground an atom sits on |
 
 ## 7. Depth and shape
 
-Lines, never shadows. Surfaces are square; controls 4px; only status marks and live dots are round. No gradients,
-blur or translucency.
+Lines, never shadows. Surfaces are square; controls 4px; only status marks, live dots and map dots are round. No
+gradients (except a barely visible linear tint inside an illustration tile), blur or translucency.
 
 ## 8. Copy rules
 
@@ -200,7 +317,7 @@ blur or translucency.
 
 ## 10. Accessibility checklist
 
-- Text ≥ 4.5:1 (large ≥ 3:1); the token pairs above pass. Never gold text on a light background.
+- Text ≥ 4.5:1 (large ≥ 3:1); the token pairs above pass. Never `gold` itself as text on a light background (use `gold-ink`).
 - Focus: 2px royal outline, 3px offset; white on `on-dark`. Never remove it.
 - One `h1` per page; sections are `<section>` with `aria-labelledby` their `h2`.
 - Skip link (`.skip-link`) to `#main` on every page.

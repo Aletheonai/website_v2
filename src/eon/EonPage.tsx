@@ -13,6 +13,7 @@ import { UseCases } from './sections/UseCases';
 import { Safeguards } from './sections/Safeguards';
 import { Rollout } from './sections/Rollout';
 import { ContactCta } from './sections/ContactCta';
+import './eon.css';
 
 /*
  * The Eon product page (/eon/). Section ids are linked from the header, the footer and the home page: keep them.

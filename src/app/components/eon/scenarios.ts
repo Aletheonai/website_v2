@@ -271,8 +271,6 @@ export const scenarios: Scenario[] = [
   {
     id: 'clinic',
     tab: 'Clinic, French',
-    tabNote: 'Next use case',
-    caption: 'Example: a next use case. The hotel call is in production today.',
     name: 'Claire Moreau, patient',
     client: 'Centre médical Arcadie',
     them: 'Patient',

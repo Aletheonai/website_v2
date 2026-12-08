@@ -1,0 +1,909 @@
+/*
+ * Shared illustration atoms (StatusMark, MiniBars, ListRows, DotMap): brand-styled pieces of the product, drawn with
+ * the website's tokens only. Every atom has a light and a dark tone (`data-tone="dark"` on its root) and shows its
+ * final state with reduced motion. Prefix: vx-.
+ *
+ * This file is not in a cascade layer, so it beats Tailwind utilities: a root class here never sets margin, so
+ * `className="mt-8"` on any atom works. (Lists rely on Tailwind's preflight for their margin and bullets.)
+ */
+
+/* ---- Tile: a flat, tinted ground for an illustration --------------------------------------------------------------- */
+.vx-tile {
+  border: 1px solid var(--color-line);
+  background: var(--color-royal-50);
+  padding: clamp(1.25rem, 0.8rem + 1.6vw, 2rem);
+}
+
+.vx-tile--ivory {
+  background: var(--color-ivory);
+}
+
+.vx-tile--gold {
+  background: var(--color-gold-soft);
+}
+
+.vx-tile--ok {
+  background: var(--color-ok-soft);
+}
+
+.vx-tile--attn {
+  background: var(--color-attn-soft);
+}
+
+.vx-tile--dark {
+  border-color: var(--color-menu-line);
+  background: var(--color-menu-2);
+  color: #fff;
+}
+
+/* "Example" label on a product fragment, so no one reads it as real figures. */
+.vx-example {
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+
+[data-tone='dark'] .vx-example,
+.vx-tile--dark .vx-example {
+  color: var(--color-menu-faint);
+}
+
+/* ---- StatusMark ---------------------------------------------------------------------------------------------------- */
+.vx-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--vx-mark, 1rem);
+  height: var(--vx-mark, 1rem);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--color-faint);
+  color: var(--color-text);
+  transition:
+    background-color var(--duration-base) ease,
+    box-shadow var(--duration-base) ease;
+}
+
+.vx-mark > svg {
+  width: 62%;
+  height: 62%;
+  overflow: visible;
+}
+
+.vx-mark--sm {
+  --vx-mark: 0.875rem;
+}
+
+.vx-mark--lg {
+  --vx-mark: 1.25rem;
+}
+
+.vx-mark--xl {
+  --vx-mark: 1.75rem;
+}
+
+.vx-mark--confirmed {
+  background: var(--color-ok);
+  box-shadow: none;
+  color: #fff;
+}
+
+.vx-mark--mismatch {
+  background: var(--color-attn);
+  box-shadow: none;
+  color: var(--color-text);
+}
+
+.vx-mark--failed {
+  background: var(--color-err);
+  box-shadow: none;
+  color: #fff;
+}
+
+[data-tone='dark'] .vx-mark--pending,
+.vx-mark--pending[data-tone='dark'] {
+  box-shadow: inset 0 0 0 1.5px var(--color-menu-faint);
+}
+
+[data-tone='dark'] .vx-mark--confirmed,
+.vx-mark--confirmed[data-tone='dark'] {
+  background: var(--color-ok-bright);
+  color: var(--color-menu);
+}
+
+/* The tick and the cross draw themselves when the mark arrives at that state. */
+.vx-mark__stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+  animation: vx-stroke var(--duration-base) var(--ease-draw) 80ms backwards;
+}
+
+.vx-mark__bang {
+  font-size: calc(var(--vx-mark, 1rem) * 0.66);
+  font-weight: 700;
+  line-height: 1;
+  animation: vx-pop var(--duration-base) var(--ease-standard) backwards;
+}
+
+/* A word with its mark: "✓ Confirmed". */
+.vx-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-small);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.vx-status--confirmed {
+  color: var(--color-ok-ink);
+}
+
+.vx-status--mismatch {
+  color: var(--color-attn-ink);
+}
+
+.vx-status--failed {
+  color: var(--color-err-ink);
+}
+
+.vx-status--pending {
+  color: var(--color-muted);
+}
+
+[data-tone='dark'] .vx-status,
+.vx-status[data-tone='dark'] {
+  color: #fff;
+}
+
+/* ---- MiniBars ------------------------------------------------------------------------------------------------------ */
+.vx-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.vx-bars__plot {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: end;
+  gap: clamp(0.375rem, 0.2rem + 0.8vw, 0.75rem);
+  height: var(--vx-bars-height, 8rem);
+  border-bottom: 1px solid var(--color-line-strong);
+}
+
+.vx-bars__col {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  justify-self: center;
+  width: min(100%, var(--vx-bar-width, 1rem));
+  height: 100%;
+  justify-content: flex-start;
+  transform-origin: bottom;
+}
+
+.vx-bars:not(.is-in) .vx-bars__col {
+  transform: scaleY(0);
+}
+
+.vx-bars.is-in .vx-bars__col {
+  animation: vx-grow 600ms var(--ease-draw) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+.vx-bars__seg {
+  flex: none;
+  min-height: 2px;
+}
+
+.vx-bars__seg--confirmed,
+.vx-key--confirmed::before {
+  background: var(--color-ok);
+}
+
+.vx-bars__seg--mismatch,
+.vx-key--mismatch::before {
+  background: var(--color-attn-strong);
+}
+
+.vx-bars__seg--failed,
+.vx-key--failed::before {
+  background: var(--color-err);
+}
+
+.vx-bars__seg--pending,
+.vx-key--pending::before {
+  background: var(--color-neutral);
+}
+
+.vx-bars__days {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: clamp(0.375rem, 0.2rem + 0.8vw, 0.75rem);
+  margin-top: -0.25rem;
+  font-size: 0.75rem;
+  color: var(--color-faint);
+  text-align: center;
+}
+
+.vx-bars__keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+.vx-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+}
+
+.vx-key::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+[data-tone='dark'] .vx-bars__plot {
+  border-bottom-color: var(--color-menu-line);
+}
+
+[data-tone='dark'] .vx-bars__seg--confirmed,
+[data-tone='dark'] .vx-key--confirmed::before {
+  background: var(--color-ok-bright);
+}
+
+[data-tone='dark'] .vx-bars__seg--mismatch,
+[data-tone='dark'] .vx-key--mismatch::before {
+  background: var(--color-attn);
+}
+
+[data-tone='dark'] .vx-bars__seg--pending,
+[data-tone='dark'] .vx-key--pending::before {
+  background: var(--color-menu-faint);
+}
+
+[data-tone='dark'] .vx-bars__days {
+  color: var(--color-menu-faint);
+}
+
+[data-tone='dark'] .vx-bars__keys {
+  color: var(--color-menu-text);
+}
+
+/* ---- ListRows ------------------------------------------------------------------------------------------------------ */
+.vx-list {
+  border: 1px solid var(--color-line);
+  background: var(--color-page);
+  font-size: 0.875rem;
+}
+
+.vx-list__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-pane);
+}
+
+.vx-list__title {
+  font-weight: 600;
+}
+
+.vx-list__count {
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vx-list__bar {
+  height: 2px;
+  background: var(--color-line);
+}
+
+.vx-list__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-gold);
+  transform-origin: left;
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+
+.vx-list__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vx-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 8.5rem;
+  align-items: center;
+  column-gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--color-line);
+  transition: background-color var(--duration-base) ease;
+}
+
+.vx-row:last-child {
+  border-bottom: 0;
+}
+
+.vx-row.is-active {
+  background: var(--color-royal-50);
+}
+
+.vx-row__name {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vx-row__sub {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  color: var(--color-faint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vx-row__state {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4375rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.vx-row__state > span {
+  animation: vx-fade var(--duration-base) ease backwards;
+}
+
+.vx-row__state--pending {
+  color: var(--color-faint);
+  font-weight: 400;
+}
+
+.vx-row__state--calling {
+  color: var(--color-text);
+}
+
+.vx-row__state--confirmed {
+  color: var(--color-ok-ink);
+}
+
+.vx-row__state--mismatch {
+  color: var(--color-attn-ink);
+}
+
+.vx-row__state--failed {
+  color: var(--color-err-ink);
+}
+
+[data-tone='dark'].vx-list {
+  border-color: var(--color-menu-line);
+  background: var(--color-menu-2);
+  color: #fff;
+}
+
+[data-tone='dark'] .vx-list__head {
+  border-color: var(--color-menu-line);
+  background: var(--color-menu);
+}
+
+[data-tone='dark'] .vx-list__count,
+[data-tone='dark'] .vx-row__sub,
+[data-tone='dark'] .vx-row__state--pending {
+  color: var(--color-menu-faint);
+}
+
+[data-tone='dark'] .vx-list__bar {
+  background: var(--color-menu-line);
+}
+
+[data-tone='dark'] .vx-row {
+  border-color: var(--color-menu-line);
+}
+
+[data-tone='dark'] .vx-row.is-active {
+  background: var(--color-menu-3);
+}
+
+[data-tone='dark'] .vx-row__state {
+  color: #fff;
+}
+
+[data-tone='dark'] .vx-row__state--pending {
+  color: var(--color-menu-faint);
+}
+
+@media (max-width: 26rem) {
+  .vx-row {
+    grid-template-columns: auto minmax(0, 1fr) 7rem;
+    padding-inline: 0.75rem;
+  }
+}
+
+/* ---- DotMap -------------------------------------------------------------------------------------------------------- */
+.vx-map {
+  position: relative;
+  container-type: inline-size;
+}
+
+/* The whole world on a phone is too small for names: the dots and arcs stay, the names go. */
+@container (max-width: 40rem) {
+  .vx-map--world .vx-map__label {
+    display: none;
+  }
+}
+
+.vx-map > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.vx-map__land {
+  stroke: var(--color-royal-200);
+}
+
+.vx-map__arc {
+  stroke: var(--color-royal-400);
+}
+
+[data-tone='dark'] .vx-map__land {
+  stroke: var(--color-royal-line);
+}
+
+/* Cities (gold) and the origin (royal, with a ring) are HTML dots placed in % of the map: constant size on screen. */
+.vx-map__pin,
+.vx-map__origin {
+  position: absolute;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: -0.25rem 0 0 -0.25rem;
+  border-radius: 999px;
+}
+
+.vx-map__city {
+  background: var(--color-gold);
+}
+
+.vx-map__origin {
+  width: 0.625rem;
+  height: 0.625rem;
+  margin: -0.3125rem 0 0 -0.3125rem;
+  background: var(--color-royal);
+  outline: 1px solid var(--color-royal-400);
+  outline-offset: 3px;
+}
+
+[data-tone='dark'] .vx-map__arc {
+  stroke: var(--color-gold);
+}
+
+[data-tone='dark'] .vx-map__city {
+  background: var(--color-gold-light);
+}
+
+[data-tone='dark'] .vx-map__origin {
+  background: #fff;
+  outline-color: var(--color-menu-faint);
+}
+
+/* Cities appear when their arc arrives. */
+.vx-map:not(.is-in) .vx-map__pin {
+  opacity: 0;
+}
+
+.vx-map.is-in .vx-map__pin {
+  animation: vx-pin var(--duration-base) var(--ease-standard) backwards;
+  animation-delay: var(--pin-delay, 0ms);
+}
+
+.vx-map__label {
+  position: absolute;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-muted);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.vx-map__label--below {
+  transform: translate(-50%, 0.5rem);
+}
+
+.vx-map__label--above {
+  transform: translate(-50%, calc(-100% - 0.5rem));
+}
+
+.vx-map__label--left {
+  transform: translate(calc(-100% - 0.625rem), -50%);
+}
+
+.vx-map__label--right {
+  transform: translate(0.625rem, -50%);
+}
+
+.vx-map:not(.is-in) .vx-map__label {
+  opacity: 0;
+}
+
+.vx-map.is-in .vx-map__label {
+  animation: vx-fade var(--duration-base) ease backwards;
+  animation-delay: var(--pin-delay, 0ms);
+}
+
+[data-tone='dark'] .vx-map__label {
+  color: var(--color-menu-text);
+}
+
+
+/* ---- CountTile (the platform's dashboard figures) ------------------------------------------------------------------- */
+.vx-counts {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: row;
+}
+
+.vx-counts > * + * {
+  border-top: 1px solid var(--color-line);
+}
+
+@media (min-width: 768px) {
+  .vx-counts {
+    grid-auto-flow: column;
+  }
+
+  .vx-counts > * + * {
+    border-top: 0;
+    border-left: 1px solid var(--color-line);
+  }
+}
+
+.vx-count {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem 0;
+}
+
+@media (min-width: 768px) {
+  .vx-count {
+    padding: 0.25rem 1.5rem;
+  }
+
+  .vx-counts > .vx-count:first-child {
+    padding-left: 0;
+  }
+}
+
+.vx-count__label {
+  font-size: 0.9375rem;
+  color: var(--color-muted);
+}
+
+.vx-count__value {
+  font-size: var(--text-stat);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.vx-count--attn .vx-count__value {
+  color: var(--color-attn-ink);
+}
+
+.vx-count--ok .vx-count__value {
+  color: var(--color-ok-ink);
+}
+
+.vx-count__sub {
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+[data-tone='dark'] .vx-counts > * + *,
+.vx-counts[data-tone='dark'] > * + * {
+  border-color: var(--color-menu-line);
+}
+
+.vx-count[data-tone='dark'] .vx-count__label,
+.vx-count[data-tone='dark'] .vx-count__sub {
+  color: var(--color-menu-text);
+}
+
+.vx-count--attn[data-tone='dark'] .vx-count__value {
+  color: var(--color-attn);
+}
+
+.vx-count--ok[data-tone='dark'] .vx-count__value {
+  color: var(--color-ok-bright);
+}
+
+/* ---- LanguageChips (the platform's chips) ---------------------------------------------------------------------------- */
+.vx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.vx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.75rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-control);
+  font-size: var(--text-small);
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.vx-chip--on {
+  border-color: var(--color-text);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* The product's tick: two borders of a rotated box. */
+.vx-chip--on::before {
+  content: '';
+  width: 9px;
+  height: 5px;
+  margin: -3px 1px 0 0;
+  border-bottom: 2px solid currentColor;
+  border-left: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+[data-tone='dark'] .vx-chip {
+  border-color: var(--color-menu-line);
+  color: var(--color-menu-text);
+}
+
+[data-tone='dark'] .vx-chip--on {
+  border-color: #fff;
+  color: #fff;
+}
+
+/* ---- CheckRows (the call screen's checks) ---------------------------------------------------------------------------- */
+.vx-checks {
+  font-size: 0.9375rem;
+}
+
+.vx-checks__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding-bottom: 0.625rem;
+  border-bottom: 1px solid var(--color-line);
+  font-weight: 600;
+}
+
+.vx-checks__count {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.vx-checks__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vx-check {
+  display: grid;
+  grid-template-columns: 1rem minmax(30%, 1fr) minmax(0, auto);
+  column-gap: 0.75rem;
+  align-items: center;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.vx-check__label {
+  min-width: 0;
+  color: var(--color-muted);
+}
+
+.vx-check__value {
+  font-weight: 500;
+  text-align: right;
+}
+
+/* The difference folds open under the value when the row is ticked (no jump: it opens, it does not push suddenly). */
+.vx-check__note {
+  display: grid;
+  grid-column: 2 / 4;
+  grid-template-rows: 0fr;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-attn-ink);
+  text-align: right;
+  transition: grid-template-rows var(--duration-base) var(--ease-standard);
+}
+
+.vx-check__note > span {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.vx-check__note[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+
+[data-tone='dark'] .vx-checks__title,
+[data-tone='dark'] .vx-check {
+  border-color: var(--color-menu-line);
+}
+
+[data-tone='dark'] .vx-checks__count,
+[data-tone='dark'] .vx-check__label {
+  color: var(--color-menu-text);
+}
+
+[data-tone='dark'] .vx-check__note {
+  color: var(--color-attn);
+}
+
+/* ---- RecordNote (the note written back to the record) ---------------------------------------------------------------- */
+.vx-note {
+  border: 1px solid var(--color-line);
+  background: var(--color-page);
+  font-size: 0.875rem;
+}
+
+.vx-note__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem 1rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-pane);
+}
+
+.vx-note__record {
+  font-weight: 600;
+}
+
+.vx-note__state {
+  display: inline-grid;
+  min-width: 8rem;
+  justify-items: end;
+}
+
+.vx-note__state .vx-status {
+  font-size: 0.8125rem;
+  animation: vx-fade var(--duration-base) ease backwards;
+}
+
+.vx-note__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border-left: 2px solid var(--color-royal);
+  margin: 0.75rem 1rem 1rem;
+  padding: 0.125rem 0 0.125rem 0.875rem;
+}
+
+.vx-note__meta {
+  font-size: 0.75rem;
+  color: var(--color-faint);
+}
+
+.vx-note__line {
+  line-height: 1.5;
+}
+
+[data-tone='dark'].vx-note {
+  border-color: var(--color-menu-line);
+  background: var(--color-menu-2);
+  color: #fff;
+}
+
+[data-tone='dark'] .vx-note__head {
+  border-color: var(--color-menu-line);
+  background: var(--color-menu);
+}
+
+[data-tone='dark'] .vx-note__body {
+  border-left-color: var(--color-royal-400);
+}
+
+[data-tone='dark'] .vx-note__meta {
+  color: var(--color-menu-faint);
+}
+
+/* ---- Keyframes and reduced motion ---------------------------------------------------------------------------------- */
+@keyframes vx-stroke {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes vx-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes vx-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vx-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes vx-pin {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-mark,
+  .vx-row,
+  .vx-list__bar > span,
+  .vx-check__note {
+    transition: none;
+  }
+
+  .vx-note__state .vx-status {
+    animation: none;
+  }
+
+  .vx-mark__stroke,
+  .vx-mark__bang,
+  .vx-row__state > span,
+  .vx-bars.is-in .vx-bars__col,
+  .vx-map.is-in .vx-map__pin,
+  .vx-map.is-in .vx-map__label {
+    animation: none;
+  }
+
+  .vx-bars:not(.is-in) .vx-bars__col {
+    transform: none;
+  }
+
+  .vx-map:not(.is-in) .vx-map__pin,
+  .vx-map:not(.is-in) .vx-map__label {
+    opacity: 1;
+  }
+}

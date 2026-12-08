@@ -1,0 +1,210 @@
+/*
+ * Eon page only (src/eon/**): the few things Tailwind utilities and the shared atoms (visuals.css, call.css) do not
+ * cover. Tokens only, no raw hex. Every entrance has its final state under prefers-reduced-motion. Prefix: eon-.
+ */
+
+/* ---- How it works: a fixed-height product panel per step ---------------------------------------------------------- */
+.eon-panel {
+  height: 16.25rem;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  background: var(--color-page);
+  font-size: 0.875rem;
+}
+
+.eon-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-pane);
+  white-space: nowrap;
+}
+
+/* The step's rule: a hairline track, the gold line draws across when the step plays. */
+.eon-step-rule {
+  height: 2px;
+  background: var(--color-line);
+}
+
+.eon-step-rule > span {
+  display: block;
+  height: 100%;
+  background: var(--color-gold);
+}
+
+.eon-step-no {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--color-faint);
+  transition: color var(--duration-base) ease;
+}
+
+.eon-step-no.is-on {
+  color: var(--color-gold-ink);
+}
+
+/* Rows, turns and note lines arrive one after another once their step plays. */
+.eon-rows > *,
+.eon-call > *,
+.eon-note > * {
+  opacity: 0;
+}
+
+.eon-rows.is-in > *,
+.eon-call.is-in > *,
+.eon-note.is-in > * {
+  opacity: 1;
+  animation: reveal-in var(--duration-slow) var(--ease-standard) backwards;
+  --reveal-y: 8px;
+}
+
+.eon-rows.is-in > :nth-child(2) { animation-delay: 90ms; }
+.eon-rows.is-in > :nth-child(3) { animation-delay: 180ms; }
+.eon-rows.is-in > :nth-child(4) { animation-delay: 270ms; }
+
+.eon-call {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.eon-call > .ec-event {
+  padding-left: 0;
+}
+
+.eon-call.is-in > :nth-child(2) { animation-delay: 450ms; }
+.eon-call.is-in > :nth-child(3) { animation-delay: 1000ms; }
+
+.eon-note.is-in > :nth-child(2) { animation-delay: 650ms; }
+.eon-note.is-in > :nth-child(3) { animation-delay: 850ms; }
+
+/* ---- Capabilities: the small product fragment at the top of a card ------------------------------------------------ */
+.eon-frag {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-royal-50);
+  font-size: 0.875rem;
+}
+
+@media (min-width: 40rem) {
+  .eon-frag {
+    min-height: 9.5rem;
+  }
+}
+
+.eon-frag-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-page);
+}
+
+.eon-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.5rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--color-gold);
+  border-radius: var(--radius-control);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-gold-ink);
+  white-space: nowrap;
+}
+
+/* ---- Integrations: the system diagram ----------------------------------------------------------------------------- */
+.eon-node {
+  border: 1px solid var(--color-line);
+  background: var(--color-page);
+  padding: 1rem 1.25rem;
+}
+
+.eon-node--eon {
+  border-color: var(--color-royal);
+  background: var(--color-royal);
+  color: #fff;
+}
+
+/* ---- Rollout: the duration bars ----------------------------------------------------------------------------------- */
+.eon-span {
+  position: relative;
+  height: 0.75rem;
+  background: var(--color-royal-100);
+}
+
+.eon-span > span {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eon-rows > *,
+  .eon-call > *,
+  .eon-note > * {
+    opacity: 1;
+    animation: none !important;
+  }
+
+  .eon-step-no {
+    transition: none;
+  }
+}
+
+@media print {
+  .eon-rows > *,
+  .eon-call > *,
+  .eon-note > * {
+    opacity: 1;
+  }
+}
+
+/* The list panel's rows: one line each, the state column as wide as its words. */
+.eon-row {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  min-height: 2.875rem;
+}
+
+.eon-panel .vx-note__state {
+  min-width: 0;
+}
+
+/* ---- Hero figures: two side by side on a phone, the calling hours under them -------------------------------------- */
+@media (max-width: 47.99rem) {
+  .eon-hero-counts {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.5rem;
+  }
+
+  .eon-hero-counts > :nth-child(2) {
+    border-top: 0;
+  }
+
+  .eon-hero-counts > :nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The note's royal rule waits for the note. */
+.eon-note:not(.is-in) {
+  border-left-color: var(--color-line);
+}

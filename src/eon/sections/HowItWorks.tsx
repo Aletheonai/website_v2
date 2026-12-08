@@ -1,193 +1,243 @@
-import type { ReactNode } from 'react';
-import { AlertTriangle, Check } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Grid3x3 } from 'lucide-react';
 import { Section } from '../../app/components/Section';
+import { useInView, usePrefersReducedMotion } from '../../app/components/motion';
+import { StatusMark, type MarkStatus } from '../../app/components/visuals';
+import '../../app/components/eon/call.css';
 import { Head } from './Head';
 
 /*
- * The four steps as a left-to-right diagram (stacked on phones). Each step has a small, schematic panel drawn in
- * HTML (after DOCS/5_Pictures_and_screens/eon_how_it_works.svg); the panels are decorative, the step text carries
- * the meaning.
+ * The four steps as four product moments that play in turn, once: the day's list arrives, the call happens, the
+ * details are ticked, the note is written back. A step starts when it is on screen and the step before it has
+ * finished, so it reads in order on a wide screen (all four at once) and on a phone (one by one as you scroll).
+ * Every panel has a fixed height: nothing moves the layout. Reduced motion → the finished state. Fictional names.
+ * The panels are hidden from screen readers; the step titles and lines carry the meaning.
  */
 
-function Panel({ title, live = false, children }: { title: string; live?: boolean; children: ReactNode }) {
+/** How long each step plays before the following one may start (ms). */
+const PLAY = [1300, 1900, 1900, 1200];
+
+function useSequence(count: number) {
+  const reduced = usePrefersReducedMotion();
+  const views = [
+    useInView<HTMLLIElement>({ threshold: 0.5 }),
+    useInView<HTMLLIElement>({ threshold: 0.5 }),
+    useInView<HTMLLIElement>({ threshold: 0.5 }),
+    useInView<HTMLLIElement>({ threshold: 0.5 }),
+  ].slice(0, count);
+  const seen = views.map(([, v]) => v);
+  const [started, setStarted] = useState(0);
+
+  useEffect(() => {
+    if (reduced || started >= count || !seen[started]) return;
+    const id = window.setTimeout(() => setStarted((n) => n + 1), started === 0 ? 250 : PLAY[started - 1]);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduced, started, count, ...seen]);
+
+  return { refs: views.map(([ref]) => ref), started: reduced ? count : started, reduced };
+}
+
+/** A timer inside a step: true `ms` after the step starts. */
+function useAfter(on: boolean, ms: number, reduced: boolean) {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!on || done || reduced) return;
+    const id = window.setTimeout(() => setDone(true), ms);
+    return () => window.clearTimeout(id);
+  }, [on, done, ms, reduced]);
+  return reduced || done;
+}
+
+function Panel({ children }: { children: ReactNode }) {
   return (
-    <div aria-hidden="true" className="flex h-52 flex-col border border-line bg-page">
-      <div className="flex h-9 items-center gap-2 border-b border-line bg-pane px-3 text-[0.8125rem] font-semibold">
-        {live && <span className="live-dot" />}
-        {title}
-      </div>
-      <div className="flex-1 overflow-hidden p-3">{children}</div>
+    <div aria-hidden="true" className="eon-panel">
+      {children}
     </div>
   );
 }
 
-/** A grey placeholder line, standing in for text in the schematic panels. */
-function Bar({ w, dark = false }: { w: string; dark?: boolean }) {
-  return <span className={`block h-1.5 rounded-full ${dark ? 'bg-text' : 'bg-line-strong'}`} style={{ width: w }} />;
-}
+type PanelProps = { on: boolean; stage: number; reduced: boolean };
 
-function ListPanel() {
-  const rows = [
-    ['60%', '80%', '70%'],
-    ['45%', '65%', '60%'],
-    ['70%', '90%', '75%'],
-    ['50%', '70%', '55%'],
-  ];
+const LIST = ['Hotel Marlowe', 'Hotel Altamar', 'Albergo Olmo', 'Hotel Saphir'];
+
+function ListPanel({ on, stage }: PanelProps) {
+  const calling = stage >= 2 && stage < 4;
+  const done = stage >= 4;
   return (
-    <Panel title="Your list">
-      <div className="-mx-3 -mt-3">
-        <div className="fine grid grid-cols-[1fr_1.4fr_0.8fr] gap-3 border-b border-line px-3 py-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.06em]">
-          <span>Record</span>
-          <span>Details</span>
-          <span>Due</span>
+    <Panel>
+      <div className="vx-list h-full !border-0">
+        <div className="vx-list__head">
+          <span className="vx-list__title">Today&rsquo;s list</span>
+          <span className="vx-list__count">{done ? '1 of 4 done' : '4 bookings'}</span>
         </div>
-        {rows.map((row, i) => (
-          <div
-            key={i}
-            className={`grid grid-cols-[1fr_1.4fr_0.8fr] items-center gap-3 border-b border-line px-3 py-3 ${
-              i === 2 ? 'border-l-2 border-l-gold bg-ivory' : ''
-            }`}
-          >
-            {row.map((w, j) => (
-              <Bar key={j} w={w} dark={i === 2} />
-            ))}
-          </div>
-        ))}
+        <ul className={`vx-list__rows eon-rows ${on ? 'is-in' : ''}`}>
+          {LIST.map((name, i) => {
+            const status: MarkStatus = i === 0 && done ? 'mismatch' : 'pending';
+            return (
+              <li key={name} className={`vx-row eon-row ${i === 0 && calling ? 'is-active' : ''}`}>
+                <StatusMark status={status} />
+                <span className="vx-row__name">{name}</span>
+                {i === 0 && calling ? (
+                  <span className="vx-row__state vx-row__state--calling">
+                    <span key="c" className="inline-flex items-center gap-2">
+                      <span className="live-dot is-live" />
+                      Calling
+                    </span>
+                  </span>
+                ) : (
+                  <span className={`vx-row__state vx-row__state--${status}`}>
+                    <span key={status}>{status === 'mismatch' ? '1 difference' : 'Scheduled'}</span>
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </Panel>
   );
 }
 
-function CallPanel() {
+function CallPanel({ on, stage }: PanelProps) {
+  const live = stage === 2 || stage === 3;
   return (
-    <Panel title="Live call" live>
-      <p className="fine text-[0.75rem] italic">Phone menu: pressed 1 for reservations</p>
-      <div className="mt-2.5 w-4/5 border-l-2 border-line-strong bg-well px-2.5 py-2">
-        <Bar w="85%" />
-        <span className="mt-1.5 block">
-          <Bar w="55%" />
+    <Panel>
+      <div className="eon-panel__head">
+        <span className="font-semibold">Hotel Marlowe</span>
+        <span className="inline-flex items-center gap-2 text-[0.8125rem] text-muted">
+          {live ? <span className="live-dot is-live" /> : <StatusMark status={on ? 'confirmed' : 'pending'} size="sm" />}
+          {live ? 'On a call' : on ? 'Call ended' : 'Scheduled'}
         </span>
       </div>
-      <div className="ml-auto mt-2.5 w-4/5 border-r-2 border-royal bg-well px-2.5 py-2 text-right">
-        <span className="text-[0.75rem] font-semibold text-royal">Eon</span>
-        <span className="mt-1 block">
-          <Bar w="100%" dark />
-        </span>
-        <span className="mt-1.5 block">
-          <Bar w="70%" dark />
-        </span>
-      </div>
+      <ol className={`eon-call ${on ? 'is-in' : ''}`}>
+        <li className="ec-event">
+          <Grid3x3 className="ec-event__icon" />
+          <span>Phone menu: Reservations</span>
+        </li>
+        <li className="ec-turn ec-turn--them">
+          <span className="ec-turn__meta">
+            <span className="ec-turn__who">Front desk</span>
+          </span>
+          <span className="ec-turn__text">Reservations, Maya speaking.</span>
+        </li>
+        <li className="ec-turn ec-turn--agent">
+          <span className="ec-turn__meta">
+            <span className="ec-turn__who">Eon</span>
+          </span>
+          <span className="ec-turn__text">Hi Maya, I&rsquo;m calling about a booking.</span>
+        </li>
+      </ol>
     </Panel>
   );
 }
 
-function ChecksPanel() {
-  const checks: { label: string; ok: boolean; word: string }[] = [
-    { label: 'Name', ok: true, word: 'confirmed' },
-    { label: 'Dates', ok: true, word: 'confirmed' },
-    { label: 'Room', ok: false, word: 'differs' },
-    { label: 'Amount', ok: false, word: 'left open' },
-  ];
+const CHECKS: { label: string; value: string; status: MarkStatus; note?: string }[] = [
+  { label: 'Guest', value: 'Karim Haddad', status: 'confirmed' },
+  { label: 'Dates', value: '14–17 Nov', status: 'confirmed' },
+  { label: 'Room', value: 'Deluxe double', status: 'confirmed' },
+  { label: 'Breakfast', value: 'Included', status: 'mismatch', note: 'Hotel has room only' },
+];
+
+function ChecksPanel({ on, reduced }: PanelProps) {
+  const [ticked, setTicked] = useState(0);
+  useEffect(() => {
+    if (!on || reduced || ticked >= CHECKS.length) return;
+    const id = window.setTimeout(() => setTicked((n) => n + 1), ticked === 0 ? 200 : 380);
+    return () => window.clearTimeout(id);
+  }, [on, reduced, ticked]);
+  const shown = reduced ? CHECKS.length : ticked;
+  const confirmed = CHECKS.slice(0, shown).filter((c) => c.status === 'confirmed').length;
+
   return (
-    <Panel title="Checked against your record">
-      <div className="grid grid-cols-4 gap-1">
-        {checks.map((c) => (
-          <span key={c.label} className={`h-1 ${c.ok ? 'bg-ok' : 'bg-attn'}`} />
-        ))}
+    <Panel>
+      <div className="eon-panel__head">
+        <span className="font-semibold">Checked</span>
+        <span className="text-[0.8125rem] tabular-nums text-muted">
+          {confirmed} of {CHECKS.length}
+        </span>
       </div>
-      <ul className="mt-2">
-        {checks.map((c) => (
-          <li key={c.label} className="flex items-center gap-2 border-b border-line py-[0.4375rem] text-[0.8125rem] last:border-b-0">
-            {c.ok ? (
-              <span className="flex size-4 items-center justify-center rounded-full bg-ok text-white">
-                <Check className="size-3" strokeWidth={3} />
-              </span>
-            ) : (
-              <span className="flex size-4 items-center justify-center rounded-full bg-attn text-text">
-                <AlertTriangle className="size-2.5" strokeWidth={3} />
-              </span>
-            )}
-            <span className="font-medium">{c.label},</span>
-            <span className={c.ok ? 'text-muted' : 'text-attn-ink'}>{c.word}</span>
-          </li>
-        ))}
+      <div className="px-4">
+      <ul className="vx-checks__rows">
+        {CHECKS.map((c, i) => {
+          const status: MarkStatus = i < shown ? c.status : 'pending';
+          return (
+            <li key={c.label} className="vx-check">
+              <StatusMark status={status} />
+              <span className="vx-check__label">{c.label}</span>
+              <span className="vx-check__value">{c.value}</span>
+              {c.note && (
+                <span className="vx-check__note" data-open={status === 'mismatch' ? 'true' : 'false'}>
+                  <span>{c.note}</span>
+                </span>
+              )}
+            </li>
+          );
+        })}
       </ul>
-    </Panel>
-  );
-}
-
-function WriteBackPanel() {
-  return (
-    <Panel title="Note on the record">
-      <p className="text-[0.8125rem] font-semibold">Confirmed with differences</p>
-      <div className="mt-2 space-y-1.5">
-        <Bar w="90%" />
-        <Bar w="75%" />
-        <Bar w="60%" />
       </div>
-      <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-attn-soft px-2.5 py-1 text-[0.75rem] font-medium text-attn-ink">
-        <AlertTriangle className="size-3" strokeWidth={2.5} />
-        Follow-up: room differs
-      </p>
     </Panel>
   );
 }
 
-const steps = [
-  {
-    title: 'Takes your list',
-    text: "The day's records, read from your CRM or booking system.",
-    panel: <ListPanel />,
-  },
-  {
-    title: 'Makes each call',
-    text: 'Gets past phone menus, waits on hold, calls back when asked.',
-    panel: <CallPanel />,
-  },
-  {
-    title: 'Checks each detail',
-    text: 'Confirms only what it is sure of. When an answer differs, it records both.',
-    panel: <ChecksPanel />,
-  },
-  {
-    title: 'Writes the result back',
-    text: 'A note on the record right after the call. Follow-ups flagged with the reason.',
-    panel: <WriteBackPanel />,
-  },
+function NotePanel({ on, reduced }: PanelProps) {
+  const written = useAfter(on, 900, reduced);
+  return (
+    <Panel>
+      <div className="vx-note h-full !border-0">
+        <div className="vx-note__head">
+          <span className="vx-note__record">AT-48213</span>
+          <span className="vx-note__state">
+            {written ? (
+              <StatusMark key="w" status="confirmed" label="Written back" />
+            ) : (
+              <StatusMark key="p" status="pending" label={on ? 'Writing back…' : 'Waiting'} />
+            )}
+          </span>
+        </div>
+        <div className={`vx-note__body eon-note ${on ? 'is-in' : ''}`}>
+          <p className="vx-note__meta">Eon · 12 Nov, 10:42</p>
+          <p className="vx-note__line">Confirmed with Maya.</p>
+          <p className="vx-note__line text-attn-ink">Breakfast: hotel has room only.</p>
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
+const STEPS = [
+  { title: 'Reads your list', text: 'From your CRM or booking system.', Panel: ListPanel },
+  { title: 'Makes each call', text: 'Phone menus, hold and callbacks included.', Panel: CallPanel },
+  { title: 'Checks every detail', text: 'Confirms only what it is sure of.', Panel: ChecksPanel },
+  { title: 'Writes the result back', text: 'A note on the record, after each call.', Panel: NotePanel },
 ];
 
 export function HowItWorks() {
+  const { refs, started, reduced } = useSequence(STEPS.length);
+
   return (
     <Section id="how-it-works" labelledBy="how-it-works-title">
-      <Head
-        id="how-it-works-title"
-        eyebrow="How it works"
-        title="From your list to a written result."
-        intro="Your team handles the exceptions. Eon handles the rest of the list."
-      />
+      <Head id="how-it-works-title" eyebrow="How it works" title="From your list to a written result." />
 
-      <ol className="mt-12 grid gap-8 md:mt-16 md:grid-cols-2 md:gap-x-8 md:gap-y-12 xl:grid-cols-4 xl:gap-x-10">
-        {steps.map((step, i) => (
-          <li key={step.title} className="relative">
-            <div className="relative">
-              {step.panel}
-              {/* Connector to the next panel: in the same row only (pairs from md, all four from xl). */}
-              {i < steps.length - 1 && (
-                <span
-                  aria-hidden="true"
-                  className={`absolute left-full top-1/2 hidden h-px w-8 bg-line-strong xl:block xl:w-10 ${
-                    i === 1 ? '' : 'md:block'
-                  }`}
-                >
-                  <span className="absolute -top-[3.5px] right-0 size-2 rotate-45 border-r border-t border-line-strong" />
-                </span>
-              )}
-            </div>
-            <p className="eyebrow mt-6 tabular-nums">Step {i + 1}</p>
-            <h3 className="h-card mt-2">{step.title}</h3>
-            <p className="mt-2 text-muted">{step.text}</p>
-          </li>
-        ))}
+      <ol className="mt-12 grid gap-x-6 gap-y-12 md:mt-16 md:grid-cols-2 xl:grid-cols-4">
+        {STEPS.map(({ title, text, Panel: StepPanel }, i) => {
+          const on = started > i;
+          return (
+            <li key={title} ref={refs[i]} className="flex flex-col">
+              <div className="eon-step-rule" aria-hidden="true">
+                <span className={`draw-x ${on ? 'is-in' : ''}`} />
+              </div>
+              <h3 className="mt-5 flex items-baseline gap-3">
+                <span className={`eon-step-no ${on ? 'is-on' : ''}`}>{i + 1}</span>
+                <span className="h-card">{title}</span>
+              </h3>
+              <p className="mt-1.5 text-muted xl:min-h-[3.25rem]">{text}</p>
+              <div className="mt-6">
+                <StepPanel on={on} stage={started} reduced={reduced} />
+              </div>
+            </li>
+          );
+        })}
       </ol>
     </Section>
   );

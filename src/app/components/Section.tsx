@@ -1,18 +1,20 @@
 import type { ReactNode } from 'react';
 
-type Tone = 'page' | 'ivory' | 'pane' | 'dark';
+type Tone = 'page' | 'ivory' | 'pane' | 'dark' | 'royal';
 
 const toneClass: Record<Tone, string> = {
   page: 'bg-page',
   ivory: 'bg-ivory',
   pane: 'bg-pane',
   dark: 'on-dark',
+  // A royal band: .on-dark gives the white focus ring and the dark-band rules, .on-royal its own surface and greys.
+  royal: 'on-dark on-royal',
 };
 
 type SectionProps = {
   /** The anchor id (also what the header and footer link to). */
   id?: string;
-  /** Background: page (white, default), ivory (alternate sections), pane, or dark (the deep ink). */
+  /** Background: page (white, default), ivory (alternate sections), pane, dark (the deep ink) or royal (a feature band). */
   tone?: Tone;
   /** Smaller vertical padding, for bands like a logo row or a short call to action. */
   tight?: boolean;

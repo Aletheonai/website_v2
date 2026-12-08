@@ -1,0 +1,109 @@
+/*
+ * Home page only. The stage cards (StageCards.tsx) reuse the platform's list (visuals.css .vx-list, head, gold bar)
+ * and add rows that fit a third of the grid; the journey rule of Approach; the hero's ticker column.
+ */
+
+/* ---- Stage cards ----------------------------------------------------------------------------------------------- */
+.hm-card {
+  font-size: 0.875rem;
+}
+
+.hm-row {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.75rem;
+  min-height: 3.75rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--color-line);
+  transition: background-color var(--duration-base) ease;
+}
+
+.hm-row--mark {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.hm-row:last-child {
+  border-bottom: 0;
+}
+
+.hm-row.is-active {
+  background: var(--color-royal-50);
+}
+
+.hm-row__time {
+  font-size: 0.8125rem;
+  color: var(--color-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.hm-row__name {
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.hm-row__sub {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  color: var(--color-faint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The platform's chip, small: who the session is for. */
+.hm-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.hm-row__state {
+  min-width: 4.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.hm-row__state > span {
+  animation: vx-fade var(--duration-base) ease backwards;
+}
+
+.hm-row__state--pending {
+  color: var(--color-faint);
+  font-weight: 400;
+}
+
+.hm-row__state--working {
+  color: var(--color-text);
+}
+
+.hm-row__state--confirmed {
+  color: var(--color-ok-ink);
+}
+
+.hm-row__state--mismatch {
+  color: var(--color-attn-ink);
+}
+
+/* ---- Approach: the journey ------------------------------------------------------------------------------------- */
+/* A square royal node on the rule at the start of each stage. */
+.hm-node {
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  background: var(--color-royal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-row__state > span {
+    animation: none;
+  }
+}
