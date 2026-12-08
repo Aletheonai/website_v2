@@ -1,4 +1,4 @@
-import { CountUp, DrawRule } from './motion';
+import { CountUp } from './motion';
 import { Section } from './Section';
 
 // Figures our clients reported after working with us. Do not add a number without a source.
@@ -8,45 +8,35 @@ const stats = [
   { value: '15%', label: 'Better delivery quality' },
 ];
 
-const method = ['A tested method', 'Metrics agreed up front', 'Support after launch'];
-
+/** Results (graphite band): three huge figures counting up, a short label under each, the source in fine print. */
 export function Impact() {
   return (
-    <Section id="impact" tone="royal" labelledBy="impact-title">
-      <div className="grid gap-6 md:grid-cols-12 md:items-end md:gap-x-8">
-        <div className="md:col-span-7">
-          <DrawRule className="h-0.5 w-8 bg-gold" />
-          <p className="eyebrow mt-6">Results</p>
-          <h2 id="impact-title" className="h-section mt-4">
+    <Section id="impact" tone="royal" grain labelledBy="impact-title" className="hm-impact">
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
+        <div>
+          <p className="eyebrow">Results</p>
+          <h2 id="impact-title" className="title mt-5">
             What changed for our clients
           </h2>
         </div>
-        <p className="lead md:col-span-5">Measured by our clients after working with us.</p>
+        <p className="fine md:max-w-[16rem] md:text-right">Measured by our clients after working with us.</p>
       </div>
 
-      <dl className="mt-12 grid border-t border-royal-line md:mt-16 md:grid-cols-3">
+      <dl className="mt-14 grid border-t border-ink-line md:mt-20 md:grid-cols-3">
         {stats.map((stat, i) => (
           <div
             key={stat.label}
-            className={`flex flex-col-reverse gap-4 border-b border-royal-line py-8 md:border-b-0 md:py-12 ${
-              i > 0 ? 'md:border-l md:pl-8' : ''
-            } ${i < stats.length - 1 ? 'md:pr-8' : ''}`}
+            className={`flex flex-col-reverse gap-3 border-b border-ink-line py-10 md:border-b-0 md:py-14 ${
+              i > 0 ? 'md:border-l md:pl-8 lg:pl-10' : ''
+            }`}
           >
-            <dt className="text-royal-text">{stat.label}</dt>
-            <dd className="text-[clamp(3.5rem,2.6rem+3.6vw,5.75rem)] font-medium leading-none tracking-[-0.045em] text-gold-light">
-              <CountUp value={stat.value} delay={i * 150} duration={1000} />
+            <dt className="text-ink-muted">{stat.label}</dt>
+            <dd className="hm-figure">
+              <CountUp value={stat.value} delay={i * 180} duration={1400} />
             </dd>
           </div>
         ))}
       </dl>
-
-      <ul className="flex flex-col gap-3 border-t border-royal-line pt-8 text-small text-royal-text sm:flex-row sm:gap-0">
-        {method.map((item, i) => (
-          <li key={item} className={i > 0 ? 'sm:border-l sm:border-royal-line sm:pl-6 sm:ml-6' : ''}>
-            {item}
-          </li>
-        ))}
-      </ul>
     </Section>
   );
 }

@@ -1,0 +1,259 @@
+/* ---------------------------------------------------------------------------------------------------------------
+ * Cinematic layer: the display scale, panels and depth on ink, grain, tilt and the pinned stage. Flat surfaces only:
+ * no gradients, glows or light washes. Everything here uses SURFACE tokens (ink-*), so it follows the light/dark
+ * theme by itself. Tokens live in index.css (@theme); the ink grounds (.on-night) are there too, next to .on-dark.
+ * The React side is src/app/components/engine/ (useCanvas, useScrollProgress, usePointer, Tilt, Pinned).
+ * Reference: docs/aletheon-design-guide.md, "Cinematic system".
+ * ------------------------------------------------------------------------------------------------------------- */
+@layer components {
+  /* ---- Display scale (Geist; the class names predate the font change) ----------------------------------------- */
+  /* The page's h1, once. Up to 6.5rem on a desk, weight 600, tight tracking. */
+  .display {
+    font-family: var(--font-sans);
+    font-size: var(--text-display);
+    line-height: var(--text-display--line-height);
+    letter-spacing: var(--text-display--letter-spacing);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  /* Section h2: 34 → 64px, weight 560. */
+  .title {
+    font-family: var(--font-sans);
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    letter-spacing: var(--text-title--letter-spacing);
+    font-weight: 560;
+    text-wrap: balance;
+  }
+
+  /* An <em> in a heading: no italics; the words take the accent (gold on ink, gold-ink on light) at a lighter weight. */
+  :is(.display, .title, .h-display, .h-section) em {
+    font-style: normal;
+    font-weight: 400;
+    color: var(--color-accent-ink);
+  }
+
+  :is(.on-dark, .on-night) :is(.display, .title, .h-display, .h-section) em {
+    color: var(--color-accent);
+  }
+
+  /* A big figure ("36", "112"). Tabular. Pair with a small label under it. */
+  .numeral {
+    font-family: var(--font-sans);
+    font-size: var(--text-numeral);
+    line-height: var(--text-numeral--line-height);
+    letter-spacing: var(--text-numeral--letter-spacing);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Numbered chapter: <p class="chapter"><span class="chapter-num">01</span>Align</p> → "01 ── ALIGN". */
+  .chapter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.875rem;
+    font-size: var(--text-label);
+    line-height: 1;
+    letter-spacing: 0.14em;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .chapter-num {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.875rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    font-weight: 500;
+    text-transform: none;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-accent-ink);
+  }
+
+  /* The rule between the numeral and the label. */
+  .chapter-num::after {
+    content: '';
+    display: block;
+    width: 1.75rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+
+  :is(.on-dark, .on-night) .chapter {
+    color: var(--color-ink-muted);
+  }
+
+  :is(.on-dark, .on-night) .chapter-num {
+    color: var(--color-accent);
+  }
+
+  /* ---- Panels: three elevations on ink (white cards with hairlines and soft paper shadows in light) ----------- */
+  /* A hairline, a 1px top-edge highlight (dark only), a long soft shadow. Radius 12px (popover 8px). */
+  .panel,
+  .panel-raised,
+  .panel-popover {
+    position: relative;
+    border: 1px solid var(--color-ink-line);
+    border-radius: var(--radius-panel);
+    color: var(--color-ink-text);
+  }
+
+  .panel {
+    background-color: var(--color-ink-900);
+    box-shadow: var(--shadow-panel);
+  }
+
+  .panel-raised {
+    background-color: var(--color-ink-800);
+    border-color: var(--color-ink-line-strong);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .panel-popover {
+    background-color: var(--color-ink-700);
+    border-color: var(--color-ink-line-strong);
+    border-radius: var(--radius-popover);
+    box-shadow: var(--shadow-popover);
+  }
+
+  /* The one big product render of a section (a console, a dashboard): 16px radius, the deepest shadow. */
+  .stage {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--color-ink-line-strong);
+    border-radius: var(--radius-stage);
+    background-color: var(--color-ink-900);
+    box-shadow: var(--shadow-raised);
+    color: var(--color-ink-text);
+  }
+
+  /* A panel's header bar: title left, meta right, hairline below. */
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1rem;
+    border-bottom: 1px solid var(--color-ink-line);
+    font-size: var(--text-ui);
+    line-height: var(--text-ui--line-height);
+    color: var(--color-ink-muted);
+  }
+
+  /* "Example" / "Live demo": the small label every live visual and fictional figure carries. */
+  .example-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 1.375rem;
+    padding-inline: 0.5rem;
+    border: 1px solid var(--color-ink-line-strong);
+    border-radius: 999px;
+    font-size: var(--text-micro);
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    color: var(--color-ink-faint);
+  }
+
+  .example-tag--light {
+    border-color: var(--color-line-strong);
+    color: var(--color-faint);
+  }
+
+  /* ---- Light (retired): .light-royal and .light-gold drew radial light washes behind key visuals. The owner banned
+     gradients, glows and light washes (2026-12-08): surfaces are flat. The classes stay as harmless no-ops so markup
+     that still carries them renders flat; do not use them in new code. No component uses them any more. Section
+     ignores its `light` prop. */
+  .light-royal,
+  .light-gold {
+    background-image: none;
+  }
+
+  /* ---- Grain: a very low film noise on a dark surface, under its content (z -1 in its own stacking context) --- */
+  .grain {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+    /* --grain-alpha is a theme token: 0.05 on ink, 0 in light (white noise on a light page only greys it). */
+    opacity: var(--grain-opacity, var(--grain-alpha, 0.05));
+  }
+
+  /* ---- Spotlight (retired): the cursor light on dark panels was a radial glow; the owner banned glows. .spotlight
+     stays as a no-op class (engine/Tilt ignores its `spotlight` prop; Hero.tsx still passes it). */
+  .spotlight {
+    position: relative;
+  }
+
+  /* ---- Tilt (engine/Tilt.tsx sets the transform) ----------------------------------------------------------------- */
+  .tilt {
+    transform: perspective(1400px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform var(--duration-settle) var(--ease-settle);
+    will-change: transform;
+  }
+
+  .tilt.is-tracking {
+    transition-duration: 140ms;
+    transition-timing-function: linear;
+  }
+
+  /* ---- Pinned: a tall wrapper and a sticky stage (engine/Pinned.tsx) -------------------------------------------- */
+  .pinned-track {
+    position: relative;
+    height: calc(var(--pin-length, 3) * 100vh);
+    height: calc(var(--pin-length, 3) * 100svh);
+  }
+
+  .pinned-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  /* ---- Canvas: fills its positioned parent; crisp on DPR 2 ------------------------------------------------------- */
+  .canvas-fill {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ---- Header over a dark hero: the gold focus ring (the header is not inside an .on-dark band; accent-ink in light) */
+  .on-dark-header :focus-visible {
+    outline-color: var(--color-accent);
+  }
+
+  /* ---- Pill button: every .btn is a pill now; .btn-pill only adds a little side padding (hero CTAs) ---------- */
+  .btn.btn-pill {
+    border-radius: 999px;
+    padding-inline: 1.375rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt {
+    transform: none !important;
+    transition: none;
+  }
+}

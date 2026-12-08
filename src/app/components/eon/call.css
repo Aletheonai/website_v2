@@ -1,154 +1,193 @@
 /*
- * The Eon call screen (CallDemo.tsx, CallScreen.tsx): a recreation of the platform's call pane (its console.css) with
- * the website's tokens only. A dark header band; the conversation as a script (who and when, the words, a 2px rule at
- * the outer edge: grey for the counterpart, royal for Eon, dotted for a phone menu); beside it the details on a well;
- * the call report under them. Gold marks "live" only.
+ * The Eon call demo (CallDemo.tsx, CallScreen.tsx): a product window, flat, 1px lines. Dark theme: graphite and
+ * obsidian panels. Light theme: white panels on the light page with warm hairlines (the surface tokens flip; nothing
+ * here knows the theme). Gold only for what is live (the live dot, Eon speaking, the progress): `accent`, which is the
+ * gold on ink and gold-ink on light. Blue confirmed, amber a person needs to look, red failed, a grey ring pending
+ * (always with a glyph or a word).
  *
- * Layout follows the width of its own container, not the window: side by side from 56rem (the Eon page's full width),
- * one part at a time with two tabs below it. The snapshot is side by side from 32rem and stacked below.
+ * Every height is fixed while a call plays: the conversation scrolls inside its own box (each line keeps its whole room
+ * from the moment it starts), a detail that will differ keeps a line for the difference, and the report arrives as the
+ * conversation's last entry. Layout follows the demo's own width: side by side from 52rem, stacked below.
  */
 
-/* ---- Scenario switcher and controls ------------------------------------------------------------------------------ */
+.ec-demo {
+  container-type: inline-size;
+  color: var(--color-ink-text);
+}
+
+.ec-demo :focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ---- The bar: which call, and sound --------------------------------------------------------------------------------- */
 
 .ec-bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  margin-bottom: 1rem;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-ink-line);
 }
 
-.ec-tabs {
-  display: flex;
-  flex: 1 1 26rem;
-  min-width: 0;
-  border-bottom: 1px solid var(--color-line);
-}
-
-.ec-tab {
+.ec-switch {
   display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  min-height: 3rem;
-  margin-bottom: -1px;
-  padding: 0.5rem 1.25rem 0.5rem 0;
-  border-bottom: 2px solid transparent;
-  color: var(--color-muted);
-  font-size: 0.9375rem;
+  gap: 0.125rem;
+  padding: 0.1875rem;
+  border: 1px solid var(--color-ink-line);
+  border-radius: 999px;
+  background: var(--color-ink-950);
+}
+
+.ec-switch__btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0.3125rem 0.875rem;
+  border-radius: 999px;
+  font-size: var(--text-ui);
+  line-height: 1.35;
   font-weight: 500;
-  line-height: 1.25;
-  text-align: left;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+  cursor: pointer;
   transition:
-    color 0.2s ease,
-    border-color 0.3s var(--ease-standard);
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
 }
 
-.ec-tab + .ec-tab {
-  padding-left: 1.25rem;
+.ec-switch__btn:hover {
+  color: var(--color-ink-text);
 }
 
-.ec-tab:hover {
-  color: var(--color-text);
+.ec-switch__btn[aria-pressed='true'] {
+  background: var(--color-ink-700);
+  box-shadow: inset 0 0 0 1px var(--color-ink-line-strong);
+  color: var(--color-ink-text);
 }
 
-.ec-tab[aria-selected='true'] {
-  border-bottom-color: var(--color-royal);
-  color: var(--color-text);
-}
-
-.ec-tab:focus-visible {
-  outline-offset: -2px;
-}
-
-@media (max-width: 40rem) {
-  .ec-tab {
-    padding-right: 0.875rem;
-    font-size: 0.875rem;
-    white-space: nowrap;
-  }
-
-  .ec-tab + .ec-tab {
-    padding-left: 0.875rem;
-  }
-}
-
-.ec-tab__note {
-  font-size: 0.75rem;
+.ec-switch__sep,
+.ec-switch__lang {
+  color: var(--color-ink-faint);
   font-weight: 400;
-  color: var(--color-faint);
 }
 
-.ec-ctrl {
-  display: flex;
+.ec-switch__btn[aria-pressed='true'] :is(.ec-switch__sep, .ec-switch__lang) {
+  color: var(--color-ink-muted);
+}
+
+.ec-sound {
+  display: inline-flex;
+  align-items: center;
   gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0 0.875rem 0 0.75rem;
+  border: 1px solid var(--color-ink-line-strong);
+  border-radius: 999px;
+  font-size: var(--text-ui);
+  line-height: 1;
+  font-weight: 500;
+  color: var(--color-ink-text);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
 }
 
-.ec-ctrl__btn {
-  padding-inline: 1rem;
+.ec-sound:hover {
+  border-color: var(--color-ink-muted);
+  background: var(--color-ink-800);
 }
 
-.ec-ctrl__btn > svg {
+.ec-sound > svg {
   width: 1rem;
   height: 1rem;
+  flex: none;
 }
 
-.ec-caption {
-  margin-top: 0.75rem;
+.ec-sound.is-on {
+  border-color: var(--color-ink-muted);
 }
 
-/* ---- The screen -------------------------------------------------------------------------------------------------- */
-
-.ec-wrap {
-  container-type: inline-size;
+.ec-sound.is-on > svg {
+  color: var(--color-gold-light);
 }
+
+/* Three small bars beside "Sound on": they move while a voice plays. */
+.ec-sound__bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.75rem;
+}
+
+.ec-sound__bars i {
+  width: 2px;
+  height: 30%;
+  border-radius: 1px;
+  background: var(--color-accent);
+}
+
+.ec-sound.is-playing .ec-sound__bars i {
+  animation: ec-bars 900ms ease-in-out infinite;
+}
+
+.ec-sound.is-playing .ec-sound__bars i:nth-child(2) {
+  animation-delay: -300ms;
+}
+
+.ec-sound.is-playing .ec-sound__bars i:nth-child(3) {
+  animation-delay: -600ms;
+}
+
+@keyframes ec-bars {
+  0%,
+  100% {
+    height: 30%;
+  }
+  50% {
+    height: 100%;
+  }
+}
+
+/* ---- The screen ------------------------------------------------------------------------------------------------------ */
 
 .ec {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--color-line);
-  background: var(--color-page);
-  color: var(--color-text);
-  font-size: 0.875rem;
-  line-height: 1.45;
+  background: var(--color-ink-900);
 }
 
-/* Header band on the deep ink; while live, a gold line along its top (the platform's live pane). */
 .ec-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.875rem 1rem;
-  background: var(--color-menu);
-  color: #fff;
-  box-shadow: inset 0 2px 0 transparent;
-  transition: box-shadow 0.3s ease;
-}
-
-.ec.is-live .ec-head {
-  box-shadow: inset 0 2px 0 var(--color-gold);
+  padding: 1rem 1.5rem;
 }
 
 .ec-head__text {
   display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.75rem;
   min-width: 0;
 }
 
 .ec-head__name {
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 1.0625rem;
   line-height: 1.3;
+  font-weight: 600;
   letter-spacing: -0.01em;
+  color: var(--color-ink-text);
 }
 
 .ec-head__sub {
-  font-size: 0.8125rem;
-  color: var(--color-menu-text);
+  font-size: var(--text-ui);
+  line-height: var(--text-ui--line-height);
+  color: var(--color-ink-faint);
 }
 
 .ec-state {
@@ -156,350 +195,381 @@
   flex: none;
   align-items: center;
   gap: 0.5rem;
-  min-height: 1.5rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--color-menu-text);
-  white-space: nowrap;
+  font-size: var(--text-ui);
+  line-height: 1;
+  color: var(--color-ink-muted);
 }
 
-.ec-state__time {
-  font-variant-numeric: tabular-nums;
-  color: #fff;
+/* The live dot reads as gold-ink in light (the window is white). */
+.ec-state .live-dot,
+.ec-state .live-dot::after {
+  background: var(--color-accent);
 }
 
-/* The two tabs that choose a part when the screen is narrow (the platform's under 1024px). */
-.ec-parts-tabs {
-  display: flex;
-  gap: 1.5rem;
-  padding: 0 1rem;
-  border-bottom: 1px solid var(--color-line);
-  background: var(--color-pane);
-}
-
-.ec-part-tab {
-  min-height: 2.75rem;
-  margin-bottom: -1px;
-  border-bottom: 2px solid transparent;
-  color: var(--color-muted);
-  font-weight: 500;
-  transition:
-    color 0.2s ease,
-    border-color 0.3s var(--ease-standard);
-}
-
-.ec-part-tab[aria-pressed='true'] {
-  border-bottom-color: var(--color-royal);
+/* "Does not match": the amber chip with dark "!" in both themes (attn-fill: #f59e0b on ink, #f2b544 in light, where
+   the plain attn would be a dark amber under a dark glyph). */
+.ec-demo .vx-mark--mismatch {
+  background: var(--color-attn-fill);
   color: var(--color-text);
 }
 
-.ec-part-tab:focus-visible {
-  outline-offset: -2px;
-}
-
-.ec-part-tab__tally {
-  margin-left: 0.25rem;
-  font-weight: 400;
-  color: var(--color-faint);
+.ec-state__time {
+  min-width: 2.25rem;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--color-ink-text);
 }
 
-/* ---- Body: fixed height; each part scrolls inside itself, never the page ----------------------------------------- */
+.ec-progress {
+  display: block;
+  height: 2px;
+  background: var(--color-ink-line);
+}
+
+.ec-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  transform-origin: left;
+  transition: transform 120ms linear;
+}
 
 .ec-body {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.ec--demo .ec-body {
-  height: 29rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .ec-talk {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  min-width: 0;
   min-height: 0;
+  height: 21.5rem;
 }
 
-.ec--demo[data-part='side'] .ec-talk,
-.ec--demo[data-part='talk'] .ec-side {
-  display: none;
+.ec-side {
+  border-top: 1px solid var(--color-ink-line);
+  background: var(--color-ink-950);
+  padding: 1rem 1rem 0.5rem;
 }
+
+@container (min-width: 52rem) {
+  .ec-body {
+    grid-template-columns: minmax(0, 1.65fr) minmax(19rem, 1fr);
+    height: 27rem;
+  }
+
+  .ec-talk {
+    height: auto;
+    border-right: 1px solid var(--color-ink-line);
+  }
+
+  .ec-side {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 0;
+    padding: 1.25rem 1.5rem 0.75rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-ink-line-strong) transparent;
+  }
+}
+
+/* ---- The conversation ------------------------------------------------------------------------------------------------ */
 
 .ec-conv {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: 1.125rem;
   min-height: 0;
   margin: 0;
-  padding: 1rem;
-  list-style: none;
+  padding: 1.25rem 1rem 1.25rem;
   overflow-y: auto;
-  overflow-anchor: none;
   overscroll-behavior: contain;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-line-strong) transparent;
 }
 
 .ec-conv:focus-visible {
   outline-offset: -2px;
 }
 
-.ec-conv > li + li {
-  margin-top: 0.875rem;
+@container (min-width: 36rem) {
+  .ec-conv {
+    padding: 1.5rem 1.5rem 1.25rem;
+  }
 }
 
 .ec-empty {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  color: var(--color-faint);
-  text-align: center;
+  margin: auto 0;
+  font-size: var(--text-ui);
+  color: var(--color-ink-faint);
 }
 
-/* A turn: who and when, the words under them, the English under those. As wide as its words. */
 .ec-turn {
-  display: block;
-  width: fit-content;
-  max-width: 88%;
-  padding: 0.5rem 0.75rem 0.5625rem;
-  border-left: 2px solid var(--color-line-strong);
-  background: var(--color-pane);
-  overflow-wrap: anywhere;
-  animation: ec-in 0.3s var(--ease-standard) both;
-}
-
-.ec-turn--agent {
-  margin-left: auto;
-  border-left: 0;
-  border-right: 2px solid var(--color-royal);
+  display: grid;
+  gap: 0.3125rem;
+  max-width: 42rem;
+  padding-left: 0.875rem;
+  border-left: 2px solid var(--color-ink-line-strong);
+  transition: border-color var(--duration-base) ease;
 }
 
 .ec-turn--machine {
   border-left-style: dotted;
 }
 
-/* Speaking: the rule turns gold until the words arrive. */
-.ec-turn.is-pending {
-  border-left-color: var(--color-gold);
+.ec-turn--agent.is-speaking {
+  border-left-color: var(--color-accent);
 }
 
-.ec-turn--agent.is-pending {
-  border-right-color: var(--color-gold);
+.ec-turn--them.is-speaking {
+  border-left-color: var(--color-royal-bright);
 }
 
 .ec-turn__meta {
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
-}
-
-.ec-turn--agent .ec-turn__meta {
-  justify-content: flex-end;
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
 }
 
 .ec-turn__who {
-  font-size: 0.8125rem;
   font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-royal-bright);
 }
 
 .ec-turn--agent .ec-turn__who {
-  color: var(--color-royal);
+  color: var(--color-gold-light);
 }
 
-.ec-turn--machine .ec-turn__who,
-.ec-turn--machine .ec-turn__text {
-  color: var(--color-muted);
+.ec-turn--machine .ec-turn__who {
+  color: var(--color-ink-muted);
 }
 
 .ec-turn__time {
-  font-size: 0.75rem;
-  color: var(--color-faint);
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  color: var(--color-ink-faint);
 }
 
 .ec-turn__text {
-  display: block;
-  max-width: 62ch;
-  margin-top: 0.125rem;
-  font-size: 0.9375rem;
-  line-height: 1.45;
-  animation: ec-fade 0.3s ease both;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  color: var(--color-ink-text);
+  text-wrap: pretty;
+}
+
+@container (min-width: 52rem) {
+  .ec-turn__text {
+    font-size: 1.125rem;
+  }
+}
+
+/* The words not said yet hold their room, unseen. */
+.ec-turn__rest {
+  color: transparent;
 }
 
 .ec-turn__en {
-  display: block;
-  max-width: 62ch;
-  margin-top: 0.25rem;
-  font-size: 0.8125rem;
+  font-size: var(--text-small);
   line-height: 1.45;
-  color: var(--color-muted);
-  animation: ec-fade 0.3s ease both;
+  color: var(--color-ink-muted);
+  transition: opacity var(--duration-slow) ease;
 }
 
-.ec-turn__dots {
-  display: flex;
-  gap: 0.25rem;
-  height: 1.375rem;
-  align-items: center;
+.ec-turn__en[data-shown='false'] {
+  opacity: 0;
 }
 
-.ec-turn--agent .ec-turn__dots {
-  justify-content: flex-end;
-}
-
-.ec-turn__dots > i {
-  width: 0.3125rem;
-  height: 0.3125rem;
-  border-radius: 999px;
-  background: var(--color-faint);
-  animation: ec-dot 1.2s ease-in-out infinite;
-}
-
-.ec-turn__dots > i:nth-child(2) {
-  animation-delay: 0.15s;
-}
-
-.ec-turn__dots > i:nth-child(3) {
-  animation-delay: 0.3s;
-}
-
-/* An event: a key pressed, a hold, a change of language, the end: a note in the script with its icon. */
 .ec-event {
   display: flex;
   align-items: flex-start;
-  gap: 0.375rem;
-  padding-left: 0.875rem;
-  font-size: 0.8125rem;
-  font-style: italic;
-  color: var(--color-muted);
-  animation: ec-in 0.3s var(--ease-standard) both;
+  gap: 0.5rem;
+  font-size: var(--text-ui);
+  line-height: var(--text-ui--line-height);
+  color: var(--color-ink-faint);
 }
 
 .ec-event__icon {
-  flex: none;
   width: 0.875rem;
   height: 0.875rem;
-  margin-top: 0.15rem;
-  color: var(--color-faint);
+  flex: none;
+  margin-top: 0.125rem;
 }
 
-.ec-to-checks {
+/* The report, the conversation's last entry. */
+.ec-done {
+  display: grid;
+  gap: 0.875rem;
+  max-width: 42rem;
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--color-ink-line-strong);
+  border-radius: var(--radius-popover);
+  background: var(--color-ink-800);
+  animation: ec-arrive var(--duration-slow) var(--ease-standard) backwards;
+}
+
+@keyframes ec-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.ec-report {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.ec-report__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-small);
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.ec-report__status--ok {
+  color: var(--color-ok-bright);
+}
+
+.ec-report__status--attn {
+  color: var(--color-attn);
+}
+
+.ec-report__lines {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.ec-report__line {
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+
+.ec-done__actions {
+  display: flex;
   flex-wrap: wrap;
-  font-style: normal;
-  color: var(--color-text);
+  gap: 0.5rem;
 }
 
-.ec-link {
-  min-height: 1.5rem;
-  color: var(--color-royal);
+.ec-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-ink-line-strong);
+  border-radius: 999px;
+  font-size: var(--text-ui);
+  line-height: 1;
   font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  color: var(--color-ink-text);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease;
 }
 
-/* The voice row: who is speaking, and bars that move while they speak (gold for Eon, blue for the other side). */
+.ec-quiet:hover {
+  background: var(--color-ink-700);
+}
+
+.ec-quiet > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* ---- The voice row --------------------------------------------------------------------------------------------------- */
+
 .ec-voice {
   display: flex;
   flex: none;
   align-items: center;
   gap: 1rem;
-  padding: 0.625rem 1rem;
-  border-top: 1px solid var(--color-line);
+  height: 3.25rem;
+  padding: 0 1rem;
+  border-top: 1px solid var(--color-ink-line);
+}
+
+@container (min-width: 36rem) {
+  .ec-voice {
+    padding: 0 1.5rem;
+  }
 }
 
 .ec-voice__label {
   flex: none;
-  min-width: 9.5rem;
-  font-size: 0.8125rem;
-  color: var(--color-muted);
-  white-space: nowrap;
-}
-
-.ec-wave {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 3px;
-  height: 1.25rem;
-  min-width: 0;
+  width: 9.5rem;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-ui);
+  line-height: 1;
+  color: var(--color-ink-faint);
+  transition: color var(--duration-base) ease;
 }
 
-.ec-wave > span {
-  flex: none;
-  width: 2px;
-  height: 100%;
-  background: var(--color-line-strong);
-  transform: scaleY(0.18);
-  transition:
-    transform 0.3s ease,
-    background-color 0.3s ease;
+.ec-voice.is-agent .ec-voice__label {
+  color: var(--color-gold-light);
 }
 
-.ec-voice.is-agent .ec-wave > span,
-.ec-voice.is-them .ec-wave > span {
-  animation: ec-voice 0.7s ease-in-out infinite alternate;
+.ec-voice.is-them .ec-voice__label {
+  color: var(--color-royal-bright);
 }
 
-.ec-voice.is-agent .ec-wave > span {
-  background: var(--color-gold);
-}
-
-.ec-voice.is-them .ec-wave > span {
-  background: var(--color-ok);
-}
-
-/* ---- The details, on a well ---------------------------------------------------------------------------------------- */
-
-.ec-side {
-  flex: 1;
+.ec-voice__wave {
+  flex: 1 1 0;
   min-width: 0;
-  min-height: 0;
-  padding: 1rem;
-  background: var(--color-well);
-  overflow-y: auto;
-  overflow-anchor: none;
-  overscroll-behavior: contain;
+  height: 1.75rem;
 }
+
+/* ---- The details ----------------------------------------------------------------------------------------------------- */
 
 .ec-side__title {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.125rem 0.75rem;
-  font-size: 0.9375rem;
+  gap: 1rem;
+  font-size: var(--text-ui);
+  line-height: var(--text-ui--line-height);
   font-weight: 600;
+  color: var(--color-ink-text);
 }
 
 .ec-side__count {
-  margin-left: auto;
-  font-size: 0.8125rem;
+  flex: none;
+  font-family: var(--font-mono);
   font-weight: 400;
-  color: var(--color-muted);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  color: var(--color-ink-muted);
 }
 
 .ec-segs {
   display: flex;
-  gap: 2px;
+  gap: 3px;
   margin: 0.75rem 0 0.25rem;
 }
 
 .ec-seg {
   flex: 1;
-  height: 4px;
-  background: var(--color-line);
-  transition: background-color 0.3s ease;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-ink-line-strong);
+  transition: background-color var(--duration-base) ease;
 }
 
 .ec-seg--confirmed {
-  background: var(--color-ok);
+  background: var(--color-ok-bright);
 }
 
 .ec-seg--mismatch {
-  background: var(--color-attn-strong);
+  background: var(--color-attn);
 }
 
 .ec-checks,
@@ -509,544 +579,165 @@
   list-style: none;
 }
 
-/* A row: the mark, the name, our value at the right; under the value its state or the difference. */
 .ec-check {
   display: grid;
-  grid-template-columns: 1rem minmax(30%, 1fr) minmax(0, auto);
-  column-gap: 0.75rem;
-  align-items: center;
-  padding: 0.5625rem 0;
-  border-bottom: 1px solid var(--color-line);
+  grid-template-columns: 1rem minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 0.625rem;
+  padding: 0.6875rem 0;
+  border-bottom: 1px solid var(--color-ink-line);
+  font-size: var(--text-small);
+  line-height: 1.3;
 }
 
-.ec-check__label,
-.ec-part__label {
-  min-width: 0;
-  color: var(--color-muted);
-  overflow-wrap: anywhere;
+.ec-checks > .ec-check:last-child {
+  border-bottom: 0;
 }
 
-.ec-check__value,
-.ec-part__value {
-  font-weight: 500;
-  text-align: right;
-  overflow-wrap: anywhere;
-  transition: color 0.3s ease;
+.ec-check__mark {
+  margin-top: 0.0625rem;
 }
 
-.ec-check.is-unchecked .ec-check__value,
-.ec-part.ec-check--pending .ec-part__value {
-  color: var(--color-muted);
+.ec-check__label {
+  color: var(--color-ink-muted);
 }
 
-/* The note folds away when the detail is confirmed, so the rows close up without a jump. */
-.ec-fold {
+.ec-check__value {
   display: grid;
-  grid-template-rows: 1fr;
-  transition: grid-template-rows 0.3s var(--ease-standard);
-}
-
-.ec-fold[data-open='false'] {
-  grid-template-rows: 0fr;
-}
-
-.ec-fold__inner {
-  min-height: 0;
-  overflow: hidden;
-  padding-top: 0.125rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
+  justify-items: end;
+  gap: 0.1875rem;
+  max-width: 13rem;
   text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-text);
+  transition: color var(--duration-base) ease;
+}
+
+/* Pending: quiet, the value only. */
+.ec-check--pending > .ec-check__value {
+  color: var(--color-ink-faint);
 }
 
 .ec-check__note {
-  grid-column: 2 / 4;
+  font-size: var(--text-ui);
+  line-height: var(--text-ui--line-height);
+  color: var(--color-attn);
 }
 
-.ec-note--tag {
-  font-weight: 400;
-  color: var(--color-faint);
+/* The side scrolls in its own box when side by side: no line needs keeping there. */
+@container (min-width: 52rem) {
+  .ec-check__note.is-reserve {
+    display: none;
+  }
 }
 
-.ec-note--attn {
-  color: var(--color-attn-ink);
+/* A detail made of parts: its name, then the parts. */
+.ec-check--group {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.25rem;
 }
 
-/* Marks: blue with a white tick, amber with a dark "!", an empty ring while not checked. */
-.ec-mark {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 1rem;
-  height: 1rem;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1.5px var(--color-faint);
-  color: var(--color-text);
-  font-size: 0.625rem;
-  font-weight: 700;
-  line-height: 1;
-  transition:
-    background-color 0.3s ease,
-    box-shadow 0.3s ease;
+.ec-check__group {
+  font-size: var(--text-ui);
+  line-height: var(--text-ui--line-height);
+  color: var(--color-ink-faint);
 }
 
-.ec-mark > svg {
-  width: 0.625rem;
-  height: 0.625rem;
+.ec-check--part {
+  grid-template-columns: 1rem minmax(0, 1fr) auto;
+  padding: 0.375rem 0;
+  border-bottom: 0;
 }
 
-.ec-mark--confirmed {
-  background: var(--color-ok);
-  box-shadow: none;
-  color: #fff;
+.ec-check--part .vx-mark {
+  justify-self: center;
+  margin-top: 0.125rem;
 }
 
-.ec-mark--mismatch {
-  background: var(--color-attn);
-  box-shadow: none;
-  color: var(--color-text);
+.ec-caption {
+  padding: 0.625rem 1rem;
+  border-top: 1px solid var(--color-ink-line);
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  color: var(--color-ink-faint);
 }
 
-.ec-mark--small {
-  width: 0.875rem;
-  height: 0.875rem;
-  font-size: 0.5625rem;
-}
+/* ---- Narrow ---------------------------------------------------------------------------------------------------------- */
 
-.ec-mark--small > svg {
-  width: 0.5625rem;
-  height: 0.5625rem;
-}
-
-/* A detail made of parts (Identity) lists them under its name, each with its own smaller mark. */
-.ec-parts {
-  display: grid;
-  grid-column: 2 / 4;
-  gap: 0.25rem;
-  margin-top: 0.375rem;
-}
-
-.ec-part {
-  display: grid;
-  grid-template-columns: 0.875rem max-content minmax(0, 1fr);
-  column-gap: 0.5rem;
-  align-items: center;
-  font-size: 0.8125rem;
-}
-
-.ec-part__note {
-  grid-column: 2 / 4;
-}
-
-/* ---- The report, in room kept for it ------------------------------------------------------------------------------- */
-
-.ec-report {
-  display: grid;
-  margin-top: 1.25rem;
-}
-
-.ec-report > * {
-  grid-area: 1 / 1;
-}
-
-.ec--demo .ec-report {
-  min-height: 8.5rem;
-}
-
-.ec-report__wait {
-  align-self: start;
-  padding-top: 0.75rem;
-  border-top: 1px dashed var(--color-line-strong);
-  font-size: 0.8125rem;
-  color: var(--color-faint);
-  transition: opacity 0.3s ease;
-}
-
-.ec-report__body {
-  align-self: start;
-  opacity: 1;
-  transition:
-    opacity 0.5s ease,
-    transform 0.5s var(--ease-standard);
-}
-
-.ec-report[data-shown='true'] .ec-report__wait {
-  opacity: 0;
-  visibility: hidden;
-}
-
-.ec-report[data-shown='false'] .ec-report__body {
-  opacity: 0;
-  transform: translateY(0.25rem);
-  visibility: hidden;
-}
-
-.ec-report__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 0.75rem;
-  margin-bottom: 0.375rem;
-}
-
-.ec-report__title {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.ec-flag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4375rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-
-.ec-flag__mark {
-  width: 0.5rem;
-  height: 0.5rem;
-  flex: none;
-}
-
-.ec-flag--attn {
-  color: var(--color-attn-ink);
-}
-
-.ec-flag--attn .ec-flag__mark {
-  background: var(--color-attn-strong);
-}
-
-.ec-flag--ok {
-  color: var(--color-ok-ink);
-}
-
-.ec-flag--ok .ec-flag__mark {
-  background: var(--color-ok);
-}
-
-.ec-report__line + .ec-report__line {
-  margin-top: 0.25rem;
-}
-
-/* ---- Footer band ----------------------------------------------------------------------------------------------------- */
-
-.ec-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  min-height: 3.5rem;
-  padding: 0.5rem 1rem;
-  border-top: 1px solid var(--color-line);
-  background: var(--color-pane);
-}
-
-.ec-end {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  height: 2.25rem;
-  padding: 0 0.875rem;
-  border: 1px solid var(--color-err);
-  border-radius: var(--radius-control);
-  background: var(--color-page);
-  color: var(--color-err-ink);
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.ec-end > svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-/* How far the replay has played: the platform's gold run line. */
-.ec-progress {
-  flex: 1;
-  min-width: 5rem;
-  height: 4px;
-  overflow: hidden;
-  background: var(--color-line);
-}
-
-.ec-progress > span {
-  display: block;
-  height: 100%;
-  background: var(--color-gold);
-  transform-origin: left;
-  transition: transform 0.1s linear;
-}
-
-.ec-foot__done {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 500;
-}
-
-.ec-foot__fine {
-  margin-left: auto;
-  font-size: 0.75rem;
-  color: var(--color-faint);
-}
-
-/* ---- Side by side, from 56rem of container ------------------------------------------------------------------------- */
-
-@container (min-width: 56rem) {
-  .ec {
-    font-size: 0.875rem;
+@container (max-width: 35.99rem) {
+  .ec-bar {
+    padding: 0.75rem;
   }
 
-  .ec-head {
-    padding: 1.125rem 1.75rem;
+  .ec-switch {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    border-radius: 12px;
   }
 
-  .ec-head__text {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: 0.875rem;
+  .ec-switch__btn {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.0625rem;
+    padding: 0.4375rem 0.25rem;
+    border-radius: 9px;
+    white-space: normal;
+    text-align: center;
   }
 
-  .ec-head__name {
-    font-size: 1.125rem;
-  }
-
-  .ec-head__sub {
-    font-size: 0.875rem;
-  }
-
-  .ec-parts-tabs,
-  .ec-to-checks {
+  .ec-switch__sep,
+  .ec-switch__note {
     display: none;
   }
 
-  .ec-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 25rem;
+  .ec-switch__lang {
+    font-size: var(--text-micro);
   }
 
-  .ec--demo .ec-body {
-    height: 37rem;
+  .ec-sound {
+    width: 100%;
+    justify-content: center;
   }
 
-  .ec--demo[data-part] .ec-talk,
-  .ec--demo[data-part] .ec-side {
-    display: flex;
+  /* The state on its own line above the name, so the name and the line under it keep their width. */
+  .ec-head {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem;
   }
 
-  .ec--demo[data-part] .ec-side {
-    display: block;
-  }
-
-  .ec-conv {
-    padding: 1.25rem 1.75rem;
-  }
-
-  .ec-conv > li + li {
-    margin-top: 1rem;
-  }
-
-  .ec-turn {
-    max-width: 85%;
-    padding: 0.625rem 0.875rem 0.6875rem;
-  }
-
-  .ec-voice {
-    padding: 0.75rem 1.75rem;
-  }
-
-  .ec-side {
-    padding: 1.125rem 1.5rem;
-    border-left: 1px solid var(--color-line);
-  }
-
-  .ec-check {
-    font-size: 0.9375rem;
-    padding: 0.5625rem 0;
-  }
-
-  .ec-foot {
-    padding: 0.625rem 1.75rem;
-  }
-}
-
-/* ---- The snapshot: a still, smaller ------------------------------------------------------------------------------- */
-
-.ec--snap {
-  font-size: 0.8125rem;
-}
-
-.ec--snap .ec-head {
-  padding: 0.75rem 1rem;
-}
-
-.ec--snap .ec-head__name {
-  font-size: 0.9375rem;
-}
-
-.ec--snap .ec-head__sub {
-  font-size: 0.75rem;
-}
-
-.ec--snap .ec-turn,
-.ec--snap .ec-event {
-  animation: none;
-}
-
-.ec--snap .ec-turn__text {
-  font-size: 0.8125rem;
-  animation: none;
-}
-
-.ec--snap .ec-turn__who {
-  font-size: 0.75rem;
-}
-
-.ec--snap .ec-turn__time {
-  font-size: 0.6875rem;
-}
-
-.ec--snap .ec-conv {
-  padding: 0.875rem 1rem;
-  overflow: hidden;
-}
-
-.ec--snap .ec-conv > li + li {
-  margin-top: 0.625rem;
-}
-
-/* On a phone: the last two turns over the details. */
-.ec--snap .ec-conv > li:nth-last-child(n + 3) {
-  display: none;
-}
-
-.ec--snap .ec-side {
-  padding: 0.875rem 1rem 1rem;
-  overflow: visible;
-}
-
-.ec--snap .ec-side__title,
-.ec--snap .ec-report__title {
-  font-size: 0.8125rem;
-}
-
-.ec--snap .ec-side__count,
-.ec--snap .ec-flag {
-  font-size: 0.75rem;
-}
-
-.ec--snap .ec-segs {
-  margin-top: 0.625rem;
-}
-
-.ec--snap .ec-check {
-  padding: 0.4375rem 0;
-  column-gap: 0.625rem;
-}
-
-.ec--snap .ec-fold__inner {
-  font-size: 0.75rem;
-}
-
-.ec--snap .ec-report {
-  margin-top: 0.875rem;
-}
-
-.ec--snap .ec-report__line {
-  font-size: 0.8125rem;
-  color: var(--color-muted);
-}
-
-/* From 32rem: the script beside the details; the script is cut at its top, as a conversation scrolled to its end. */
-@container (min-width: 32rem) {
-  .ec--snap .ec-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(14rem, 46%);
-  }
-
-  .ec--snap .ec-talk {
-    position: relative;
-  }
-
-  .ec--snap .ec-conv {
-    position: absolute;
-    inset: 0;
-    display: flex;
+  .ec-head__text {
     flex-direction: column;
-    justify-content: flex-end;
+    align-items: flex-start;
   }
 
-  .ec--snap .ec-conv > li:nth-last-child(n + 3) {
-    display: block;
+  .ec-head__name {
+    font-size: 1rem;
   }
 
-  .ec--snap .ec-conv > li.ec-event:nth-last-child(n + 3) {
-    display: flex;
+  .ec-turn__text {
+    font-size: 1rem;
   }
 
-  .ec--snap .ec-turn {
-    max-width: 92%;
-    flex: none;
-  }
-
-  .ec--snap .ec-side {
-    border-left: 1px solid var(--color-line);
-  }
-}
-
-/* ---- Motion ------------------------------------------------------------------------------------------------------- */
-
-@keyframes ec-in {
-  from {
-    opacity: 0;
-    transform: translateY(0.25rem);
-  }
-}
-
-@keyframes ec-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes ec-dot {
-  0%,
-  100% {
-    opacity: 0.25;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes ec-voice {
-  from {
-    transform: scaleY(0.18);
-  }
-  to {
-    transform: scaleY(var(--peak, 0.8));
+  .ec-voice__label {
+    width: auto;
+    max-width: 65%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ec *,
-  .ec-tab,
-  .ec-part-tab {
-    animation: none !important;
-    transition: none !important;
+  .ec-done {
+    animation: none;
   }
 
-  .ec-turn__dots > i {
-    opacity: 0.6;
+  .ec-sound.is-playing .ec-sound__bars i {
+    animation: none;
+    height: 70%;
   }
 
-  .ec-voice.is-agent .ec-wave > span,
-  .ec-voice.is-them .ec-wave > span {
-    transform: scaleY(var(--peak, 0.6));
+  .ec-progress > span {
+    transition: none;
   }
 }

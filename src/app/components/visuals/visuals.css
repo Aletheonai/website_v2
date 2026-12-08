@@ -2,6 +2,10 @@
  * Shared illustration atoms (StatusMark, MiniBars, ListRows, DotMap): brand-styled pieces of the product, drawn with
  * the website's tokens only. Every atom has a light and a dark tone (`data-tone="dark"` on its root) and shows its
  * final state with reduced motion. Prefix: vx-.
+ * Light and dark theme: the light tone sits on surfaces that are light in both themes and uses FIXED tokens (text,
+ * line, ok, attn-strong…); the dark tone sits on ink surfaces and uses SURFACE tokens (ink-*, menu-*, ok-bright,
+ * attn…), so it turns light with the light theme by itself. Never a raw hex: ink-text on ink, page on a fixed blue
+ * or red fill.
  *
  * This file is not in a cascade layer, so it beats Tailwind utilities: a root class here never sets margin, so
  * `className="mt-8"` on any atom works. (Lists rely on Tailwind's preflight for their margin and bullets.)
@@ -26,14 +30,10 @@
   background: var(--color-ok-soft);
 }
 
-.vx-tile--attn {
-  background: var(--color-attn-soft);
-}
-
 .vx-tile--dark {
   border-color: var(--color-menu-line);
   background: var(--color-menu-2);
-  color: #fff;
+  color: var(--color-ink-text);
 }
 
 /* "Example" label on a product fragment, so no one reads it as real figures. */
@@ -84,14 +84,15 @@
   --vx-mark: 1.75rem;
 }
 
+/* Light tone (surfaces light in both themes): fixed tokens. Glyphs: the page colour on blue and red, ink on amber. */
 .vx-mark--confirmed {
   background: var(--color-ok);
   box-shadow: none;
-  color: #fff;
+  color: var(--color-page);
 }
 
 .vx-mark--mismatch {
-  background: var(--color-attn);
+  background: var(--color-attn-strong);
   box-shadow: none;
   color: var(--color-text);
 }
@@ -99,7 +100,7 @@
 .vx-mark--failed {
   background: var(--color-err);
   box-shadow: none;
-  color: #fff;
+  color: var(--color-page);
 }
 
 [data-tone='dark'] .vx-mark--pending,
@@ -107,10 +108,17 @@
   box-shadow: inset 0 0 0 1.5px var(--color-menu-faint);
 }
 
+/* Dark tone (ink surfaces, which turn light in the light theme): surface tokens and their glyph partners. */
 [data-tone='dark'] .vx-mark--confirmed,
 .vx-mark--confirmed[data-tone='dark'] {
   background: var(--color-ok-bright);
   color: var(--color-menu);
+}
+
+[data-tone='dark'] .vx-mark--mismatch,
+.vx-mark--mismatch[data-tone='dark'] {
+  background: var(--color-attn);
+  color: var(--color-on-attn);
 }
 
 /* The tick and the cross draw themselves when the mark arrives at that state. */
@@ -159,7 +167,7 @@
 
 [data-tone='dark'] .vx-status,
 .vx-status[data-tone='dark'] {
-  color: #fff;
+  color: var(--color-ink-text);
 }
 
 /* ---- MiniBars ------------------------------------------------------------------------------------------------------ */
@@ -402,7 +410,7 @@
 [data-tone='dark'].vx-list {
   border-color: var(--color-menu-line);
   background: var(--color-menu-2);
-  color: #fff;
+  color: var(--color-ink-text);
 }
 
 [data-tone='dark'] .vx-list__head {
@@ -429,7 +437,7 @@
 }
 
 [data-tone='dark'] .vx-row__state {
-  color: #fff;
+  color: var(--color-ink-text);
 }
 
 [data-tone='dark'] .vx-row__state--pending {
@@ -507,7 +515,7 @@
 }
 
 [data-tone='dark'] .vx-map__origin {
-  background: #fff;
+  background: var(--color-ink-text);
   outline-color: var(--color-menu-faint);
 }
 
@@ -686,8 +694,8 @@
 }
 
 [data-tone='dark'] .vx-chip--on {
-  border-color: #fff;
-  color: #fff;
+  border-color: var(--color-ink-text);
+  color: var(--color-ink-text);
 }
 
 /* ---- CheckRows (the call screen's checks) ---------------------------------------------------------------------------- */
@@ -828,7 +836,7 @@
 [data-tone='dark'].vx-note {
   border-color: var(--color-menu-line);
   background: var(--color-menu-2);
-  color: #fff;
+  color: var(--color-ink-text);
 }
 
 [data-tone='dark'] .vx-note__head {

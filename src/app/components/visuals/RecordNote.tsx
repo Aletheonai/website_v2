@@ -3,9 +3,9 @@
  * and its state: "Writing back…" then a blue tick and "Written back"), who wrote it and when, then the note itself.
  * The state turns once, 700ms after the card reaches the reader. Reduced motion → written back. Fictional data only.
  *
- *   <RecordNote />                                                    example: booking AT-48213, one difference
- *   <RecordNote record="Booking CT-2290 · Hotel Altamar" meta="Eon · 3 June, 11:05"
- *               lines={['All details confirmed.', 'Confirmation number: A7731.']} />
+ *   <RecordNote />                                                    example: booking ACME-0001, one difference
+ *   <RecordNote record="Appointment ACME-0002 · City Clinic" meta="Eon · 3 June, 11:05"
+ *               lines={['All details confirmed.', 'Patient: Jane Doe.']} />
  */
 import { useEffect, useState } from 'react';
 import { useInView } from '../motion/useInView';
@@ -25,7 +25,7 @@ type Props = {
 };
 
 export function RecordNote({
-  record = 'Booking AT-48213 · Hotel Marlowe',
+  record = 'Booking ACME-0001 · Seaside Hotel',
   meta = 'Eon · 12 May, 10:42',
   lines = ['Confirmed with the front desk: guest, dates, room, payment.', 'Breakfast: the hotel has room only.'],
   writing = 'Writing back…',

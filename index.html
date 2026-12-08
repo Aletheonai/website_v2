@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,8 +8,24 @@
       name="description"
       content="Aletheon is an applied AI consulting company. We train teams, prepare operations and run AI agents, including Eon, our phone agent."
     />
-    <meta name="theme-color" content="#1a1238" />
-    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#0c0d10" />
+    <meta name="color-scheme" content="dark" />
+    <script>
+      /* The theme before the first paint (no flash): dark unless the visitor chose light. See src/app/theme.ts. */
+      (function () {
+        var t = 'dark';
+        try {
+          if (localStorage.getItem('aletheon-theme') === 'light') t = 'light';
+        } catch (e) {}
+        var d = document.documentElement;
+        d.setAttribute('data-theme', t);
+        d.style.colorScheme = t;
+        if (t === 'light') {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#fbf9f5');
+          document.querySelector('meta[name="color-scheme"]').setAttribute('content', 'light');
+        }
+      })();
+    </script>
     <link rel="canonical" href="https://aletheon.ai/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Aletheon" />

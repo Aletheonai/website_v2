@@ -1,136 +1,275 @@
 /*
- * The Eon call demo: a scripted replay of the platform's call screen (no backend, fictional names).
+ * The Eon call demo: a scripted replay of the platform's call screen (no backend, fictional names). Dark, or a white
+ * product window in the light theme: call.css uses surface tokens only, so the theme changes nothing here.
  *
- * - CallDemo: three example calls behind plain tabs, with pause and replay. It plays once when it scrolls into view;
- *   choosing another call plays that one. With reduced motion it shows each call finished (Replay still plays it).
- * - CallSnapshot: the first call, finished, as a still picture (the home page's Eon teaser).
+ * It plays on its own, muted, while it is on screen, and moves to the next call a few seconds after one ends. A small
+ * switch picks one of the calls (labelled from the scenarios), "Play with sound" restarts the call with Eon's voice
+ * and keeps sound on for the next calls (the same button mutes), and a quiet Replay shows when a call has ended.
+ * Reduced motion: nothing plays by itself; each call shows finished, and "Play with sound" still plays it.
  *
- * The replay is a clock (callModel.ts) read by the screen's parts (CallScreen.tsx); styles in call.css.
+ * Sound: one HTMLAudioElement, unlocked by the visitor's click (browsers block sound before one). The clips of the
+ * current call (and the next) are fetched once into memory when sound is on. The replay clock (callModel.ts) is the
+ * same with and without sound; while a turn's clip plays, the clip leads the clock (a late clip holds it at the turn's
+ * start; a long one holds it at the turn's end), so the words, the details and the voice stay together, and a new
+ * clip replaces the last one on the same element, so two never overlap. Audio stops when the demo leaves the screen
+ * or the tab is hidden. Manifest: demoAudio.ts (a step without a clip is silent).
  */
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Check, Pause, Play, PhoneOff, RotateCcw } from 'lucide-react';
-import { buildTimeline, duration, viewAt } from './callModel';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { usePageVisible } from '../motion/useInView';
+import { usePrefersReducedMotion } from '../motion/usePrefersReducedMotion';
+import { buildTimeline, viewAt, type Timeline } from './callModel';
 import { CallHeader, CallReport, ChecksPanel, Conversation, VoiceRow } from './CallScreen';
+import { DEMO_AUDIO } from './demoAudio';
 import { scenarios } from './scenarios';
 import './call.css';
 
 type Props = { className?: string };
 
-const timelines = scenarios.map(buildTimeline);
+const timelines = scenarios.map((s) => buildTimeline(s, DEMO_AUDIO[s.id] ?? {}));
 
-function usePrefersReducedMotion() {
-  const query = '(prefers-reduced-motion: reduce)';
-  const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
-  useEffect(() => {
-    const media = window.matchMedia(query);
-    const update = () => setReduced(media.matches);
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, []);
-  return reduced;
-}
-
-/** A replay clock: `elapsed` ms, advanced while `playing`. */
-function useReplayClock(total: number) {
-  const [elapsed, setElapsed] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const from = useRef({ wall: 0, elapsed: 0 });
-
-  useEffect(() => {
-    if (!playing) return;
-    from.current = { wall: performance.now(), elapsed: from.current.elapsed };
-    const id = window.setInterval(() => {
-      const next = Math.min(total, from.current.elapsed + performance.now() - from.current.wall);
-      setElapsed(next);
-      if (next >= total) {
-        from.current.elapsed = total;
-        setPlaying(false);
-      }
-    }, 100);
-    return () => {
-      window.clearInterval(id);
-      from.current.elapsed = Math.min(total, from.current.elapsed + performance.now() - from.current.wall);
-    };
-  }, [playing, total]);
-
-  const seek = useCallback((ms: number, play: boolean) => {
-    from.current = { wall: performance.now(), elapsed: ms };
-    setElapsed(ms);
-    setPlaying(play);
-  }, []);
-
-  return { elapsed, playing, setPlaying, seek };
-}
-
+/** After a call ends, the next one starts after this long (while the demo is on screen). */
+const NEXT_MS = 6500;
+/** A clip that has not started after this long is skipped (the replay goes on without it). */
+const CLIP_WAIT_MS = 5000;
 /** Within this many pixels of the end, the conversation keeps following the newest line. */
 const FOLLOW_SLACK = 40;
 
+/** "Hotel, English" → ["Hotel", "English"]: the use case and the language. */
+const splitTab = (tab: string) => tab.split(/\s*[,·]\s*/).filter(Boolean);
+
+/** A tiny silent WAV, played inside the visitor's click so the audio element may play later on its own. */
+const SILENT = (() => {
+  const samples = 80;
+  const bytes = new Uint8Array(44 + samples);
+  const view = new DataView(bytes.buffer);
+  const text = (at: number, s: string) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  text(0, 'RIFF');
+  view.setUint32(4, 36 + samples, true);
+  text(8, 'WAVEfmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, 8000, true);
+  view.setUint32(28, 8000, true);
+  view.setUint16(32, 1, true);
+  view.setUint16(34, 8, true);
+  text(36, 'data');
+  view.setUint32(40, samples, true);
+  bytes.fill(128, 44);
+  let bin = '';
+  bytes.forEach((b) => (bin += String.fromCharCode(b)));
+  return `data:audio/wav;base64,${typeof btoa === 'function' ? btoa(bin) : ''}`;
+})();
+
+type ClipState = 'waiting' | 'playing' | 'done' | 'failed';
+
+function useOnScreen<T extends Element>(threshold: number) {
+  const ref = useRef<T>(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') return setOn(true);
+    // Several crossings may arrive in one batch: the last one is the truth.
+    const io = new IntersectionObserver((entries) => setOn(entries[entries.length - 1].isIntersecting), { threshold });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [threshold]);
+  return [ref, on] as const;
+}
+
 export function CallDemo({ className = '' }: Props) {
-  const uid = useId();
   const reduced = usePrefersReducedMotion();
+  const pageVisible = usePageVisible();
+  const [rootRef, onScreen] = useOnScreen<HTMLDivElement>(0.35);
+
   const [index, setIndex] = useState(0);
-  const [started, setStarted] = useState(false);
-  const [part, setPart] = useState<'talk' | 'side'>('talk');
+  const [elapsed, setElapsed] = useState(() => (reduced ? timelines[0].total : 0));
+  const [playing, setPlaying] = useState(false);
+  const [started, setStarted] = useState(reduced);
+  const [sound, setSound] = useState(false);
+
   const timeline = timelines[index];
   const scenario = timeline.scenario;
-  const { elapsed, playing, setPlaying, seek } = useReplayClock(timeline.total);
-  const view = useMemo(() => viewAt(timeline, started ? elapsed : 0), [timeline, elapsed, started]);
-  const ended = started && view.phase === 'ended';
+  const view = useMemo(() => viewAt(timeline, elapsed), [timeline, elapsed]);
+  const ended = started && elapsed >= timeline.total;
+  const active = playing && onScreen && pageVisible;
 
-  const rootRef = useRef<HTMLDivElement>(null);
+  // ---- The engine: the clock and the audio element --------------------------------------------------------------------
+
+  const clock = useRef(elapsed);
+  const soundOn = useRef(sound);
+  soundOn.current = sound;
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  /** Per step of the current call: where its clip is. Reset with every seek. */
+  const clips = useRef(new Map<number, ClipState>());
+  const clipSince = useRef(0);
+  const blobs = useRef(new Map<string, string>());
+
   const convRef = useRef<HTMLOListElement>(null);
-  const sideRef = useRef<HTMLDivElement>(null);
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const following = useRef(true);
   const autoScrollUntil = useRef(0);
 
-  const start = useCallback(
-    (i: number, play: boolean) => {
-      setIndex(i);
-      setStarted(true);
-      setPart('talk');
-      following.current = true;
-      if (convRef.current) convRef.current.scrollTop = 0;
-      seek(play ? 0 : timelines[i].total, play);
+  const audio = () => {
+    if (!audioRef.current) {
+      const el = new Audio();
+      el.preload = 'auto';
+      audioRef.current = el;
+    }
+    return audioRef.current;
+  };
+
+  /** Show call `i` at `ms`, playing or not. */
+  const go = useCallback((i: number, ms: number, play: boolean) => {
+    audioRef.current?.pause();
+    clips.current = new Map();
+    clock.current = ms;
+    following.current = true;
+    if (convRef.current) convRef.current.scrollTop = 0;
+    setIndex(i);
+    setElapsed(ms);
+    setStarted(true);
+    setPlaying(play);
+  }, []);
+
+  /** One step of the clock with sound: a clip leads it while it plays. */
+  const advanceWithSound = useCallback((tl: Timeline, from: number, dt: number, now: number) => {
+    const el = audio();
+    let e = from;
+    for (const item of tl.items) {
+      if (!item.clip || item.end <= e) continue;
+      if (item.start > e + dt) break;
+      const state = clips.current.get(item.index);
+      if (state === 'done' || state === 'failed') continue;
+      e = Math.max(e, item.start);
+
+      if (!state) {
+        // Its turn: the clip replaces whatever the element held.
+        const src = blobs.current.get(item.clip.src) ?? item.clip.src;
+        const map = clips.current;
+        map.set(item.index, 'waiting');
+        clipSince.current = now;
+        el.src = src;
+        el.play().catch(() => {
+          if (map === clips.current && map.get(item.index) === 'waiting') map.set(item.index, 'failed');
+        });
+        return item.start;
+      }
+      if (state === 'waiting') {
+        if (!el.paused && el.currentTime > 0) {
+          clips.current.set(item.index, 'playing');
+        } else if (now - clipSince.current > CLIP_WAIT_MS) {
+          clips.current.set(item.index, 'failed');
+          el.pause();
+          continue;
+        } else {
+          return item.start;
+        }
+      }
+      if (el.ended) {
+        clips.current.set(item.index, 'done');
+        continue;
+      }
+      if (el.paused) el.play().catch(() => clips.current.set(item.index, 'failed'));
+      return Math.min(item.end - 1, item.start + el.currentTime * 1000);
+    }
+    return Math.min(tl.total, e + dt);
+  }, []);
+
+  // The clock runs while the call plays, the demo is on screen and the tab is visible.
+  useEffect(() => {
+    if (!active) return;
+    const tl = timelines[index];
+    clipSince.current = performance.now();
+    let last = performance.now();
+    let shown = clock.current;
+    let raf = 0;
+    const frame = (now: number) => {
+      const dt = Math.min(250, now - last);
+      last = now;
+      const e = soundOn.current ? advanceWithSound(tl, clock.current, dt, now) : Math.min(tl.total, clock.current + dt);
+      clock.current = e;
+      if (Math.abs(e - shown) >= 50 || e >= tl.total) {
+        shown = e;
+        setElapsed(e);
+      }
+      if (e >= tl.total) {
+        setPlaying(false);
+        return;
+      }
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(raf);
+      audioRef.current?.pause();
+    };
+  }, [active, index, sound, advanceWithSound]);
+
+  // With sound on, the clips of this call and the next are fetched once, into memory.
+  useEffect(() => {
+    if (!sound || typeof fetch === 'undefined') return;
+    for (const tl of [timelines[index], timelines[(index + 1) % timelines.length]]) {
+      for (const item of tl.items) {
+        const src = item.clip?.src;
+        if (!src || blobs.current.has(src)) continue;
+        blobs.current.set(src, src);
+        fetch(src)
+          .then((r) => (r.ok ? r.blob() : null))
+          .then((b) => b && blobs.current.set(src, URL.createObjectURL(b)))
+          .catch(() => {});
+      }
+    }
+  }, [sound, index]);
+
+  // Unmounted: the audio stops and the clips are let go.
+  useEffect(
+    () => () => {
+      audioRef.current?.pause();
+      blobs.current.forEach((url) => url.startsWith('blob:') && URL.revokeObjectURL(url));
     },
-    [seek],
+    [],
   );
 
-  // Reduced motion: every call shows finished; it plays only when asked (Replay).
+  // The first time it comes on screen, the first call plays (muted).
   useEffect(() => {
-    if (reduced && !playing) {
-      setStarted(true);
-      seek(timeline.total, false);
-    }
+    if (onScreen && !started && !reduced) go(index, 0, true);
+  }, [onScreen, started, reduced, index, go]);
+
+  // Reduced motion switched on: what plays by itself stops, finished.
+  useEffect(() => {
+    if (reduced && !sound) go(index, timelines[index].total, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduced]);
 
-  // Plays once, the first time the demo comes into view.
+  // A call that has ended gives way to the next one after a pause (never with reduced motion).
   useEffect(() => {
-    const el = rootRef.current;
-    if (!el || reduced || started) return;
-    if (typeof IntersectionObserver === 'undefined') {
-      start(index, true);
+    if (!ended || reduced || !onScreen || !pageVisible) return;
+    const id = window.setTimeout(() => go((index + 1) % timelines.length, 0, true), NEXT_MS);
+    return () => window.clearTimeout(id);
+  }, [ended, reduced, onScreen, pageVisible, index, go]);
+
+  // ---- The visitor's controls -----------------------------------------------------------------------------------------
+
+  const choose = (i: number) => (reduced && !sound ? go(i, timelines[i].total, false) : go(i, 0, true));
+
+  const toggleSound = () => {
+    if (sound) {
+      setSound(false);
+      audioRef.current?.pause();
       return;
     }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          observer.disconnect();
-          start(index, true);
-        }
-      },
-      { threshold: 0.35 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [reduced, started, start, index]);
+    go(index, 0, true);
+    // Inside the click: the element may play from now on.
+    const el = audio();
+    el.src = SILENT;
+    el.play().catch(() => {});
+    setSound(true);
+  };
 
-  // What changes the conversation's height: a line added, a line's words arriving, the closing line.
-  const last = view.lines[view.lines.length - 1];
-  const linesSignature = `${view.lines.length}:${last?.kind === 'turn' && last.pending ? 'p' : 'd'}:${view.reportShown}`;
+  // ---- The conversation follows its newest line -----------------------------------------------------------------------
 
-  // The newest line comes into view inside the conversation (never the page), unless the reader scrolled up.
   useLayoutEffect(() => {
     const list = convRef.current;
     if (!list || !following.current) return;
@@ -138,14 +277,7 @@ export function CallDemo({ className = '' }: Props) {
     if (top <= list.scrollTop + 1) return;
     autoScrollUntil.current = performance.now() + 700;
     list.scrollTo({ top, behavior: reduced || !playing ? 'auto' : 'smooth' });
-  }, [linesSignature, part, reduced, playing]);
-
-  // The report arrives in its own room; if the details fill the well, the well scrolls down to it.
-  useEffect(() => {
-    const side = sideRef.current;
-    if (!side || !view.reportShown) return;
-    side.scrollTo({ top: side.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
-  }, [view.reportShown, reduced]);
+  }, [view.lines.length, view.reportShown, index, reduced, playing]);
 
   const onConvScroll = useCallback(() => {
     const list = convRef.current;
@@ -153,186 +285,112 @@ export function CallDemo({ className = '' }: Props) {
     following.current = list.scrollHeight - list.clientHeight - list.scrollTop <= FOLLOW_SLACK;
   }, []);
 
-  // A wheel, a touch or a key on the list is the reader's own scrolling: it wins over the follow in flight.
   const onUserScroll = useCallback(() => {
     autoScrollUntil.current = 0;
   }, []);
 
-  const onTabKey = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const keys: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
-    let next: number | null = null;
-    if (event.key in keys) next = (index + keys[event.key] + scenarios.length) % scenarios.length;
-    if (event.key === 'Home') next = 0;
-    if (event.key === 'End') next = scenarios.length - 1;
-    if (next === null) return;
-    event.preventDefault();
-    start(next, !reduced);
-    tabRefs.current[next]?.focus();
-  };
+  // ---- Drawing --------------------------------------------------------------------------------------------------------
 
-  const togglePlay = () => {
-    if (playing) return setPlaying(false);
-    if (!started || elapsed >= timeline.total) return start(index, true);
-    setPlaying(true);
-  };
-
-  const panelId = `${uid}-panel`;
-  const tabId = (i: number) => `${uid}-tab-${i}`;
+  const next = timelines[(index + 1) % timelines.length].scenario;
+  const nextLabel = splitTab(next.tab).join(' · ');
+  const playingSound = sound && playing && view.speaking !== null;
 
   return (
     <div ref={rootRef} className={`ec-demo ${className}`}>
       <div className="ec-bar">
-        <div className="ec-tabs" role="tablist" aria-label="Example calls">
-          {scenarios.map((s, i) => (
-            <button
-              key={s.id}
-              ref={(el) => {
-                tabRefs.current[i] = el;
-              }}
-              id={tabId(i)}
-              type="button"
-              role="tab"
-              className="ec-tab"
-              aria-selected={i === index}
-              aria-controls={panelId}
-              tabIndex={i === index ? 0 : -1}
-              onClick={() => start(i, !reduced)}
-              onKeyDown={onTabKey}
-            >
-              <span>{s.tab}</span>
-              {s.tabNote && <span className="ec-tab__note">{s.tabNote}</span>}
-            </button>
-          ))}
+        <div className="ec-switch" role="group" aria-label="Example calls">
+          {scenarios.map((s, i) => {
+            const [use, ...rest] = splitTab(s.tab);
+            return (
+              <button
+                key={s.id}
+                type="button"
+                className="ec-switch__btn"
+                aria-pressed={i === index}
+                onClick={() => choose(i)}
+              >
+                <span className="ec-switch__use">{use}</span>
+                {rest.length > 0 && (
+                  <>
+                    <span className="ec-switch__sep" aria-hidden="true">
+                      ·
+                    </span>
+                    <span className="ec-switch__lang">
+                      {rest.join(' · ')}
+                      {s.tabNote && <span className="ec-switch__note"> ({s.tabNote})</span>}
+                    </span>
+                  </>
+                )}
+              </button>
+            );
+          })}
         </div>
-        <div className="ec-ctrl">
-          <button type="button" className="btn btn-secondary ec-ctrl__btn" onClick={togglePlay}>
-            {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
-            {playing ? 'Pause' : 'Play'}
-          </button>
-          <button type="button" className="btn btn-secondary ec-ctrl__btn" onClick={() => start(index, true)}>
-            <RotateCcw aria-hidden="true" />
-            Replay
-          </button>
-        </div>
+
+        <button
+          type="button"
+          className={`ec-sound${sound ? ' is-on' : ''}${playingSound ? ' is-playing' : ''}`}
+          aria-pressed={sound}
+          title={sound ? 'Mute' : 'Restart this call with sound'}
+          onClick={toggleSound}
+        >
+          {sound ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+          <span>{sound ? 'Sound on' : 'Play with sound'}</span>
+          {sound && (
+            <span className="ec-sound__bars" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+          )}
+        </button>
       </div>
 
-      <div id={panelId} role="tabpanel" aria-labelledby={tabId(index)} className="ec-wrap">
-        <div className={`ec ec--demo${view.phase === 'live' && started ? ' is-live' : ''}`} data-part={part}>
-          <CallHeader scenario={scenario} phase={view.phase} seconds={view.callSeconds} started={started} />
+      <div className={`ec${view.phase === 'live' && started ? ' is-live' : ''}`}>
+        <CallHeader scenario={scenario} phase={started ? view.phase : 'dialling'} seconds={view.callSeconds} started={started} />
+        <span className="ec-progress" aria-hidden="true">
+          <span style={{ transform: `scaleX(${started ? view.progress : 0})` }} />
+        </span>
 
-          <div className="ec-parts-tabs" role="group" aria-label="Show">
-            <button type="button" className="ec-part-tab" aria-pressed={part === 'talk'} onClick={() => setPart('talk')}>
-              Conversation
-            </button>
-            <button type="button" className="ec-part-tab" aria-pressed={part === 'side'} onClick={() => setPart('side')}>
-              Checks{' '}
-              <span className="ec-part-tab__tally">
-                {view.confirmed} of {view.counted}
-              </span>
-            </button>
-          </div>
-
-          <div className="ec-body">
-            <div className="ec-talk">
-              <Conversation
-                key={scenario.id}
-                ref={convRef}
-                lines={view.lines}
-                live={playing}
-                onScroll={onConvScroll}
-                onUserScroll={onUserScroll}
-                empty={started ? undefined : 'The conversation will appear here as it happens.'}
-                after={
-                  view.reportShown ? (
-                    <li className="ec-event ec-to-checks">
-                      <span>{scenario.report.status}.</span>
-                      <button type="button" className="ec-link" onClick={() => setPart('side')}>
-                        See the checks
-                      </button>
-                    </li>
-                  ) : null
-                }
-              />
-              <VoiceRow speaking={view.speaking} scenario={scenario} phase={started ? view.phase : 'dialling'} />
-            </div>
-            <div className="ec-side" ref={sideRef}>
-              <ChecksPanel title={scenario.checksTitle} view={view} />
-              <CallReport
-                report={scenario.report}
-                shown={view.reportShown}
-                waiting="The call report appears here when the call ends."
-              />
-            </div>
-          </div>
-
-          <div className="ec-foot">
-            {ended ? (
-              <>
-                <span className="ec-foot__done">
-                  <span className="ec-mark ec-mark--confirmed" aria-hidden="true">
-                    <Check strokeWidth={3.5} />
-                  </span>
-                  Call ended after {duration(view.callSeconds)}
-                </span>
-                <span className="ec-foot__fine">The written conversation is kept. Calls are not recorded.</span>
-              </>
-            ) : (
-              <>
-                <button type="button" className="ec-end" disabled title="This is a replay">
-                  <PhoneOff aria-hidden="true" />
-                  End call
-                </button>
-                <span className="ec-progress" aria-hidden="true">
-                  <span style={{ transform: `scaleX(${started ? view.progress : 0})` }} />
-                </span>
-              </>
-            )}
-          </div>
-
-          <p className="sr-only" role="status">
-            {ended ? `Call ended. ${scenario.report.status}.` : ''}
-          </p>
-        </div>
-      </div>
-
-      <p className="ec-caption fine">
-        Example call with fictional names.{scenario.caption ? ` ${scenario.caption}` : ''}
-      </p>
-    </div>
-  );
-}
-
-/** The first call, finished, as a still: the header, five turns, the details with the breakfast difference, the report. */
-const snapshot = (() => {
-  const timeline = timelines[0];
-  const view = viewAt(timeline, timeline.total);
-  const turns = view.lines.filter((line) => line.kind === 'turn').slice(0, 5);
-  return { scenario: timeline.scenario, view, turns };
-})();
-
-export function CallSnapshot({ className = '' }: Props) {
-  const { scenario, view, turns } = snapshot;
-  return (
-    <div className={`ec-wrap ${className}`}>
-      <div
-        className="ec ec--snap"
-        role="img"
-        aria-label={`Eon's call screen after a call to ${scenario.name} for ${scenario.client}: ${view.confirmed} of ${view.counted} details confirmed, breakfast differs and needs follow-up. Example with fictional names.`}
-      >
-        <CallHeader scenario={scenario} phase="ended" seconds={view.callSeconds} />
         <div className="ec-body">
           <div className="ec-talk">
-            <Conversation lines={turns} />
+            <Conversation
+              key={scenario.id}
+              ref={convRef}
+              lines={view.lines}
+              onScroll={onConvScroll}
+              onUserScroll={onUserScroll}
+              empty={started ? undefined : 'The conversation appears here as it happens.'}
+              after={
+                view.reportShown ? (
+                  <li className="ec-done">
+                    <CallReport report={scenario.report} />
+                    <div className="ec-done__actions">
+                      <button type="button" className="ec-quiet" onClick={() => go(index, 0, true)}>
+                        <RotateCcw aria-hidden="true" />
+                        Replay
+                      </button>
+                      <button type="button" className="ec-quiet" onClick={() => choose((index + 1) % timelines.length)}>
+                        Next: {nextLabel}
+                        <ArrowRight aria-hidden="true" />
+                      </button>
+                    </div>
+                  </li>
+                ) : null
+              }
+            />
+            <VoiceRow speaking={view.speaking} scenario={scenario} phase={started ? view.phase : 'dialling'} />
           </div>
           <div className="ec-side">
             <ChecksPanel title={scenario.checksTitle} view={view} />
-            <CallReport
-              report={{ ...scenario.report, lines: ['Breakfast differs: the hotel has room only. Waiting for your review.'] }}
-              shown
-            />
           </div>
         </div>
+
+        <p className="sr-only" role="status">
+          {ended ? `Call ended. ${scenario.report.status}.` : ''}
+        </p>
       </div>
+
+      {scenario.caption && <p className="ec-caption">{scenario.caption}</p>}
     </div>
   );
 }

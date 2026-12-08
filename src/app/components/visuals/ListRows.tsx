@@ -6,8 +6,8 @@
  *
  *   <ListRows />                                        example list, title "Today's list"
  *   <ListRows tone="dark" loop title="Tuesday, 14 May" />
- *   <ListRows rows={[{ name: 'Hotel Marlowe', sub: 'Nice · 2 nights', result: 'confirmed' },
- *                    { name: 'Hotel Altamar', sub: 'Antalya · 5 nights', result: 'mismatch', word: 'Room only' }]} />
+ *   <ListRows rows={[{ name: 'Seaside Hotel', sub: 'Nice · 2 nights', result: 'confirmed' },
+ *                    { name: 'City Clinic', sub: 'Paris · Thu 08:30', result: 'mismatch', word: 'New time' }]} />
  *
  * Screen readers get the finished list; the moving one is hidden from them. Fixed row heights: nothing jumps.
  */
@@ -26,11 +26,11 @@ export type ListRow = {
 };
 
 export const EXAMPLE_ROWS: ListRow[] = [
-  { name: 'Hotel Marlowe', sub: 'Nice · 2 nights', result: 'confirmed' },
-  { name: 'Hotel Altamar', sub: 'Antalya · 5 nights', result: 'confirmed' },
-  { name: 'Albergo Olmo', sub: 'Rome · 3 nights', result: 'mismatch', word: '1 difference' },
-  { name: 'Hotel Aldana', sub: 'Beirut · 4 nights', result: 'confirmed' },
-  { name: 'Hotel Saphir', sub: 'Istanbul · 2 nights', result: 'confirmed' },
+  { name: 'Seaside Hotel', sub: 'Nice · 2 nights', result: 'confirmed' },
+  { name: 'City Clinic', sub: 'Paris · Thu 08:30', result: 'confirmed' },
+  { name: 'North Depot', sub: 'Rome · 20 cases', result: 'mismatch', word: '1 difference' },
+  { name: 'City Hospital', sub: 'Milan · admission', result: 'confirmed' },
+  { name: 'Harbour Hotel', sub: 'Istanbul · 2 nights', result: 'confirmed' },
 ];
 
 const DEFAULT_WORD: Record<ListRow['result'], string> = {

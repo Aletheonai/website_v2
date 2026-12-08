@@ -40,15 +40,16 @@ const columns: FooterColumn[] = [
 
 export function Footer() {
   return (
-    <footer className="on-dark border-t border-menu-line">
-      <div className="shell pb-10 pt-16 md:pt-20">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-12 md:gap-x-8">
+    // The footer stays obsidian in both themes (the brand anchor): .stay-dark keeps the dark tokens for it.
+    <footer className="stay-dark on-dark on-night grain border-t border-ink-line">
+      <div className="shell pb-10 pt-20 md:pt-28">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-12 md:gap-x-8">
           <div className="col-span-2 md:col-span-4">
             <a href={homeHref()} aria-label="Aletheon, home" className="inline-block">
               <BrandLogo className="h-6" tone="white" />
             </a>
-            <p className="mt-5 max-w-xs text-small text-menu-text">
-              Applied AI consulting. We train teams, prepare operations and run agents inside your tools.
+            <p className="mt-6 max-w-[18ch] text-[1.75rem] font-medium leading-[1.12] tracking-[-0.03em] text-ink-text">
+              Applied AI consulting. Eon, our phone agent.
             </p>
           </div>
 
@@ -60,7 +61,7 @@ export function Footer() {
                   <li key={link.label}>
                     <a
                       href={link.href}
-                      className="break-words text-menu-text underline-offset-4 transition-colors hover:text-white hover:underline"
+                      className="break-words text-ink-muted underline-offset-4 transition-colors hover:text-ink-text hover:underline"
                     >
                       {link.label}
                     </a>
@@ -71,7 +72,7 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-14 flex flex-col gap-2 border-t border-menu-line pt-6 text-small text-menu-faint md:flex-row md:items-center md:justify-between">
+        <div className="mt-20 flex flex-col gap-2 border-t border-ink-line pt-6 text-small text-ink-faint md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} Aletheon AI. All rights reserved.</p>
           <p>Remote and on-site, worldwide.</p>
         </div>

@@ -1,64 +1,46 @@
-import type { ReactNode } from 'react';
-import { Check, EyeOff, FileText, MicOff, PenLine } from 'lucide-react';
+import { Check, Clock, FileText, Lock, MicOff, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { Section } from '../../app/components/Section';
 import { Stagger } from '../../app/components/motion';
-import { Head } from './Head';
 
-// Source: DOCS/4_Product_overview (Safeguards, Data and privacy) and the product brief ("Never", honest on the phone).
-const RULES = [
-  'Confirms only what it is sure of',
-  'Says it is automated, if asked',
-  'Calls 9:00–18:00, local time',
-  'No call after the cancellation date',
-  'No new call after a hang-up',
-  'Never calls an excluded country',
+/*
+ * Safeguards and data as the platform's settings rows: what the rule is about, and its state. Sources:
+ * DOCS/4_Product_overview (Safeguards, Data and privacy) and the product brief ("Never"; a detail is confirmed only
+ * when the person confirmed it; says it is an automated assistant if asked; 9:00–18:00 at the destination).
+ */
+const RULES: { icon: LucideIcon; label: string; state: string }[] = [
+  { icon: MicOff, label: 'Call recording', state: 'Off' },
+  { icon: FileText, label: 'Written conversation', state: 'Kept' },
+  { icon: ShieldCheck, label: 'An unclear answer', state: 'Left open' },
+  { icon: Check, label: 'Asked if it is automated', state: 'Says so' },
+  { icon: Clock, label: 'Calling hours', state: '9:00–18:00 local' },
+  { icon: Lock, label: 'After the cancellation date', state: 'No call' },
 ];
-
-const DATA: { icon: typeof Check; text: string }[] = [
-  { icon: MicOff, text: 'Calls are not recorded' },
-  { icon: FileText, text: 'The written conversation is kept' },
-  { icon: PenLine, text: "Eon writes only the call's outcome" },
-  { icon: EyeOff, text: 'Seen only by your team and Aletheon AI' },
-];
-
-function Panel({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="border border-line bg-page">
-      <h3 className="flex min-h-11 items-center border-b border-line bg-pane px-5 font-semibold">{title}</h3>
-      {children}
-    </div>
-  );
-}
 
 export function Safeguards() {
   return (
-    <Section id="safeguards" tone="ivory" labelledBy="safeguards-title">
-      <Head id="safeguards-title" eyebrow="Safeguards" title="The rules every call follows." />
-
-      <div className="mt-12 grid gap-6 md:mt-16 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <Panel title="On every call">
-            <Stagger as="ul" className="px-5">
-              {RULES.map((rule) => (
-                <li key={rule} className="flex items-center gap-3 border-b border-line py-3.5 last:border-b-0">
-                  <Check aria-hidden="true" className="size-4 flex-none text-royal" strokeWidth={2.5} />
-                  {rule}
-                </li>
-              ))}
-            </Stagger>
-          </Panel>
+    <Section id="safeguards" tone="night" divided labelledBy="safeguards-title">
+      <div className="grid gap-x-12 gap-y-12 lg:grid-cols-12 lg:items-start">
+        <div className="lg:col-span-5 xl:col-span-4">
+          <h2 id="safeguards-title" className="title text-ink-text">
+            The rules every call follows.
+          </h2>
+          <p className="lead mt-6">Confirms only what it is sure of.</p>
         </div>
-        <div className="lg:col-span-5">
-          <Panel title="Your data">
-            <Stagger as="ul" className="px-5" delay={200}>
-              {DATA.map(({ icon: Icon, text }) => (
-                <li key={text} className="flex items-center gap-3 border-b border-line py-3.5 last:border-b-0">
-                  <Icon aria-hidden="true" className="size-4 flex-none text-royal" />
-                  {text}
-                </li>
-              ))}
-            </Stagger>
-          </Panel>
+
+        <div className="panel lg:col-span-7 xl:col-span-8">
+          <div className="panel-head">
+            <span className="font-medium text-ink-text">Call rules</span>
+            <span>Every call</span>
+          </div>
+          <Stagger as="ul" className="eon-rules">
+            {RULES.map(({ icon: Icon, label, state }) => (
+              <li key={label} className="eon-rule">
+                <Icon className="eon-rule__icon" aria-hidden="true" />
+                <span className="eon-rule__label">{label}</span>
+                <span className="eon-rule__state">{state}</span>
+              </li>
+            ))}
+          </Stagger>
         </div>
       </div>
     </Section>

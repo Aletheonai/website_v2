@@ -1,53 +1,64 @@
-import { Section } from '../../app/components/Section';
-import { CallTicker } from '../../app/components/eon/CallTicker';
-import { CountTile } from '../../app/components/visuals';
+import { ArrowRight, Play } from 'lucide-react';
+import { Tilt } from '../../app/components/engine';
+import { CallConsole } from '../../app/components/signature';
 import { bookDemoHref, demoHref } from '../hrefs';
 
 /*
- * The hero: a deep-ink band. Name, one line, the two actions, and a call going on beside them (CallTicker, the page's
- * one looping moment). Under it the facts as the platform's dashboard figures. Sources: DOCS/4_Product_overview
- * (in production, 36 languages / 5 on live calls, the eight booking checks, 9:00–18:00 local time).
+ * The hero: a full-viewport night band. The name, one promise, two pill actions, and a live call in Turkish (the
+ * CallConsole, leaning towards the cursor) as the dominant visual. The facts sit under the actions as a strip of the
+ * platform's figures. Sources: DOCS/4_Product_overview (in production, 36 languages, the eight booking checks,
+ * 9:00–18:00 local time).
  */
+const FACTS = [
+  { value: '36', label: 'Languages' },
+  { value: 'Up to 8', label: 'Details checked per call' },
+  { value: '9:00–18:00', label: 'Local calling hours' },
+];
+
 export function Overview() {
   return (
-    <Section id="overview" tone="dark" labelledBy="overview-title" className="!pb-12 md:!pb-16 !pt-14 md:!pt-20">
-      <div className="grid gap-x-8 gap-y-12 lg:grid-cols-12 lg:items-center">
-        <div className="lg:col-span-6 xl:col-span-7">
-          <p className="flex items-center gap-2.5 text-sm font-semibold text-gold-light">
+    <section
+      id="overview"
+      aria-labelledby="overview-title"
+      className="eon-hero on-dark on-night relative flex min-h-svh items-center pb-14 pt-28 md:pb-20 lg:pt-24"
+    >
+      <div className="shell grid w-full gap-x-10 gap-y-14 lg:grid-cols-12 lg:items-center">
+        <div className="lg:col-span-5">
+          <p className="flex items-center gap-2.5 text-sm font-medium text-accent">
             <span className="live-dot is-live" aria-hidden="true" />
             In production
           </p>
-          <h1 id="overview-title" className="mt-6">
-            <span className="h-display block text-white">Eon</span>
-            <span className="h-section mt-3 block max-w-[18ch] text-menu-text">
-              The phone agent that checks the details for you.
-            </span>
+          <h1 id="overview-title" className="display eon-hero__name mt-4 text-ink-text">
+            Eon
           </h1>
-          <p className="lead mt-6">Eon calls everyone on your list, confirms only what it is sure of, and writes the result back.</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href={bookDemoHref} className="btn btn-light">
+          <p className="lead mt-6 max-w-[26rem]">The phone agent that calls your list, checks every detail and writes the result back.</p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <a href={bookDemoHref} className="btn btn-light btn-pill nudge">
               Book a demo
+              <ArrowRight className="size-4" aria-hidden="true" />
             </a>
-            <a href={demoHref} className="btn btn-on-dark">
+            <a href={demoHref} className="btn btn-on-dark btn-pill">
+              <Play className="size-3.5" aria-hidden="true" />
               Watch a call
             </a>
           </div>
+
+          <dl className="eon-facts mt-12 lg:mt-16">
+            {FACTS.map((fact) => (
+              <div key={fact.label} className="eon-fact">
+                <dt className="eon-fact__label">{fact.label}</dt>
+                <dd className="eon-fact__value">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
-        <div className="lg:col-span-6 xl:col-span-5">
-          <CallTicker className="mx-auto lg:mr-0" />
+        <div className="lg:col-span-7">
+          <Tilt max={3} className="eon-hero__console">
+            <CallConsole scenario="claim-it" />
+          </Tilt>
         </div>
       </div>
-
-      <div className="vx-counts eon-hero-counts mt-12 border-t border-menu-line pt-4 md:mt-20 md:pt-8" data-tone="dark">
-        <CountTile theme="dark" label="Languages" value="36" sub="5 proven on live calls" />
-        <CountTile theme="dark" label="Details checked" value="8" sub="On every booking" delay={120} />
-        <div className="vx-count" data-tone="dark">
-          <p className="vx-count__label">Calling hours</p>
-          <p className="vx-count__value tabular-nums">9:00–18:00</p>
-          <p className="vx-count__sub">Local time where it calls</p>
-        </div>
-      </div>
-    </Section>
+    </section>
   );
 }

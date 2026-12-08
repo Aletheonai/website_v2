@@ -126,23 +126,30 @@ export function Contact() {
   const messageLength = formData.message.trim().length;
 
   return (
-    <Section id="contact" labelledBy="contact-title" innerClassName="grid gap-12 lg:grid-cols-12 lg:gap-x-8">
-      <div className="lg:col-span-4">
+    <Section
+      id="contact"
+      tone="night"
+      grain
+      labelledBy="contact-title"
+      className="hm-contact"
+      innerClassName="grid gap-12 lg:grid-cols-12 lg:gap-x-8"
+    >
+      <div className="lg:col-span-5">
         <p className="eyebrow">Contact</p>
-        <h2 id="contact-title" className="h-section mt-4">
+        <h2 id="contact-title" className="title mt-5">
           Tell us what you need
         </h2>
         <p className="lead mt-6">We reply within one business day.</p>
 
-        <p className="mt-10 border-t border-line pt-4">
+        <p className="mt-10 border-t border-ink-line pt-5">
           <a href={`mailto:${contactEmail}`} className="link">
             {contactEmail}
           </a>
         </p>
       </div>
 
-      <div className="lg:col-span-7 lg:col-start-6">
-        <div className="card">
+      <div className="lg:col-span-7">
+        <div className="hm-form panel-raised">
           {sentTo ? (
             <div
               ref={successRef}
@@ -154,8 +161,8 @@ export function Contact() {
                 Sent
               </span>
               <h3 className="h-card mt-5">Thank you for your message</h3>
-              <p className="mt-2 max-w-md text-muted">We&apos;ll reply to {sentTo} within one business day.</p>
-              <button type="button" onClick={() => setSentTo(null)} className="btn btn-secondary mt-8">
+              <p className="mt-2 max-w-md text-ink-muted">We&apos;ll reply to {sentTo} within one business day.</p>
+              <button type="button" onClick={() => setSentTo(null)} className="btn btn-on-dark btn-pill mt-8">
                 Send another
               </button>
             </div>
@@ -163,7 +170,7 @@ export function Contact() {
             <form onSubmit={handleSubmit} noValidate className="grid gap-6 sm:grid-cols-2" aria-label="Contact form">
               <fieldset className="sm:col-span-2">
                 <legend className="field-label">
-                  Topic <span className="font-normal text-faint">(optional)</span>
+                  Topic <span className="font-normal text-ink-faint">(optional)</span>
                 </legend>
                 <div className="mt-1 flex flex-wrap gap-2">
                   {interests.map((option) => {
@@ -171,11 +178,7 @@ export function Contact() {
                     return (
                       <label
                         key={option.id}
-                        className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-control border px-3.5 text-small transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-royal ${
-                          checked
-                            ? 'border-royal bg-royal text-white'
-                            : 'border-line-strong bg-page text-text hover:border-text'
-                        }`}
+                        className={`hm-topic ${checked ? 'is-on' : ''}`}
                       >
                         <input
                           type="radio"
@@ -217,7 +220,7 @@ export function Contact() {
 
               <div className="sm:col-span-2">
                 <label htmlFor="company" className="field-label">
-                  Company <span className="font-normal text-faint">(optional)</span>
+                  Company <span className="font-normal text-ink-faint">(optional)</span>
                 </label>
                 <input type="text" autoComplete="organization" {...fieldProps('company')} />
               </div>
@@ -242,7 +245,7 @@ export function Contact() {
               </div>
 
               <div className="sm:col-span-2">
-                <button type="submit" disabled={isSubmitting} className="btn btn-primary btn-lg w-full sm:w-auto">
+                <button type="submit" disabled={isSubmitting} className="btn btn-light btn-lg btn-pill w-full sm:w-auto">
                   {isSubmitting ? 'Sending…' : 'Send message'}
                 </button>
               </div>

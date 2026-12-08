@@ -5,7 +5,7 @@
  *
  *   <CheckRows />                                                          example: a hotel booking, one difference
  *   <CheckRows title="Checked against the appointment" rows={[
- *     { label: 'Patient', value: 'Claire Moreau', status: 'confirmed' },
+ *     { label: 'Patient', value: 'Jane Doe', status: 'confirmed' },
  *     { label: 'Date', value: '3 June, 9:30', status: 'mismatch', note: 'Patient asks for 10:00' },
  *   ]} />
  *
@@ -20,7 +20,7 @@ import './visuals.css';
 export type CheckRow = { label: string; value: string; status: MarkStatus; note?: string };
 
 export const EXAMPLE_CHECKS: CheckRow[] = [
-  { label: 'Guest', value: 'Karim Haddad', status: 'confirmed' },
+  { label: 'Guest', value: 'John Doe', status: 'confirmed' },
   { label: 'Dates', value: '14–16 May', status: 'confirmed' },
   { label: 'Room', value: 'Double', status: 'confirmed' },
   { label: 'Breakfast', value: 'Included', status: 'mismatch', note: 'Hotel has room only' },

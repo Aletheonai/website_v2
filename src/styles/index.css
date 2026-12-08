@@ -1,83 +1,142 @@
-@import './instrument-sans.css';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
 @import 'tailwindcss' source(none);
+@import './cinematic.css';
 @source '../**/*.{js,ts,jsx,tsx}';
 
 /* ---------------------------------------------------------------------------------------------------------------
- * Tokens. The palette is the Eon platform's "royal + gold" (PRODUCT static/css/palette.css); the derived values
- * follow its tokens.css (same mixes, written out as hex). Ivory is the website's own alternate-section surface.
- * Components use these names only, never a raw hex. Reference: docs/aletheon-design-guide.md.
+ * Tokens. Palette "Obsidian and gold", tuned (owner, 2026-12-08; reports/Aletheon brand colour system.md): obsidian
+ * and graphite, warm ivory, one gold accent #C4A66A; blue confirmed, amber "a person needs to look". No purple, no
+ * gradients, no glows. Font: Geist (Geist Mono for data and numerals). Components use these names only, never a hex.
+ *
+ * Two themes. Dark is the default for every visitor; light is "the brand with the lights on". The theme is the
+ * data-theme attribute on <html> (set before paint by the inline script in each page's <head>, changed by
+ * ThemeToggle through src/app/theme.ts). Tokens come in two kinds:
+ *   - FIXED tokens mean the same colour in both themes: the light-surface system (page, ivory, text, muted, faint,
+ *     line, accent-ink, ok, ok-ink, attn-ink, err…) and the brand constants (obsidian, graphite, accent-fill).
+ *     Use them on surfaces that are light in both themes.
+ *   - SURFACE tokens (ink-*, menu-*, royal-text/faint/line, band, accent, gold, gold-light, on-accent, cta*,
+ *     ok-bright, err-bright, attn, on-attn, attn-fill, neutral, royal-bright, shadows) describe "the ink surface".
+ *     They hold the dark values below and flip to light values under [data-theme='light'] (the block after
+ *     @theme). Everything styled with them (night/dark/royal sections, panels, the product UI) turns light by itself.
+ *   - .stay-dark on an element puts the dark values back for its subtree (the footer, anything that must stay dark).
+ * Reference: docs/aletheon-design-guide.md, "2. Colour tokens" and "12. Light and dark".
  * ------------------------------------------------------------------------------------------------------------- */
 @theme static {
-  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* No serif any more: the name is kept (.display, .title, .numeral use it) and points at Geist. */
+  --font-serif: var(--font-sans);
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  /* Brand */
-  --color-royal: #3b1a7a; /* primary button, links, focus, the agent's name */
-  --color-royal-hover: #35196b; /* royal 84% + text */
-  --color-royal-soft: #f3f1f7; /* royal 6% on page: a selected row, a count behind royal text. Sparingly. */
-  --color-menu: #1a1238; /* deep ink surface: dark bands, footer, the call screen's menu */
-  --color-menu-text: #c8c6cf; /* white 76% on menu: body text on menu */
-  --color-menu-faint: #9a97a7; /* white 56% on menu: fine print on menu */
-  --color-menu-line: #352e50; /* white 12% on menu: hairlines on menu */
-  --color-gold: #ae8128; /* accent only: live marks, a thin rule, the current nav item. Never a status, never body text on light. */
+  /* ==== FIXED: brand constants (same in both themes) ======================================================== */
+  --color-obsidian: #0c0d10; /* the deepest brand black: the footer, text on a gold fill */
+  --color-graphite: #16181d; /* a dark fill on light (the obsidian pill on light) */
+  --color-graphite-hover: #2b2f37; /* its hover */
+  --color-accent-fill: #c4a66a; /* the brand gold as a FILL under obsidian text (8.3:1), a thick rule, a logo mark.
+                                   Never text on light (2.2:1). */
 
-  /* Royal ramp: tints of royal on page, for illustration tiles and quiet fills (contrast table in the design guide). */
-  --color-royal-50: #f7f6fa; /* royal 4%: the lightest tile; all text tokens pass (faint 4.7:1) */
-  --color-royal-100: #ebe8f2; /* royal 10%: a tile, a track; text, muted and royal only (faint fails) */
-  --color-royal-200: #d4cde2; /* royal 22%: decorative fills (map dots, bars at rest); text, muted, royal only */
-  --color-royal-400: #9381b6; /* royal 55%: a decorative line or mark, 3.5:1 on page; never text */
-  /* On a royal band (Section tone="royal"). */
-  --color-royal-text: #d8d1e4; /* body text on royal (8.8:1) */
-  --color-royal-faint: #b5a8cc; /* fine print and labels on royal (5.8:1) */
-  --color-royal-line: #5e4392; /* hairlines on royal */
+  /* ==== SURFACE: gold on the ink surface (flips) ============================================================== */
+  --color-accent: #c4a66a; /* gold that must be read: words, small marks, links on ink. Light: accent-ink #7f6127 */
+  --color-gold: #c4a66a; /* gold as a MARK: rules, live dots, icons, the nav underline. Light: #9a7a3c (3.8 on page) */
+  --color-accent-mark: #c4a66a; /* = gold (the semantic name) */
+  --color-gold-light: #d6b878; /* gold as text on ink, a step lighter (hover). Light: #7f6127 */
+  --color-on-accent: #0c0d10; /* text on an accent fill: 8.3:1. Light: #fbf9f5 on #7f6127 (5.5) */
+  /* The primary button on ink: a gold pill with obsidian words; light: the obsidian pill with ivory words. */
+  --color-cta: #c4a66a;
+  --color-cta-hover: #d6b878;
+  --color-on-cta: #0c0d10;
 
-  /* Gold, more visible but still an accent. */
-  --color-gold-soft: #f7f2ea; /* gold 10% on page: an illustration tile; text, muted, faint (4.6:1) and gold-ink pass */
-  --color-gold-ink: #836324; /* gold as text on light: page 5.6:1, ivory 5.1:1, gold-soft 5.0:1 */
-  --color-gold-light: #c5a464; /* gold as text on dark: menu 7.5:1, menu-2 6.6:1, royal 5.5:1 */
+  /* ==== FIXED: gold on light surfaces ======================================================================== */
+  --color-accent-ink: #7f6127; /* gold as text on light: page 5.5, white 5.8, ivory 5.1, pane 4.9. Never on dark */
+  --color-gold-ink: #7f6127; /* = accent-ink */
+  /* A quiet NEUTRAL tint (a selected row, a tile). It used to be a gold tint that looked like the amber
+     "needs a person" fill (ΔE00 1.7); it is no longer gold, so the two can never be confused. */
+  --color-accent-soft: #efebe2;
+  --color-gold-soft: #efebe2; /* = accent-soft */
 
-  /* A second and third step of the deep ink, for layering on a dark band (a card on menu, a track on that card). */
-  --color-menu-2: #251e42; /* white 5% on menu: white 15.6:1, menu-text 9.3:1, menu-faint 5.5:1 */
-  --color-menu-3: #2f274a; /* white 9% on menu: menu-text 8.2:1, menu-faint 4.9:1 */
+  /* ---- Legacy brand names, remapped (no purple); fixed ------------------------------------------------------- */
+  --color-royal: #16181d; /* was the royal fill/link colour: now graphite (a dark mark or fill on light) */
+  --color-royal-hover: #0c0d10;
+  --color-royal-soft: #efebe2; /* a selected row on light */
+  /* Warm neutral ramp (was the royal ramp): illustration tiles and quiet fills on light. */
+  --color-royal-50: #f7f4ee; /* the lightest tile; every text token passes (faint 5.1) */
+  --color-royal-100: #ece7dc; /* a tile, a track; text, muted, faint (4.6) */
+  --color-royal-200: #dcd5c6; /* decorative fills (map dots, bars at rest); text and muted only */
+  --color-royal-400: #8a8373; /* a decorative line or mark, 3.6:1 on page; never text */
 
-  /* Confirmed blue for marks on the deep ink (ok is 3.1:1 on menu, 2.8:1 on menu-2: too weak). Marks only. */
-  --color-ok-bright: #7c9ede; /* ok 62% + white: 6.6:1 on menu, 5.8:1 on menu-2 */
+  /* ==== SURFACE: bands (Section tone="dark" = menu, tone="royal" = band) — flip to ivory in light ============= */
+  --color-menu: #121418; /* the dark band, between obsidian and graphite */
+  --color-menu-2: #1c1f25; /* a card on menu */
+  --color-menu-3: #23262d; /* one step higher */
+  --color-menu-text: #c9c5bc; /* body text on menu (10.7) */
+  --color-menu-faint: #928e85; /* fine print on menu (5.4) */
+  --color-menu-line: #2e323a; /* hairlines on menu */
+  --color-band: #16181d; /* the "royal" band: graphite (Section tone="royal") */
+  --color-royal-text: #c9c5bc; /* body text on the band (10.3) */
+  --color-royal-faint: #928e85; /* fine print on the band (5.4) */
+  --color-royal-line: #2e323a; /* hairlines on the band */
 
-  /* Status: blue confirmed, amber a person needs to look, red failed, grey pending. Never colour alone. */
-  --color-ok: #2b63c9; /* confirmed: marks, icons */
+  /* ==== SURFACE: ink, the dark-first surfaces (flip) ===========================================================
+     ink-950 page on dark (hero, night sections) · ink-900 panel (graphite) · ink-800 raised panel, an active row ·
+     ink-700 popover, tooltip, a pressed control. Text on any of them: ink-text, ink-muted, ink-faint (all ≥ 4.6:1
+     on every step). Light: page #fbf9f5 · white · #f7f4ee · #efebe2, text #16181d / #55524b / #6b675f. */
+  --color-ink-950: #0c0d10; /* obsidian */
+  --color-ink-900: #16181d; /* graphite */
+  --color-ink-800: #1c1f25;
+  --color-ink-700: #23262d;
+  --color-ink-text: #f4f0e8; /* ivory: 13.3 on ink-700, 17.1 on obsidian */
+  --color-ink-muted: #a7a39a; /* 6.0 on ink-700, 7.7 on obsidian */
+  --color-ink-faint: #928e85; /* 4.6 on ink-700, 6.0 on obsidian */
+  --color-ink-line: #2e323a; /* a 1px hairline on any ink step (decorative) */
+  --color-ink-line-strong: #3b3f48; /* a hovered hairline, a popover or stage border (decorative) */
+  --color-ink-line-field: #686d77; /* a field border, a chart axis, a control outline: ≥ 3:1 on ink-950…800 */
+
+  /* ==== SURFACE: status on ink (flip). Never colour alone: glyph + word. ====================================== */
+  --color-ok-bright: #6e9bf2; /* confirmed: text or mark on ink (5.5 on ink-700). Light: #2b63c9 */
+  --color-attn: #f59e0b; /* needs a person: text or mark on ink (7.1 on ink-700). Light: #8a5a00 (5.0 on ink-700) */
+  --color-on-attn: #16181d; /* a glyph on an attn fill. Light: #fbf9f5 */
+  --color-attn-fill: #f59e0b; /* the "needs a person" chip; words on it: text (#16181d). Light: #f2b544 */
+  --color-err-bright: #e9655d; /* failed: text or mark on ink (4.7 on ink-700). Light: #b4302a */
+  --color-neutral: #8b9099; /* pending, no answer: text or mark on ink (4.7 on ink-700). Light: #5f6670 */
+  --color-royal-bright: #b8bfcb; /* cool silver: the other speaker, a secondary series on ink. Light: #5f6670 */
+
+  /* ==== FIXED: status on light surfaces ======================================================================= */
+  --color-ok: #2b63c9; /* confirmed: marks, icons (5.4 on page) */
   --color-ok-soft: #e6ecf9; /* ok 12% on page */
-  --color-ok-ink: #2754a6; /* ok text on light */
-  --color-attn: #e3a52e; /* needs a person: a mark with a glyph on it */
-  --color-attn-strong: #c27f00; /* the amber alone (a dot, a bar): 3:1 on page */
-  --color-attn-soft: #faefd9; /* attn 18% on page */
-  --color-attn-ink: #725623; /* amber text on light (attn 45% + text) */
-  --color-err: #d13c33; /* failed: marks, icons */
+  --color-ok-ink: #2754a6; /* ok text on light (6.9 on page, 6.1 on ok-soft) */
+  --color-attn-soft: #f2b544; /* the "needs a person" chip on light, with text-colour words (9.7) */
+  --color-attn-strong: #c27f00; /* the amber alone (a dot, a bar) on light: 3.2 on page */
+  --color-attn-ink: #8a5a00; /* amber text on light (5.6 on page) */
+  --color-err: #b4302a; /* failed: marks, icons, text on light (5.9 on page) */
   --color-err-soft: #f9e8e7; /* err 12% on page */
-  --color-err-ink: #99312c; /* err text on light */
-  --color-neutral: #7c7c7f; /* pending, in progress, no answer */
-  --color-neutral-soft: #efeff0; /* neutral 12% on page */
+  --color-err-ink: #b4302a; /* err text on light (5.2 on err-soft) */
+  --color-neutral-soft: #ece9e3; /* neutral 12% on page */
 
-  /* Surfaces and lines */
-  --color-page: #ffffff;
-  --color-ivory: #f7f5f0; /* website only: alternate sections */
-  --color-pane: #f7f7f8; /* panels, table header bands, the call screen's bars */
-  --color-well: #f5f5f7; /* the well behind the checks (pane 90% + line) */
-  --color-line: #e6e6ea; /* hairlines */
-  --color-line-strong: #cdcdd4; /* borders of fields and secondary buttons */
+  /* ==== FIXED: surfaces, lines and text on light ============================================================== */
+  --color-page: #fbf9f5; /* the light page (light sections in both themes) */
+  --color-ivory: #f4f0e8; /* panels and bands on light */
+  --color-pane: #efebe2; /* table header bands */
+  --color-well: #ebe6dc; /* the well behind the checks */
+  --color-line: #e3ded3; /* hairlines (decorative) */
+  --color-line-strong: #cfc9bc; /* a stronger hairline, a secondary button border (decorative) */
+  --color-line-field: #8a8373; /* a field border, a chart axis: 3.6 on page */
+  --color-text: #16181d; /* 16.9 on page */
+  --color-muted: #55524b; /* second lines, leads: 7.4 on page, 6.9 on ivory */
+  --color-faint: #6b675f; /* fine print, times: 5.4 on page, 4.95 on ivory, 4.7 on pane */
 
-  /* Text */
-  --color-text: #16161a;
-  --color-muted: #4f4f52; /* second lines, leads */
-  --color-faint: #6e6e71; /* fine print, times (AA on page, pane and ivory) */
-
-  /* Type scale. Sizes grow with the window between a phone and 1440px; the rem part keeps browser zoom working. */
-  --text-display: clamp(2.5rem, 1.6rem + 3.4vw, 4.5rem);
-  --text-display--line-height: 1.03;
-  --text-display--letter-spacing: -0.035em;
-  --text-display--font-weight: 500;
-  --text-title: clamp(1.875rem, 1.35rem + 1.9vw, 3rem);
-  --text-title--line-height: 1.08;
-  --text-title--letter-spacing: -0.03em;
-  --text-title--font-weight: 500;
+  /* Type scale (all Geist). Sizes grow with the window between a phone and 1440px; the rem part keeps browser zoom
+     working. display, title and numeral are tight and heavy; the rest is UI and body. */
+  --text-display: clamp(2.75rem, 1.5rem + 5.4vw, 6.5rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.045em;
+  --text-display--font-weight: 600;
+  --text-title: clamp(2.125rem, 1.5rem + 2.7vw, 4rem);
+  --text-title--line-height: 1.04;
+  --text-title--letter-spacing: -0.04em;
+  --text-title--font-weight: 560;
+  --text-numeral: clamp(2.75rem, 1.9rem + 3.6vw, 5.25rem); /* a big figure: "36", "5", "112" */
+  --text-numeral--line-height: 0.92;
+  --text-numeral--letter-spacing: -0.05em;
   --text-heading: 1.25rem;
   --text-heading--line-height: 1.3;
   --text-heading--letter-spacing: -0.012em;
@@ -93,13 +152,32 @@
   --text-label--line-height: 1.4;
   --text-label--letter-spacing: 0.08em;
   --text-label--font-weight: 600;
+  --text-ui: 0.8125rem; /* dense product UI: a call row, a tooltip, a panel header */
+  --text-ui--line-height: 1.4;
+  --text-micro: 0.6875rem; /* the smallest product UI text: axis ticks, timestamps, "Example" labels */
+  --text-micro--line-height: 1.3;
   --text-stat: clamp(2.25rem, 1.7rem + 1.9vw, 3.5rem);
   --text-stat--line-height: 1;
   --text-stat--letter-spacing: -0.04em;
   --text-stat--font-weight: 500;
 
-  /* Shape: square surfaces, 4px controls, round only for status marks and live dots. */
+  /* Depth on ink (SURFACE: flips to soft paper shadows in light): three elevations. Each = a top-edge inner highlight
+     + a tight contact shadow + a long soft one. */
+  --shadow-panel:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.06), 0 1px 2px 0 rgb(0 0 0 / 0.5), 0 24px 48px -16px rgb(0 0 0 / 0.55);
+  --shadow-raised:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.08), 0 2px 4px 0 rgb(0 0 0 / 0.45), 0 32px 64px -20px rgb(0 0 0 / 0.7),
+    0 64px 120px -40px rgb(0 0 0 / 0.6);
+  --shadow-popover:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.1), 0 4px 10px -2px rgb(0 0 0 / 0.5), 0 18px 40px -8px rgb(0 0 0 / 0.6);
+  /* On light grounds (ivory/page): a product render lifted off the paper. */
+  --shadow-float: 0 1px 2px 0 rgb(12 13 16 / 0.06), 0 24px 60px -24px rgb(12 13 16 / 0.28);
+
+  /* Shape: 4px controls; panels on dark 12px, popovers 8px; round only for status marks, live dots, pills. */
   --radius-control: 4px;
+  --radius-popover: 8px;
+  --radius-panel: 12px;
+  --radius-stage: 16px; /* the one big product render of a section */
 
   /* Motion: one easing, three durations, short distances. The motion section of the design guide says what moves. */
   --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -108,15 +186,143 @@
   --duration-base: 300ms; /* a tab, a mark changing state */
   --duration-slow: 500ms; /* something arriving: a reveal, a row */
   --duration-draw: 900ms; /* a line or an arc drawing itself */
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1); /* tilt springing back, a panel settling, a light fading */
+  --duration-settle: 700ms;
   --reveal-distance: 12px;
   --stagger-step: 70ms;
+}
 
+/* ---------------------------------------------------------------------------------------------------------------
+ * Light and dark. Only SURFACE tokens change; FIXED tokens never do. Keep the light block and the .stay-dark block
+ * in step with the dark values in @theme above (same names, same order).
+ * ------------------------------------------------------------------------------------------------------------- */
+@layer base {
+  :root {
+    color-scheme: dark;
+    --grain-alpha: 0.05; /* film grain on ink (.grain); none in light */
+  }
+
+  /* ---- Light: "the brand with the lights on" ---------------------------------------------------------------- */
+  [data-theme='light'] {
+    color-scheme: light;
+    --grain-alpha: 0;
+
+    --color-accent: #7f6127; /* = accent-ink */
+    --color-gold: #9a7a3c; /* accent-mark on light: 3.8 on page */
+    --color-accent-mark: #9a7a3c;
+    --color-gold-light: #7f6127;
+    --color-on-accent: #fbf9f5; /* on #7f6127: 5.5 */
+    --color-cta: #16181d; /* the obsidian pill */
+    --color-cta-hover: #2b2f37;
+    --color-on-cta: #f4f0e8; /* 15.6 */
+
+    --color-menu: #f4f0e8; /* bands become ivory */
+    --color-menu-2: #ffffff;
+    --color-menu-3: #f7f4ee;
+    --color-menu-text: #55524b; /* 6.9 on ivory */
+    --color-menu-faint: #6b675f; /* 4.95 on ivory */
+    --color-menu-line: #e3ded3;
+    --color-band: #f4f0e8;
+    --color-royal-text: #55524b;
+    --color-royal-faint: #6b675f;
+    --color-royal-line: #e3ded3;
+
+    --color-ink-950: #fbf9f5; /* page */
+    --color-ink-900: #ffffff; /* panels become white cards */
+    --color-ink-800: #f7f4ee;
+    --color-ink-700: #efebe2;
+    --color-ink-text: #16181d; /* 14.9 on ink-700, 16.9 on page */
+    --color-ink-muted: #55524b; /* 6.6 on ink-700 */
+    --color-ink-faint: #6b675f; /* 4.7 on ink-700 */
+    --color-ink-line: #e3ded3;
+    --color-ink-line-strong: #cfc9bc;
+    --color-ink-line-field: #8a8373; /* 3.2 on ink-700, 3.6 on page */
+
+    --color-ok-bright: #2b63c9; /* 4.7 on ink-700, 5.4 on page */
+    --color-attn: #8a5a00; /* 5.0 on ink-700 */
+    --color-on-attn: #fbf9f5; /* on #8a5a00: 5.6 */
+    --color-attn-fill: #f2b544; /* the chip; words in text colour (9.7) */
+    --color-err-bright: #b4302a; /* 5.2 on ink-700 */
+    --color-neutral: #5f6670; /* 4.9 on ink-700 */
+    --color-royal-bright: #5f6670;
+
+    --shadow-panel: 0 1px 2px 0 rgb(22 24 29 / 0.05), 0 12px 32px -18px rgb(22 24 29 / 0.16);
+    --shadow-raised: 0 1px 2px 0 rgb(22 24 29 / 0.06), 0 24px 56px -24px rgb(22 24 29 / 0.24);
+    --shadow-popover: 0 2px 6px -1px rgb(22 24 29 / 0.08), 0 14px 32px -10px rgb(22 24 29 / 0.2);
+  }
+
+  /* ---- Opt-out: .stay-dark keeps the dark values for its subtree in both themes (the footer) ------------------ */
+  [data-theme='light'] .stay-dark {
+    color-scheme: dark;
+    --grain-alpha: 0.05;
+
+    --color-accent: #c4a66a;
+    --color-gold: #c4a66a;
+    --color-accent-mark: #c4a66a;
+    --color-gold-light: #d6b878;
+    --color-on-accent: #0c0d10;
+    --color-cta: #c4a66a;
+    --color-cta-hover: #d6b878;
+    --color-on-cta: #0c0d10;
+
+    --color-menu: #121418;
+    --color-menu-2: #1c1f25;
+    --color-menu-3: #23262d;
+    --color-menu-text: #c9c5bc;
+    --color-menu-faint: #928e85;
+    --color-menu-line: #2e323a;
+    --color-band: #16181d;
+    --color-royal-text: #c9c5bc;
+    --color-royal-faint: #928e85;
+    --color-royal-line: #2e323a;
+
+    --color-ink-950: #0c0d10;
+    --color-ink-900: #16181d;
+    --color-ink-800: #1c1f25;
+    --color-ink-700: #23262d;
+    --color-ink-text: #f4f0e8;
+    --color-ink-muted: #a7a39a;
+    --color-ink-faint: #928e85;
+    --color-ink-line: #2e323a;
+    --color-ink-line-strong: #3b3f48;
+    --color-ink-line-field: #686d77;
+
+    --color-ok-bright: #6e9bf2;
+    --color-attn: #f59e0b;
+    --color-on-attn: #16181d;
+    --color-attn-fill: #f59e0b;
+    --color-err-bright: #e9655d;
+    --color-neutral: #8b9099;
+    --color-royal-bright: #b8bfcb;
+
+    --shadow-panel:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.06), 0 1px 2px 0 rgb(0 0 0 / 0.5), 0 24px 48px -16px rgb(0 0 0 / 0.55);
+    --shadow-raised:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.08), 0 2px 4px 0 rgb(0 0 0 / 0.45), 0 32px 64px -20px rgb(0 0 0 / 0.7),
+      0 64px 120px -40px rgb(0 0 0 / 0.6);
+    --shadow-popover:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.1), 0 4px 10px -2px rgb(0 0 0 / 0.5), 0 18px 40px -8px rgb(0 0 0 / 0.6);
+  }
+
+  /* ---- Switching: a short colour cross-fade while the theme changes (theme.ts adds .theme-fade for 300ms; never
+     with reduced motion). Canvases repaint at once. */
+  .theme-fade,
+  .theme-fade *,
+  .theme-fade *::before,
+  .theme-fade *::after {
+    transition-property: background-color, border-color, color, fill, stroke, box-shadow, outline-color !important;
+    transition-duration: 240ms !important;
+    transition-timing-function: ease !important;
+    transition-delay: 0s !important;
+  }
 }
 
 @layer base {
   html {
     scroll-padding-top: 5.5rem;
     -webkit-text-size-adjust: 100%;
+    /* The overscroll above a dark hero and below the footer is ink, not white. */
+    background: var(--color-ink-950);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -149,12 +355,12 @@
   }
 
   ::selection {
-    background: var(--color-royal);
-    color: #fff;
+    background: var(--color-accent-fill);
+    color: var(--color-obsidian);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-royal);
+    outline: 2px solid var(--color-text);
     outline-offset: 3px;
   }
 
@@ -162,9 +368,9 @@
     outline: none;
   }
 
-  /* Anything on the deep ink or royal: a white focus ring. */
-  .on-dark :focus-visible {
-    outline-color: #fff;
+  /* Anything on ink: a gold focus ring (8.3:1 on obsidian; accent-ink in light, 5.5 on page). */
+  :is(.on-dark, .stay-dark) :focus-visible {
+    outline-color: var(--color-accent);
   }
 }
 
@@ -198,26 +404,29 @@
     padding-block: clamp(3rem, 2.2rem + 2.6vw, 5rem);
   }
 
-  /* Dark band on the deep ink. Children use text-white / text-menu-text / text-menu-faint and border-menu-line. */
+  /* Dark band (menu). Children use text-ink-text / text-menu-text / text-menu-faint and border-menu-line. */
   .on-dark {
-    background: var(--color-menu);
-    color: #fff;
+    background-color: var(--color-menu);
+    color: var(--color-ink-text);
   }
 
   /* ---- Type ------------------------------------------------------------------------------------------------------ */
+  /* .display / .title / .numeral / .chapter live in cinematic.css. These two older names point at the same scale. */
   .h-display {
+    font-family: var(--font-sans);
     font-size: var(--text-display);
     line-height: var(--text-display--line-height);
     letter-spacing: var(--text-display--letter-spacing);
-    font-weight: 500;
+    font-weight: 600;
     text-wrap: balance;
   }
 
   .h-section {
+    font-family: var(--font-sans);
     font-size: var(--text-title);
     line-height: var(--text-title--line-height);
     letter-spacing: var(--text-title--letter-spacing);
-    font-weight: 500;
+    font-weight: 560;
     text-wrap: balance;
   }
 
@@ -270,7 +479,7 @@
   }
 
   .link {
-    color: var(--color-royal);
+    color: var(--color-text);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
@@ -310,6 +519,7 @@
   }
 
   /* ---- Buttons --------------------------------------------------------------------------------------------------- */
+  /* Pills. Primary on light: obsidian with ivory words; on ink (.on-dark) it turns gold with obsidian words. */
   .btn {
     display: inline-flex;
     align-items: center;
@@ -318,7 +528,7 @@
     height: 2.75rem;
     padding-inline: 1.25rem;
     border: 1px solid transparent;
-    border-radius: var(--radius-control);
+    border-radius: 999px;
     font-size: 0.9375rem;
     font-weight: 500;
     line-height: 1;
@@ -343,17 +553,27 @@
   }
 
   .btn-primary {
-    background: var(--color-royal);
-    color: #fff;
+    background: var(--color-graphite);
+    color: var(--color-ivory);
   }
 
   .btn-primary:hover {
-    background: var(--color-royal-hover);
+    background: var(--color-graphite-hover);
+  }
+
+  /* On ink: the cta tokens (a gold pill with obsidian words in dark, the obsidian pill in light). */
+  :is(.on-dark, .on-night, .on-dark-header, .stay-dark) .btn-primary {
+    background: var(--color-cta);
+    color: var(--color-on-cta);
+  }
+
+  :is(.on-dark, .on-night, .on-dark-header, .stay-dark) .btn-primary:hover {
+    background: var(--color-cta-hover);
   }
 
   .btn-secondary {
     border-color: var(--color-line-strong);
-    background: var(--color-page);
+    background: transparent;
     color: var(--color-text);
   }
 
@@ -361,11 +581,11 @@
     border-color: var(--color-text);
   }
 
-  /* Text-only action: royal words, underline on hover. Pair with an arrow icon when it leaves the section. */
+  /* Text-only action: ink words, underline on hover (gold on dark). Pair with an arrow when it leaves the section. */
   .btn-ghost {
     height: auto;
     padding-inline: 0;
-    color: var(--color-royal);
+    color: var(--color-text);
     text-underline-offset: 0.25em;
   }
 
@@ -373,23 +593,28 @@
     text-decoration: underline;
   }
 
-  /* On the deep ink: a white fill, or a white outline. */
+  :is(.on-dark, .on-night) .btn-ghost {
+    color: var(--color-gold-light);
+  }
+
+  /* On ink: an ivory fill with obsidian words, or an ivory outline (both flip with the theme: an obsidian fill with
+     light words, an obsidian outline). */
   .btn-light {
-    background: #fff;
-    color: var(--color-menu);
+    background: var(--color-ink-text);
+    color: var(--color-ink-950);
   }
 
   .btn-light:hover {
-    background: var(--color-pane);
+    background: color-mix(in srgb, var(--color-ink-text) 86%, var(--color-ink-950));
   }
 
   .btn-on-dark {
-    border-color: rgb(255 255 255 / 0.32);
-    color: #fff;
+    border-color: color-mix(in srgb, var(--color-ink-text) 28%, transparent);
+    color: var(--color-ink-text);
   }
 
   .btn-on-dark:hover {
-    border-color: #fff;
+    border-color: var(--color-ink-text);
   }
 
   .btn:disabled,
@@ -410,7 +635,7 @@
   .field {
     width: 100%;
     min-height: 2.75rem;
-    border: 1px solid var(--color-line-strong);
+    border: 1px solid var(--color-line-field);
     border-radius: var(--radius-control);
     background: var(--color-page);
     padding: 0.625rem 0.875rem;
@@ -432,8 +657,8 @@
 
   .field:focus {
     outline: none;
-    border-color: var(--color-royal);
-    box-shadow: 0 0 0 3px rgb(59 26 122 / 0.16);
+    border-color: var(--color-text);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent-fill) 35%, transparent);
   }
 
   .field[aria-invalid='true'] {
@@ -485,9 +710,10 @@
     color: var(--color-ok-ink);
   }
 
+  /* The amber chip with dark words (9.7:1): never a tint that could pass for gold. */
   .status-attn {
     background: var(--color-attn-soft);
-    color: var(--color-attn-ink);
+    color: var(--color-text);
   }
 
   .status-err {
@@ -520,6 +746,97 @@
     animation: live-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
   }
 
+  /* ---- Theme switch (ThemeToggle.tsx): a sun/moon track, the knob under the theme in force ------------------- */
+  /* SURFACE tokens by default (the header over an ink hero, the phone menu); --light uses the FIXED light tokens. */
+  .theme-switch {
+    --ts-line: var(--color-ink-line-field);
+    --ts-icon: var(--color-ink-muted);
+    --ts-knob: var(--color-ink-text);
+    --ts-on-knob: var(--color-ink-950);
+    --ts-text: var(--color-ink-text);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 2.75rem; /* a 44px target around a 28px track */
+    border-radius: 999px;
+    color: var(--ts-text);
+    cursor: pointer;
+  }
+
+  .theme-switch--light {
+    --ts-line: var(--color-line-field);
+    --ts-icon: var(--color-muted);
+    --ts-knob: var(--color-text);
+    --ts-on-knob: var(--color-page);
+    --ts-text: var(--color-text);
+  }
+
+  .theme-switch--labelled {
+    justify-content: space-between;
+    width: 100%;
+    font-size: 1rem;
+  }
+
+  .theme-switch__track {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 3.5rem;
+    height: 1.75rem;
+    border: 1px solid var(--ts-line);
+    border-radius: 999px;
+    transition: border-color var(--duration-fast) ease;
+  }
+
+  .theme-switch:hover .theme-switch__track {
+    border-color: var(--ts-text);
+  }
+
+  .theme-switch__knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 999px;
+    background: var(--ts-knob);
+    transform: translateX(1.75rem); /* dark: under the moon */
+    transition: transform var(--duration-base) var(--ease-standard);
+  }
+
+  .theme-switch[aria-pressed='true'] .theme-switch__knob {
+    transform: none; /* light: under the sun */
+  }
+
+  .theme-switch__icon {
+    position: absolute;
+    top: 50%;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-top: -0.4375rem;
+    color: var(--ts-icon);
+    transition: color var(--duration-fast) ease;
+  }
+
+  .theme-switch__icon--sun {
+    left: 0.375rem;
+  }
+
+  .theme-switch__icon--moon {
+    left: 2.125rem;
+  }
+
+  .theme-switch[aria-pressed='true'] .theme-switch__icon--sun,
+  .theme-switch:not([aria-pressed='true']) .theme-switch__icon--moon {
+    color: var(--ts-on-knob);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-switch__knob {
+      transition: none;
+    }
+  }
+
   /* ---- Skip link ------------------------------------------------------------------------------------------------- */
   .skip-link {
     position: fixed;
@@ -528,8 +845,8 @@
     z-index: 60;
     padding: 0.75rem 1.25rem;
     border-radius: var(--radius-control);
-    background: var(--color-royal);
-    color: #fff;
+    background: var(--color-text);
+    color: var(--color-ivory);
     font-weight: 500;
     transform: translateY(-200%);
   }
@@ -564,10 +881,10 @@
  * end the element's own transitions (hover, .lift) work as if nothing had happened.
  * ------------------------------------------------------------------------------------------------------------- */
 @layer components {
-  /* ---- Royal band (Section tone="royal"; always together with .on-dark for its white focus ring) --------------- */
+  /* ---- "Royal" band (Section tone="royal"): a flat graphite band (ivory in light). Always with .on-dark. ---- */
   .on-royal {
-    background: var(--color-royal);
-    color: #fff;
+    background-color: var(--color-band);
+    color: var(--color-ink-text);
   }
 
   .on-royal .lead {
@@ -583,8 +900,23 @@
     border-color: var(--color-royal-line);
   }
 
-  .on-royal .btn-light {
-    color: var(--color-royal);
+  /* ---- Night: the deepest ink (Section tone="night"; always with .on-dark). Hero, footer, live-visual sections. -- */
+  .on-night {
+    background-color: var(--color-ink-950);
+    color: var(--color-ink-text);
+  }
+
+  .on-night .lead {
+    color: var(--color-ink-muted);
+  }
+
+  .on-night :is(.eyebrow, .fine) {
+    color: var(--color-ink-faint);
+  }
+
+  .on-night .hairlines > *,
+  .on-night .hairlines > :last-child {
+    border-color: var(--color-ink-line);
   }
 
   /* Fine print and links read on the deep ink too. */
@@ -597,7 +929,7 @@
   }
 
   .on-dark .link {
-    color: #fff;
+    color: var(--color-ink-text);
   }
 
   /* ---- Reveal: fade and a short rise, once, when the block reaches the reader ------------------------------------ */

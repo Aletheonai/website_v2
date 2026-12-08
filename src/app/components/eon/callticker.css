@@ -146,7 +146,7 @@
 .ct--dark .ec {
   border-color: var(--color-menu-line);
   background: var(--color-menu-2);
-  color: #fff;
+  color: var(--color-ink-text);
 }
 
 .ct--dark .ec-head {

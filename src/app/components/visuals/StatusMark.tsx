@@ -5,7 +5,8 @@
  *
  *   <StatusMark status="confirmed" />                       the mark alone (decorative: pair it with a word)
  *   <StatusMark status="mismatch" label="1 difference" />   mark + word, coloured text (ok-ink / attn-ink…)
- *   <StatusMark status="pending" size="lg" tone="dark" />   on the deep ink (blue becomes ok-bright)
+ *   <StatusMark status="pending" size="lg" tone="dark" />   on an ink surface (surface tokens: blue becomes ok-bright,
+ *                                                           and it all turns light with the light theme)
  *
  * Sizes: sm 14px, md 16px (default), lg 20px, xl 28px. Status is never colour alone: give a `label`, or put a word
  * next to it yourself.

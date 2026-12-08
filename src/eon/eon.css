@@ -1,210 +1,595 @@
 /*
- * Eon page only (src/eon/**): the few things Tailwind utilities and the shared atoms (visuals.css, call.css) do not
- * cover. Tokens only, no raw hex. Every entrance has its final state under prefers-reduced-motion. Prefix: eon-.
+ * Eon page only (src/eon/**): what Tailwind utilities and the shared layers (index.css, cinematic.css, visuals.css,
+ * call.css) do not cover. Tokens only: every colour is a var(--color-*), every shadow a var(--shadow-*), every font a
+ * var(--font-*) or a shared type class, so a palette or font swap in the global CSS carries through. Every loop and
+ * entrance has its final state under prefers-reduced-motion. Prefix: eon-.
  */
 
-/* ---- How it works: a fixed-height product panel per step ---------------------------------------------------------- */
-.eon-panel {
-  height: 16.25rem;
-  overflow: hidden;
-  border: 1px solid var(--color-line);
-  background: var(--color-page);
-  font-size: 0.875rem;
+/* ---- Hero ---------------------------------------------------------------------------------------------------- */
+
+/* The product's name, larger than any headline: the one hero moment of the page. */
+.eon-hero__name {
+  font-size: clamp(4.5rem, 1.6rem + 9.5vw, 10rem);
+  line-height: 0.9;
 }
 
-.eon-panel__head {
+/* The facts as the platform's figures: a label over a value, split by hairlines. */
+.eon-facts {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  border-top: 1px solid var(--color-ink-line);
+}
+
+.eon-fact {
+  padding: 1rem 1.25rem 0 0;
+}
+
+.eon-fact + .eon-fact {
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--color-ink-line);
+}
+
+/* Two figures in a row and the hours under them: on phones, and beside the console on a small desk. */
+@media (max-width: 639.98px), (min-width: 1024px) and (max-width: 1279.98px) {
+  .eon-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .eon-fact:nth-child(3) {
+    grid-column: 1 / -1;
+    margin-top: 1rem;
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--color-ink-line);
+  }
+}
+
+.eon-fact__label {
+  font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-faint);
+}
+
+.eon-fact__value {
+  margin-top: 0.5rem;
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.625rem);
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--color-ink-text);
+}
+
+@media (min-width: 1280px) {
+  /* The console leans out of the column a little on wide screens, the way the reference renders do. */
+  .eon-hero__console {
+    margin-right: -1.5rem;
+  }
+}
+
+/* ---- Demo: the call screen as a product window (graphite on the night; a white window in light) ----------------- */
+
+.eon-window {
+  overflow: hidden;
+  border: 1px solid var(--color-ink-line-strong);
+  border-radius: var(--radius-stage);
+  background: var(--color-ink-900);
+  box-shadow: var(--shadow-raised);
+}
+
+.eon-window__bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  min-height: 2.75rem;
-  padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--color-line);
-  background: var(--color-pane);
-  white-space: nowrap;
+  gap: 1rem;
+  min-height: 2.5rem;
+  padding: 0.375rem 0.875rem 0.375rem 1rem;
+  border-bottom: 1px solid var(--color-ink-line);
+  font-size: var(--text-ui);
+  line-height: var(--text-ui--line-height);
+  font-weight: 500;
+  color: var(--color-ink-text);
 }
 
-/* The step's rule: a hairline track, the gold line draws across when the step plays. */
-.eon-step-rule {
-  height: 2px;
-  background: var(--color-line);
-}
-
-.eon-step-rule > span {
-  display: block;
-  height: 100%;
+.eon-window__mark {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
   background: var(--color-gold);
 }
 
-.eon-step-no {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  color: var(--color-faint);
-  transition: color var(--duration-base) ease;
+.eon-window__body {
+  color: var(--color-ink-text);
 }
 
-.eon-step-no.is-on {
-  color: var(--color-gold-ink);
-}
+/* ---- How it works: the pinned story ------------------------------------------------------------------------------ */
 
-/* Rows, turns and note lines arrive one after another once their step plays. */
-.eon-rows > *,
-.eon-call > *,
-.eon-note > * {
-  opacity: 0;
-}
-
-.eon-rows.is-in > *,
-.eon-call.is-in > *,
-.eon-note.is-in > * {
-  opacity: 1;
-  animation: reveal-in var(--duration-slow) var(--ease-standard) backwards;
-  --reveal-y: 8px;
-}
-
-.eon-rows.is-in > :nth-child(2) { animation-delay: 90ms; }
-.eon-rows.is-in > :nth-child(3) { animation-delay: 180ms; }
-.eon-rows.is-in > :nth-child(4) { animation-delay: 270ms; }
-
-.eon-call {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+/* The steps on a progress rail: the accent fill follows the scroll (--rail 0..1, set inline). */
+.eon-steps {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
   margin: 0;
-  padding: 0.75rem 1rem;
+  padding: 0 0 0 1.75rem;
   list-style: none;
-  font-size: 0.875rem;
 }
 
-.eon-call > .ec-event {
-  padding-left: 0;
+.eon-steps::before,
+.eon-steps::after {
+  content: '';
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  left: 0;
+  width: 1px;
+  background: var(--color-ink-line-strong);
 }
 
-.eon-call.is-in > :nth-child(2) { animation-delay: 450ms; }
-.eon-call.is-in > :nth-child(3) { animation-delay: 1000ms; }
-
-.eon-note.is-in > :nth-child(2) { animation-delay: 650ms; }
-.eon-note.is-in > :nth-child(3) { animation-delay: 850ms; }
-
-/* ---- Capabilities: the small product fragment at the top of a card ------------------------------------------------ */
-.eon-frag {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 1.25rem;
-  border-bottom: 1px solid var(--color-line);
-  background: var(--color-royal-50);
-  font-size: 0.875rem;
+.eon-steps::after {
+  width: 2px;
+  left: -0.5px;
+  background: var(--color-gold);
+  transform: scaleY(var(--rail, 0));
+  transform-origin: top;
 }
 
-@media (min-width: 40rem) {
-  .eon-frag {
-    min-height: 9.5rem;
-  }
+.eon-step {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  align-items: baseline;
 }
 
-.eon-frag-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  min-height: 2.5rem;
-  padding: 0.375rem 0.75rem;
-  border: 1px solid var(--color-line);
-  background: var(--color-page);
+.eon-step__num {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--color-ink-faint);
+  transition: color var(--duration-base) var(--ease-standard);
 }
 
-.eon-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 1.5rem;
-  padding: 0 0.5rem;
-  border: 1px solid var(--color-gold);
-  border-radius: var(--radius-control);
-  font-size: 0.75rem;
+.eon-step__title {
+  display: block;
+  font-size: 1.0625rem;
+  line-height: 1.35;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-gold-ink);
-  white-space: nowrap;
+  letter-spacing: -0.01em;
+  color: var(--color-ink-faint);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.eon-step__line {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-faint);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.eon-step[data-state='done'] .eon-step__title {
+  color: var(--color-ink-muted);
+}
+
+.eon-step[data-state='on'] .eon-step__num {
+  color: var(--color-accent);
+}
+
+.eon-step[data-state='on'] .eon-step__title {
+  color: var(--color-ink-text);
+}
+
+.eon-step[data-state='on'] .eon-step__line {
+  color: var(--color-ink-muted);
+}
+
+/* The story's box: CallStory fills it. */
+.eon-story {
+  position: relative;
+  height: min(70svh, 40rem);
+}
+
+.eon-story--frame {
+  height: 34rem;
 }
 
 /* ---- Integrations: the system diagram ----------------------------------------------------------------------------- */
-.eon-node {
-  border: 1px solid var(--color-line);
-  background: var(--color-page);
-  padding: 1rem 1.25rem;
+.eon-diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.eon-node--eon {
-  border-color: var(--color-royal);
-  background: var(--color-royal);
-  color: #fff;
-}
-
-/* ---- Rollout: the duration bars ----------------------------------------------------------------------------------- */
-.eon-span {
-  position: relative;
-  height: 0.75rem;
-  background: var(--color-royal-100);
-}
-
-.eon-span > span {
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .eon-rows > *,
-  .eon-call > *,
-  .eon-note > * {
-    opacity: 1;
-    animation: none !important;
+@media (min-width: 1024px) {
+  .eon-diagram {
+    grid-template-columns: minmax(0, 1fr) 11rem minmax(0, 1fr) 11rem minmax(0, 1fr);
+    align-items: center;
   }
 
-  .eon-step-no {
+  .eon-diagram__team {
+    grid-column: 3;
+  }
+}
+
+.eon-node {
+  padding: 1.25rem 1.5rem 1.375rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+  background: var(--color-page);
+  box-shadow: var(--shadow-float);
+}
+
+.eon-node__kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+
+.eon-node__title {
+  margin-top: 0.5rem;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.eon-node__note {
+  margin-top: 0.5rem;
+  font-size: var(--text-small);
+  color: var(--color-muted);
+}
+
+/* Eon: the one dark card of the diagram, dark in both themes (fixed brand tokens: obsidian, ivory words, the brand
+   gold for the kicker and the live dot, 8.3:1). */
+.eon-node--eon {
+  --color-gold: var(--color-accent-fill);
+  border-color: var(--color-obsidian);
+  background: var(--color-obsidian);
+  color: var(--color-ivory);
+  box-shadow: var(--shadow-raised);
+}
+
+.eon-node--eon .eon-node__kicker {
+  color: var(--color-accent-fill);
+}
+
+.eon-node--eon .eon-node__title {
+  font-family: var(--font-serif);
+  font-size: 2.25rem;
+  line-height: 1;
+  font-weight: var(--text-display--font-weight);
+  letter-spacing: -0.01em;
+}
+
+/* A connector: words beside a hairline with pulses travelling along it. Vertical by default (the phone column),
+   horizontal in the wide row. */
+.eon-link {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-left: 1.5rem;
+}
+
+.eon-link__label {
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-muted);
+}
+
+.eon-link__label--back::before {
+  content: '· ';
+}
+
+.eon-wire {
+  order: -1;
+  position: relative;
+  flex: none;
+  width: 1px;
+  height: 4.5rem;
+  overflow: hidden;
+  background: var(--color-line-strong);
+}
+
+.eon-wire__pulse {
+  position: absolute;
+  inset: 0;
+  animation: eon-wire-y 2.6s linear infinite;
+}
+
+.eon-wire__pulse::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: -2.5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-accent-fill);
+}
+
+.eon-wire__pulse--2 {
+  animation-delay: -1.3s;
+}
+
+.eon-wire[data-dir='both'] .eon-wire__pulse--2 {
+  animation-direction: reverse;
+  animation-delay: -0.6s;
+}
+
+@media (min-width: 1024px) {
+  .eon-link:not(.eon-link--v) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.625rem;
+    padding: 0 0.75rem;
+    text-align: center;
+  }
+
+  .eon-link:not(.eon-link--v) .eon-link__label--back::before {
+    content: none;
+  }
+
+  .eon-link:not(.eon-link--v) .eon-wire {
+    order: 0;
+    width: 100%;
+    height: 1px;
+  }
+
+  .eon-link:not(.eon-link--v) .eon-wire__pulse {
+    animation-name: eon-wire-x;
+  }
+
+  .eon-link:not(.eon-link--v) .eon-wire__pulse::before {
+    top: -2.5px;
+    left: -3px;
+  }
+}
+
+@keyframes eon-wire-x {
+  0% { transform: translateX(0); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+
+@keyframes eon-wire-y {
+  0% { transform: translateY(0); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translateY(100%); opacity: 0; }
+}
+
+/* ---- Capabilities: the labels under the dashboard ------------------------------------------------------------------ */
+
+.eon-caps {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eon-cap {
+  padding: 1rem 0;
+  border-top: 1px solid var(--color-ink-line);
+}
+
+.eon-cap__title {
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--color-ink-text);
+}
+
+.eon-cap__line {
+  margin-top: 0.25rem;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-ink-faint);
+}
+
+@media (min-width: 640px) {
+  .eon-caps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .eon-caps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+
+  .eon-cap {
+    padding-top: 1.25rem;
+  }
+
+  .eon-cap::before {
+    content: '';
+    display: block;
+    width: 1.5rem;
+    height: 2px;
+    margin: -1.25rem 0 1.125rem;
+    background: var(--color-gold);
+    transform: translateY(-1px);
+  }
+}
+
+/* ---- Languages ------------------------------------------------------------------------------------------------ */
+
+.eon-numeral-label {
+  font-size: var(--text-lead);
+  line-height: 1.2;
+  color: var(--color-muted);
+}
+
+.on-dark .eon-numeral-label {
+  color: var(--color-ink-muted);
+}
+
+.on-royal .eon-numeral-label {
+  color: var(--color-royal-text);
+}
+
+.eon-chips-label {
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-royal-faint);
+}
+
+/* ---- Rollout: the chapter numerals ---------------------------------------------------------------------------- */
+.eon-chapter-numeral {
+  color: var(--color-accent-ink);
+}
+
+/* ---- Use cases ------------------------------------------------------------------------------------------------ */
+.eon-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-accent-ink);
+}
+
+.eon-sheet {
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+  background: var(--color-page);
+  box-shadow: var(--shadow-float);
+}
+
+.eon-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-pane);
+  font-size: var(--text-ui);
+  font-weight: 600;
+}
+
+.eon-sheet__body {
+  padding: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .eon-sheet__body {
+    padding: 1.5rem 1.75rem 1.75rem;
+  }
+}
+
+.eon-subhead {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+  line-height: 1.1;
+  font-weight: var(--text-title--font-weight);
+  letter-spacing: -0.012em;
+}
+
+.eon-like {
+  display: grid;
+  gap: 2.5rem 2.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .eon-like {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.eon-like__item {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-line-strong);
+}
+
+.eon-like__call {
+  margin-top: 1.125rem;
+  font-size: var(--text-heading);
+  line-height: var(--text-heading--line-height);
+  font-weight: 600;
+  letter-spacing: var(--text-heading--letter-spacing);
+}
+
+/* ---- Safeguards: the call rules as settings rows ----------------------------------------------------------------- */
+.eon-rules {
+  margin: 0;
+  padding: 0 0.25rem;
+  list-style: none;
+}
+
+.eon-rule {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 3.5rem;
+  padding: 0.625rem 1rem;
+  border-bottom: 1px solid var(--color-ink-line);
+}
+
+.eon-rule:last-child {
+  border-bottom: 0;
+}
+
+.eon-rule__icon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-accent);
+}
+
+.eon-rule__label {
+  color: var(--color-ink-text);
+}
+
+.eon-rule__state {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-ink-line-strong);
+  border-radius: 999px;
+  background: var(--color-ink-800);
+  font-size: var(--text-ui);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--color-ink-text);
+}
+
+/* ---- Reduced motion: the connectors rest, no pulses ---------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .eon-wire__pulse {
+    display: none;
+  }
+
+  .eon-step__num,
+  .eon-step__title,
+  .eon-step__line {
     transition: none;
   }
 }
 
 @media print {
-  .eon-rows > *,
-  .eon-call > *,
-  .eon-note > * {
-    opacity: 1;
+  .eon-wire__pulse {
+    display: none;
   }
 }
 
-/* The list panel's rows: one line each, the state column as wide as its words. */
-.eon-row {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  min-height: 2.875rem;
-}
-
-.eon-panel .vx-note__state {
-  min-width: 0;
-}
-
-/* ---- Hero figures: two side by side on a phone, the calling hours under them -------------------------------------- */
-@media (max-width: 47.99rem) {
-  .eon-hero-counts {
-    grid-template-columns: 1fr 1fr;
-    column-gap: 1.5rem;
-  }
-
-  .eon-hero-counts > :nth-child(2) {
-    border-top: 0;
-  }
-
-  .eon-hero-counts > :nth-child(3) {
-    grid-column: 1 / -1;
-  }
-}
-
-/* The note's royal rule waits for the note. */
-.eon-note:not(.is-in) {
-  border-left-color: var(--color-line);
-}

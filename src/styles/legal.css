@@ -1,16 +1,34 @@
-@import './instrument-sans.css';
+@import '@fontsource-variable/geist';
 
-/* Standalone styles for the static legal pages. Same font and palette as index.css (values copied from its @theme). */
+/* Standalone styles for the static legal pages. Same font and palette as index.css (values copied from its tokens).
+   They follow the site theme: dark by default, light when the visitor chose it on the site (the inline script in
+   each page's <head> sets data-theme before paint). The pages have no switch of their own. */
 :root {
-  --royal: #3b1a7a;
-  --royal-hover: #35196b;
-  --gold: #ae8128;
-  --page: #ffffff;
-  --pane: #f7f7f8;
-  --line: #e6e6ea;
-  --text: #16161a;
-  --muted: #4f4f52;
-  --faint: #6e6e71;
+  color-scheme: dark;
+  --page: #0c0d10; /* obsidian */
+  --pane: #16181d; /* graphite: the footer band */
+  --line: #2e323a;
+  --text: #f4f0e8; /* 17.1 on obsidian */
+  --muted: #a7a39a; /* 7.7 */
+  --faint: #928e85; /* 6.0 */
+  --link: #f4f0e8;
+  --link-hover: #c4a66a; /* gold: 8.3 */
+  --focus: #c4a66a;
+  --selection: #c4a66a;
+  --on-selection: #0c0d10;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --page: #fbf9f5;
+  --pane: #f4f0e8; /* ivory */
+  --line: #e3ded3;
+  --text: #16181d; /* 16.9 on page */
+  --muted: #55524b; /* 7.4 */
+  --faint: #6b675f; /* 5.4; 4.95 on ivory */
+  --link: #16181d;
+  --link-hover: #7f6127; /* accent-ink: 5.5 */
+  --focus: #16181d;
 }
 
 *,
@@ -25,7 +43,7 @@ html {
 
 body {
   margin: 0;
-  font-family: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-size: 1rem;
   color: var(--muted);
   background: var(--page);
@@ -34,23 +52,23 @@ body {
 }
 
 ::selection {
-  background: var(--royal);
-  color: #fff;
+  background: var(--selection);
+  color: var(--on-selection);
 }
 
 :focus-visible {
-  outline: 2px solid var(--royal);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
 a {
-  color: var(--royal);
+  color: var(--link);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
 
 a:hover {
-  color: var(--royal-hover);
+  color: var(--link-hover);
   text-decoration-thickness: 2px;
 }
 
@@ -60,8 +78,8 @@ a:hover {
   top: 1rem;
   padding: 0.75rem 1.25rem;
   border-radius: 4px;
-  background: var(--royal);
-  color: #fff;
+  background: var(--text);
+  color: var(--page);
   transform: translateY(-200%);
 }
 
@@ -90,13 +108,13 @@ a:hover {
   height: 68px;
 }
 
-/* The wordmark PNG used as a mask, so it takes the royal of the palette. */
+/* The wordmark PNG used as a mask, so it takes the text colour of the theme. */
 .legal-logo {
   display: block;
   height: 28px;
   aspect-ratio: 1435 / 316;
   margin-left: -6px;
-  background: var(--royal);
+  background: var(--text);
   -webkit-mask: url('/logos/aletheon-logo.png') center / contain no-repeat;
   mask: url('/logos/aletheon-logo.png') center / contain no-repeat;
 }
@@ -189,6 +207,6 @@ strong {
 }
 
 .legal-footer a:hover {
-  color: var(--royal);
+  color: var(--link-hover);
   text-decoration: underline;
 }

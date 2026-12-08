@@ -1,47 +1,56 @@
 import { ArrowRight } from 'lucide-react';
 import { eonHref, homeHref } from '../links';
-import { CallTicker } from './eon/CallTicker';
-import { Reveal } from './motion';
+import { Tilt } from './engine';
+import { CallConsole, LiveCallMap } from './signature';
 
-/** A deep-ink band: the headline at once, and Eon's call card looping beside it as the proof that it is live. */
+/*
+ * The first screen (night, full viewport; the light page in the light theme): calls going out on a map behind the
+ * console; the headline sits on the plain ground (on phones and tablets, a flat veil over the map) so it reads
+ * perfectly; Eon's live call console floats on the right, leaning towards the cursor. Below xl the console moves under
+ * the headline.
+ */
 export function Hero() {
   return (
-    <section id="hero" aria-labelledby="hero-title" className="on-dark">
-      <div className="shell grid gap-12 pb-16 pt-14 md:pb-24 md:pt-20 lg:grid-cols-12 lg:items-center lg:gap-x-8 lg:pb-28 lg:pt-24">
-        <div className="lg:col-span-7">
+    <section
+      id="hero"
+      aria-labelledby="hero-title"
+      className="hm-hero on-dark on-night grain relative isolate overflow-hidden"
+    >
+      {/* The living backdrop. Decorative here: the console and the line carry the meaning. */}
+      <div className="hm-hero__map" aria-hidden="true">
+        <LiveCallMap density="hero" className="aspect-auto h-full" />
+      </div>
+      <div className="hm-hero__scrim" aria-hidden="true" />
+
+      <div className="hm-hero__content shell relative grid min-h-[100svh] content-center gap-12 pb-16 pt-28 md:gap-16 md:pb-20 xl:grid-cols-12 xl:items-center xl:gap-x-8 xl:pt-24">
+        <div className="xl:col-span-5">
           <p className="eyebrow">Applied AI consulting</p>
-          <h1 id="hero-title" className="h-display mt-6 max-w-[14ch]">
-            Put AI to work in your operations.
+          <h1 id="hero-title" className="display mt-6">
+            Put AI to work.
           </h1>
-          <span className="rule-gold mt-10" aria-hidden="true" />
-          <p className="lead mt-6 max-w-[32rem]">
-            We train your teams, prepare your tools and data, and run agents that do real work.
+          <p className="lead mt-8 max-w-[30rem]">
+            We train your teams, prepare your data and run agents that work inside your tools.
           </p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <a href={homeHref('contact')} className="btn btn-light btn-lg">
+            <a href={homeHref('contact')} className="btn btn-light btn-lg btn-pill">
               Book a call
             </a>
-            <a href={eonHref()} className="btn btn-on-dark btn-lg">
+            <a href={eonHref()} className="btn btn-on-dark btn-lg btn-pill">
               See Eon
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
         </div>
 
-        <div className="w-full max-w-[28rem] lg:col-span-5 lg:justify-self-end">
-          <div className="mb-3 flex items-center justify-between gap-4" data-tone="dark">
-            <p className="flex items-center gap-2.5 text-small font-medium text-gold-light">
-              <span className="live-dot" aria-hidden="true" />
-              Eon, in production
-            </p>
-            <p className="vx-example">
-              Example
-            </p>
-          </div>
-          <Reveal fade>
-            <CallTicker variant="light" />
-          </Reveal>
-        </div>
+        <figure className="w-full max-w-[46rem] xl:col-span-7 xl:max-w-none xl:pl-6">
+          <figcaption className="mb-4 flex items-center gap-2.5 text-small font-medium text-gold-light">
+            <span className="live-dot is-live" aria-hidden="true" />
+            Eon, in production
+          </figcaption>
+          <Tilt max={3} className="hm-hero__console">
+            <CallConsole scenario="hotel-fr" />
+          </Tilt>
+        </figure>
       </div>
     </section>
   );

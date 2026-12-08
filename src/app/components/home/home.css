@@ -1,109 +1,491 @@
 /*
- * Home page only. The stage cards (StageCards.tsx) reuse the platform's list (visuals.css .vx-list, head, gold bar)
- * and add rows that fit a third of the grid; the journey rule of Approach; the hero's ticker column.
+ * Home page only (imported by App.tsx). Tokens only: every colour is a palette variable from index.css, every font
+ * comes from the type classes (.display, .title, .numeral) or the body font, so a palette or font swap is one change
+ * in the global CSS. Sections: hero, client logos, the Approach story (pinned on desktop) and its stage panels,
+ * Results figures, quotes, the contact form on ink.
  */
 
-/* ---- Stage cards ----------------------------------------------------------------------------------------------- */
-.hm-card {
-  font-size: 0.875rem;
+/* Full-bleed sections: an in-page link lands with the section's own edge right under the 64px header (the global
+   scroll-padding leaves 1.5rem more, which would show a strip of the previous band). */
+#main > section {
+  scroll-margin-top: -1.5rem;
 }
 
-.hm-row {
+/* ---- Hero ------------------------------------------------------------------------------------------------------- */
+/* The map: across the top of the hero at its own 16:10 (wider than a phone, so the dots keep their size). No mask:
+   the map thins its own dots towards every edge of its box, so it has no hard frame. On a desk it fills the right
+   part of the hero, behind the console, and leaves the headline on the plain ground. Flat surfaces only: no
+   gradient masks or veils. */
+.hm-hero__map {
+  position: absolute;
+  top: 0;
+  left: -45%;
+  right: -45%;
+  z-index: -1;
+  aspect-ratio: 16 / 10;
+}
+
+@media (min-width: 768px) {
+  .hm-hero__map {
+    left: 0;
+    right: 0;
+  }
+}
+
+/* The map's own counter and "Live demo" pill stay off here: the map is the backdrop (the console carries the tag),
+   and its bottom-left corner falls under the buttons on a phone. */
+.hm-hero__map .sg-map__meta {
+  display: none;
+}
+
+/* Keeps the headline perfectly readable over the map on phones and tablets: one flat veil of the ground colour
+   (no gradient). On a desk the map moves off the headline and the veil goes. */
+.hm-hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--color-ink-950) 66%, transparent);
+}
+
+/* The map under the content still answers the cursor (its city tooltips) wherever there is no text or console. */
+.hm-hero__content {
+  pointer-events: none;
+}
+
+.hm-hero__content > * {
+  pointer-events: auto;
+}
+
+@media (min-width: 1280px) {
+  .hm-hero__map {
+    inset: 0 0 0 42%;
+    aspect-ratio: auto;
+  }
+
+  .hm-hero__scrim {
+    display: none;
+  }
+}
+
+.hm-hero .display {
+  max-width: 8ch;
+}
+
+/* ---- Client logos: one monochrome mark each, quiet until hovered ------------------------------------------------ */
+/* The files are colour logos on white or on transparent. On ink: grayscale + invert turns each into a light mark and
+   screen drops the (now black) box. In the light theme the same files only lose their colour and multiply drops the
+   white box, so the marks read dark on the light page. (A raster logo cannot take a colour token, so this is the
+   one theme-aware rule on the home page: design guide 12, rule 5.) */
+.hm-logo {
+  filter: grayscale(1) invert(1) contrast(1.15);
+  mix-blend-mode: screen;
+  opacity: 0.62;
+  transition: opacity var(--duration-base) ease;
+}
+
+[data-theme='light'] .hm-logo {
+  filter: grayscale(1) contrast(1.15);
+  mix-blend-mode: multiply;
+  opacity: 0.7;
+}
+
+li:hover > .hm-logo {
+  opacity: 0.95;
+}
+
+[data-theme='light'] li:hover > .hm-logo {
+  opacity: 1;
+}
+
+/* ---- Approach: the pinned story (desktop) ---------------------------------------------------------------------- */
+/* Three chapters share one place; the active one is shown, the others wait (still read by screen readers; a focused
+   link scrolls its chapter into place). */
+.hm-story {
   display: grid;
-  grid-template-columns: 2.75rem minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 0.75rem;
-  min-height: 3.75rem;
-  padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--color-line);
-  transition: background-color var(--duration-base) ease;
 }
 
-.hm-row--mark {
+.hm-story__item {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateY(1rem);
+  /* Out quickly, then the next one in: two chapters never overlap. */
+  transition:
+    opacity 160ms ease,
+    transform var(--duration-base) var(--ease-standard);
+}
+
+.hm-story__item.is-past {
+  transform: translateY(-1rem);
+}
+
+.hm-story__item.is-active {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 380ms var(--ease-standard) 140ms,
+    transform var(--duration-settle) var(--ease-settle) 140ms;
+}
+
+.hm-story__num {
+  font-size: clamp(5rem, 2rem + 6vw, 9rem);
+  line-height: 0.8;
+  color: var(--color-accent-ink);
+}
+
+.hm-story__name {
+  margin-top: 1.25rem;
+  font-size: clamp(1.75rem, 1.3rem + 1.2vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+
+.hm-story__line {
+  max-width: 24rem;
+  margin-top: 0.75rem;
+  margin-bottom: 1rem;
+  font-size: var(--text-lead);
+  line-height: var(--text-lead--line-height);
+  color: var(--color-muted);
+}
+
+/* The rail under the chapters: a segment per stage, filling as the reader works through it. */
+.hm-rail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  max-width: 28rem;
+  padding: 0;
+  list-style: none;
+}
+
+.hm-rail__track {
+  display: block;
+  height: 2px;
+  overflow: hidden;
+  background: var(--color-line-strong);
+}
+
+.hm-rail__track > span {
+  display: block;
+  height: 100%;
+  background: var(--color-text);
+  transform-origin: left;
+}
+
+.hm-rail__label {
+  display: block;
+  margin-top: 0.625rem;
+  font-size: var(--text-micro);
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-faint);
+  transition: color var(--duration-base) ease;
+}
+
+.hm-rail .is-active .hm-rail__label {
+  color: var(--color-text);
+}
+
+/* The deck: the active panel in front, the ones already worked through stepping back above it. */
+.hm-deck {
+  display: grid;
+  padding-top: 3.5rem;
+}
+
+.hm-deck__card {
+  grid-area: 1 / 1;
+  transform-origin: 50% 0;
+  transition:
+    transform var(--duration-settle) var(--ease-settle),
+    opacity 260ms ease,
+    filter var(--duration-slow) ease;
+}
+
+.hm-deck__card[data-depth='0'] {
+  z-index: 3;
+}
+
+.hm-deck__card[data-depth='1'] {
+  z-index: 2;
+  transform: translateY(-1.75rem) scale(0.95);
+  filter: brightness(0.72);
+}
+
+.hm-deck__card[data-depth='2'] {
+  z-index: 1;
+  transform: translateY(-3.5rem) scale(0.9);
+  filter: brightness(0.5);
+}
+
+/* A panel that stepped back shows only its edge: its contents fade, so no half-hidden text peeks out. */
+.hm-deck__card .hm-sp > * {
+  transition: opacity 150ms ease;
+}
+
+.hm-deck__card:not([data-depth='0']) .hm-sp > * {
+  opacity: 0;
+}
+
+/* In the light theme the panels are white cards: stepping back only greys them a touch (a dimmed white card would
+   read as a grey slab on the light page). */
+[data-theme='light'] .hm-deck__card[data-depth='1'] {
+  filter: brightness(0.96);
+}
+
+[data-theme='light'] .hm-deck__card[data-depth='2'] {
+  filter: brightness(0.92);
+}
+
+.hm-deck__card[data-depth='next'] {
+  z-index: 4;
+  opacity: 0;
+  transform: translateY(3rem);
+  pointer-events: none;
+}
+
+/* ---- Stage panels (StageVisuals.tsx): product panels on the light page (ink in dark, white cards in light) ------- */
+.hm-sp {
+  font-size: var(--text-ui);
+  box-shadow: var(--shadow-float);
+}
+
+.hm-sp__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.5rem;
+  padding: 0.75rem 1.25rem;
+}
+
+.hm-sp__title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-ink-text);
+}
+
+.hm-sp__meta {
+  color: var(--color-ink-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hm-sp__bar {
+  height: 2px;
+  background: var(--color-ink-line);
+}
+
+.hm-sp__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  transform-origin: left;
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+
+.hm-sp__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hm-sp__row {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1rem;
+  min-height: 4.75rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--color-ink-line);
+  transition:
+    background-color var(--duration-base) ease,
+    box-shadow var(--duration-base) ease;
+}
+
+.hm-sp__row--mark {
   grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
-.hm-row:last-child {
-  border-bottom: 0;
+.hm-sp__row.is-active {
+  background: var(--color-ink-800);
+  box-shadow: inset 2px 0 0 var(--color-accent);
 }
 
-.hm-row.is-active {
-  background: var(--color-royal-50);
-}
-
-.hm-row__time {
-  font-size: 0.8125rem;
-  color: var(--color-faint);
+.hm-sp__time {
+  font-family: var(--font-mono);
+  color: var(--color-ink-faint);
   font-variant-numeric: tabular-nums;
 }
 
-.hm-row__name {
+.hm-sp__name {
+  display: block;
+  font-size: 1rem;
   font-weight: 500;
   line-height: 1.35;
+  color: var(--color-ink-text);
 }
 
-.hm-row__sub {
+.hm-sp__sub {
+  display: block;
   overflow: hidden;
-  font-size: 0.8125rem;
-  color: var(--color-faint);
+  margin-top: 0.125rem;
+  color: var(--color-ink-faint);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* The platform's chip, small: who the session is for. */
-.hm-chip {
+.hm-sp__state {
   display: inline-flex;
   align-items: center;
-  min-height: 1.5rem;
-  padding: 0 0.5rem;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 4px;
-  font-size: 0.75rem;
-  color: var(--color-muted);
-  white-space: nowrap;
-}
-
-.hm-row__state {
-  min-width: 4.5rem;
-  font-size: 0.8125rem;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  min-width: 6rem;
   font-weight: 500;
-  text-align: right;
   white-space: nowrap;
 }
 
-.hm-row__state > span {
-  animation: vx-fade var(--duration-base) ease backwards;
-}
-
-.hm-row__state--pending {
-  color: var(--color-faint);
+.hm-sp__state--pending {
+  color: var(--color-ink-faint);
   font-weight: 400;
 }
 
-.hm-row__state--working {
+.hm-sp__state--working {
+  color: var(--color-ink-text);
+}
+
+.hm-sp__state--confirmed {
+  color: var(--color-ok-bright);
+}
+
+.hm-sp__state--mismatch {
+  color: var(--color-attn);
+}
+
+.hm-sp__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  padding: 1rem 1.25rem;
+  color: var(--color-ink-faint);
+}
+
+.hm-sp__foot b {
+  margin-right: 0.25rem;
+  font-weight: 600;
+  color: var(--color-ink-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Results: huge figures ------------------------------------------------------------------------------------- */
+.hm-figure {
+  font-size: clamp(5rem, 2.5rem + 7.5vw, 10rem);
+  line-height: 0.85;
+  color: var(--color-gold-light);
+}
+
+/* ---- Testimonials: editorial quotes ---------------------------------------------------------------------------- */
+.hm-quote {
+  max-width: 34em;
+  font-size: clamp(1.5rem, 1.05rem + 1.5vw, 2.375rem);
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+  text-indent: -0.45em;
+  text-wrap: pretty;
   color: var(--color-text);
 }
 
-.hm-row__state--confirmed {
-  color: var(--color-ok-ink);
+.hm-quote__company {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
-.hm-row__state--mismatch {
-  color: var(--color-attn-ink);
+/* ---- Contact: the form on a raised panel on ink ---------------------------------------------------------------- */
+.hm-form {
+  padding: clamp(1.5rem, 0.9rem + 2vw, 2.75rem);
 }
 
-/* ---- Approach: the journey ------------------------------------------------------------------------------------- */
-/* A square royal node on the rule at the start of each stage. */
-.hm-node {
-  display: block;
-  width: 7px;
-  height: 7px;
-  margin-top: -4px;
-  background: var(--color-royal);
+.hm-form .field-label {
+  color: var(--color-ink-text);
 }
 
+.hm-form .field {
+  border-color: var(--color-ink-line-field);
+  background: var(--color-ink-900);
+  color: var(--color-ink-text);
+}
+
+.hm-form .field::placeholder {
+  color: var(--color-ink-faint);
+}
+
+.hm-form .field:hover {
+  border-color: var(--color-ink-faint);
+}
+
+.hm-form .field:focus {
+  border-color: var(--color-accent);
+}
+
+.hm-form .field[aria-invalid='true'] {
+  border-color: var(--color-err-bright);
+}
+
+.hm-form .field-error {
+  color: var(--color-err-bright);
+}
+
+.hm-form .fine {
+  color: var(--color-ink-faint);
+}
+
+/* A topic: the platform's chip, as a pill; the chosen one is the primary pill (gold on ink, obsidian in light). */
+.hm-topic {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--color-ink-line-strong);
+  border-radius: 999px;
+  font-size: var(--text-small);
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
+}
+
+.hm-topic:hover {
+  border-color: var(--color-ink-faint);
+  color: var(--color-ink-text);
+}
+
+.hm-topic.is-on {
+  border-color: var(--color-cta);
+  background: var(--color-cta);
+  color: var(--color-on-cta);
+}
+
+.hm-topic:has(:focus-visible) {
+  outline: 2px solid var(--color-ink-text);
+  outline-offset: 2px;
+}
+
+/* ---- Reduced motion: final states, nothing slides ------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-  .hm-row__state > span {
-    animation: none;
+  .hm-story__item,
+  .hm-deck__card,
+  .hm-sp__bar > span,
+  .hm-sp__row,
+  .hm-logo {
+    transition: none;
   }
 }

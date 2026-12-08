@@ -1,66 +1,71 @@
 /*
- * The replay's clock. A scenario becomes a timeline (when each step starts, when its words show, when the next step
- * may start), and `viewAt(timeline, ms)` says what the call screen shows at any moment of the replay: the lines so far,
- * the details as they stand, who is speaking, the call's own clock. Pure functions: pause, replay and the finished
- * state (reduced motion, the snapshot) are only a different `ms`.
+ * The replay's clock. A scenario becomes a timeline (when each step starts and ends, in replay milliseconds), and
+ * `viewAt(timeline, ms)` says what the call screen shows at that moment: the lines so far (a turn's words appear as
+ * they are spoken), the details as they stand, who is speaking, the call's own clock. Pure functions: pause, replay,
+ * the finished state (reduced motion) are only a different `ms`.
+ *
+ * One clock for the silent replay and the replay with sound: a turn with a voice clip (demoAudio.ts) lasts exactly
+ * the clip; a turn without one lasts its words at speaking pace. Steps start at their own `t` (the call's clock),
+ * never before the previous step has ended and never after a long silence (a hold is shown, not waited out).
  */
-import type { Check, CheckStatus, EventIcon, Scenario, Settle, Speaker, Step } from './scenarios';
+import type { Check, CheckStatus, EventIcon, Scenario, Settle, Speaker } from './scenarios';
+
+export type Clip = { src: string; ms: number };
+export type Clips = Record<number, Clip | undefined>;
 
 /** Ringing, before the first step. */
-const DIAL_MS = 1400;
-/** Between the end of one step and the start of the next. */
-const GAP_MS = 350;
-/** From the last step to the report. */
+export const DIAL_MS = 1600;
+/** The shortest and the longest silence between two steps. */
+const MIN_GAP_MS = 300;
+const MAX_GAP_MS = 1400;
+/** From the end of the call to the report. */
 const REPORT_MS = 700;
+/** How long an event line holds the floor. */
+const EVENT_MS: Record<EventIcon, number> = { keypad: 1800, language: 1400, hold: 2400, end: 900 };
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
-/** The "speaking" moment before a turn's words show, then the time to read them. */
-function turnTiming(text: string, en = '') {
-  const len = Math.max(text.length, en.length);
-  return { speak: clamp(500 + len * 5, 750, 1300), read: clamp(1000 + len * 32, 1700, 4800) };
-}
+/** A turn without a clip: its words at a natural speaking pace (about 15 characters a second). */
+const spokenMs = (text: string) => clamp(text.length * 66, 1100, 7000);
 
 export type TimedStep = {
-  step: Step;
   index: number;
-  /** The step enters the conversation (a turn as "speaking"). */
   start: number;
-  /** Its words show; the details it settles change. */
-  shown: number;
-  /** The next step may start. */
   end: number;
+  clip?: Clip;
 };
 
 export type Timeline = {
   scenario: Scenario;
   items: TimedStep[];
-  /** The call has ended (the last step's words show). */
+  /** The details that differ at some point of the call: their rows keep a line for the difference from the start. */
+  differs: Set<string>;
+  /** The call has ended. */
   endedAt: number;
   reportAt: number;
   total: number;
 };
 
-export function buildTimeline(scenario: Scenario): Timeline {
-  let at = DIAL_MS;
-  const items = scenario.steps.map((step, index) => {
-    const start = at;
-    let shown = start;
-    let end: number;
-    if (step.kind === 'turn') {
-      const { speak, read } = turnTiming(step.text, step.en);
-      shown = start + speak;
-      end = shown + read;
-    } else {
-      end = start + (step.icon === 'hold' ? 2000 : step.icon === 'end' ? 600 : 1600);
+export function buildTimeline(scenario: Scenario, clips: Clips = {}): Timeline {
+  const items: TimedStep[] = [];
+  scenario.steps.forEach((step, index) => {
+    const prev = items[index - 1];
+    let start = DIAL_MS;
+    if (prev) {
+      const wanted = prev.start + (step.t - scenario.steps[index - 1].t) * 1000;
+      start = clamp(wanted, prev.end + MIN_GAP_MS, prev.end + MAX_GAP_MS);
     }
-    at = end + GAP_MS;
-    return { step, index, start, shown, end };
+    const clip = step.kind === 'turn' && clips[index]?.ms ? clips[index] : undefined;
+    const length = step.kind === 'turn' ? (clip ? clip.ms : spokenMs(step.text)) : EVENT_MS[step.icon];
+    items.push({ index, start: Math.round(start), end: Math.round(start + length), clip });
   });
   const last = items[items.length - 1];
-  const endedAt = last ? last.shown : DIAL_MS;
+  const endedAt = last ? last.end : DIAL_MS;
   const reportAt = endedAt + REPORT_MS;
-  return { scenario, items, endedAt, reportAt, total: reportAt };
+  const differs = new Set<string>();
+  for (const step of scenario.steps)
+    if (step.kind === 'turn') for (const s of step.settles ?? []) if (s.status === 'mismatch') differs.add(s.key);
+  return { scenario, items, differs, endedAt, reportAt, total: reportAt };
 }
 
 // ---- The view at a moment ------------------------------------------------------------------------------------------
@@ -75,8 +80,9 @@ export type LineView =
       text: string;
       lang?: string;
       en?: string;
-      /** Speaking: the words have not shown yet. */
-      pending: boolean;
+      /** How many characters of `text` have been said (all of them once the turn is over). */
+      said: number;
+      done: boolean;
     }
   | { kind: 'event'; key: string; icon: EventIcon; text: string };
 
@@ -85,8 +91,10 @@ export type PartView = {
   label: string;
   value: string;
   status: CheckStatus;
+  /** The difference, under the value of a detail that does not match. */
   note: string;
-  noteTone: 'tag' | 'attn';
+  /** Keep a line for a difference that comes later in the call. */
+  reserve: boolean;
 };
 
 export type CheckView = PartView & { parts?: PartView[] };
@@ -108,8 +116,6 @@ export type CallView = {
   progress: number;
 };
 
-const NOT_CHECKED = 'Not checked yet';
-
 function toSeconds(clock: string) {
   const [h = 0, m = 0, s = 0] = clock.split(':').map(Number);
   return h * 3600 + m * 60 + s;
@@ -129,44 +135,59 @@ export function duration(seconds: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-function settleRow(base: { key: string; label: string; value: string }, settle?: Settle): PartView {
-  if (!settle) return { ...base, status: 'pending', note: NOT_CHECKED, noteTone: 'tag' };
+function settleRow(base: { key: string; label: string; value: string }, settle: Settle | undefined, differs: Set<string>): PartView {
+  const reserve = differs.has(base.key);
+  if (!settle) return { ...base, status: 'pending', note: '', reserve };
   return {
     ...base,
+    reserve,
     value: settle.value ?? base.value,
     status: settle.status,
     note: settle.status === 'mismatch' ? settle.note || 'Differs' : '',
-    noteTone: 'attn',
   };
 }
 
-function checkViews(checks: Check[], settled: Map<string, Settle>): CheckView[] {
+function checkViews(checks: Check[], settled: Map<string, Settle>, differs: Set<string>): CheckView[] {
   return checks.map((check) => {
-    if (!check.parts) return settleRow(check, settled.get(check.key));
+    if (!check.parts) return settleRow(check, settled.get(check.key), differs);
     // A detail made of parts says its state through them; its own row says the sum.
-    const parts = check.parts.map((part) => settleRow(part, settled.get(part.key)));
+    const parts = check.parts.map((part) => settleRow(part, settled.get(part.key), differs));
     const status: CheckStatus = parts.some((p) => p.status === 'mismatch')
       ? 'mismatch'
       : parts.every((p) => p.status === 'confirmed')
         ? 'confirmed'
         : 'pending';
-    const value = status === 'confirmed' ? 'Confirmed' : status === 'mismatch' ? 'Differs' : '';
-    return { key: check.key, label: check.label, value, status, note: '', noteTone: 'tag', parts };
+    return { key: check.key, label: check.label, value: '', status, note: '', reserve: false, parts };
   });
 }
 
 /** The call's clock at replay time `ms`: linear between the steps' own times, so it never runs backwards. */
 function callSecondsAt(timeline: Timeline, ms: number) {
+  const { items, scenario } = timeline;
   const anchors: [number, number][] = [[0, 0]];
-  for (const item of timeline.items) anchors.push([item.shown, item.step.t]);
+  for (const item of items) anchors.push([item.start, scenario.steps[item.index].t]);
+  const last = items[items.length - 1];
+  if (last) {
+    const step = scenario.steps[last.index];
+    anchors.push([last.end, step.t + (last.end - last.start) / 1000]);
+  }
   for (let i = anchors.length - 1; i >= 0; i--) {
     const [at, t] = anchors[i];
     if (ms < at) continue;
     const next = anchors[i + 1];
-    if (!next) return t;
+    if (!next || next[0] === at) return t;
     return t + ((next[1] - t) * (ms - at)) / (next[0] - at);
   }
   return 0;
+}
+
+/** Up to the end of the word being said, so words appear whole. */
+function saidChars(text: string, share: number) {
+  if (share >= 1) return text.length;
+  if (share <= 0) return 0;
+  const at = Math.ceil(text.length * share);
+  const space = text.indexOf(' ', at);
+  return space === -1 ? text.length : space;
 }
 
 export function viewAt(timeline: Timeline, ms: number): CallView {
@@ -177,13 +198,13 @@ export function viewAt(timeline: Timeline, ms: number): CallView {
 
   for (const item of items) {
     if (ms < item.start) break;
-    const { step } = item;
+    const step = scenario.steps[item.index];
     const key = `${scenario.id}-${item.index}`;
     if (step.kind === 'event') {
       lines.push({ kind: 'event', key, icon: step.icon, text: step.text });
       continue;
     }
-    const pending = ms < item.shown;
+    const done = ms >= item.end;
     lines.push({
       kind: 'turn',
       key,
@@ -193,13 +214,14 @@ export function viewAt(timeline: Timeline, ms: number): CallView {
       text: step.text,
       lang: step.lang,
       en: step.en,
-      pending,
+      said: saidChars(step.text, (ms - item.start) / Math.max(1, item.end - item.start)),
+      done,
     });
-    if (!pending) for (const s of step.settles ?? []) settled.set(s.key, s);
-    if (ms < item.end) speaking = step.who;
+    if (done) for (const s of step.settles ?? []) settled.set(s.key, s);
+    else speaking = step.who;
   }
 
-  const checks = checkViews(scenario.checks, settled);
+  const checks = checkViews(scenario.checks, settled, timeline.differs);
   const phase: Phase = ms < DIAL_MS ? 'dialling' : ms >= timeline.endedAt ? 'ended' : 'live';
   return {
     phase,

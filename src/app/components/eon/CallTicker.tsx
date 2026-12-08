@@ -8,7 +8,7 @@
  *   <CallTicker className="mx-auto" />   it is w-full, max 28rem (448px) wide; its height never changes
  *
  * It runs only while on screen and while the tab is visible. Reduced motion → one finished call, still.
- * Screen readers get one sentence (role="img"); the moving card is hidden from them. Fictional names only.
+ * Screen readers get one sentence (role="img"); the moving card is hidden from them. Placeholder names only (John Doe, Dr Roe); four kinds of calls.
  * Styles: call.css (the call screen's own classes) + callticker.css.
  */
 import { useEffect, useState } from 'react';
@@ -39,7 +39,7 @@ type TickerCall = {
 
 const CALLS: TickerCall[] = [
   {
-    name: 'Hotel Lumière',
+    name: 'Seaside Hotel',
     place: 'Nice',
     language: 'French',
     them: 'Front desk',
@@ -54,8 +54,8 @@ const CALLS: TickerCall[] = [
       {
         who: 'agent',
         lang: 'fr',
-        text: 'Je confirme la réservation de M. Haddad, du 14 au 16 mai.',
-        en: 'Confirming Mr Haddad’s booking, 14 to 16 May.',
+        text: 'Je confirme la réservation de M. Doe, du 14 au 16 mai.',
+        en: 'Confirming Mr Doe’s booking, 14 to 16 May.',
       },
       {
         who: 'them',
@@ -67,10 +67,10 @@ const CALLS: TickerCall[] = [
     result: { status: 'confirmed', word: 'Confirmed', line: 'Written back to the booking' },
   },
   {
-    name: 'Hotel Saphir',
+    name: 'Corner Market',
     place: 'Antalya',
     language: 'Turkish',
-    them: 'Reception',
+    them: 'Store',
     from: 63,
     ends: 98,
     segs: [
@@ -82,23 +82,23 @@ const CALLS: TickerCall[] = [
       {
         who: 'agent',
         lang: 'tr',
-        text: 'İki yetişkin için, kahvaltı dahil, doğru mu?',
-        en: 'For two adults, breakfast included, correct?',
+        text: 'Yarın sabah 20 koli su, ödeme teslimatta, doğru mu?',
+        en: 'Twenty cases of water tomorrow morning, paid on delivery, correct?',
       },
       {
         who: 'them',
         lang: 'tr',
-        text: 'İki yetişkin, evet. Ama kahvaltı dahil değil.',
-        en: 'Two adults, yes. But breakfast is not included.',
+        text: 'Saat uygun. Ama biz 30 koli sipariş ettik.',
+        en: 'The time is fine. But we ordered 30 cases.',
       },
     ],
-    result: { status: 'mismatch', word: '1 difference', line: 'Breakfast: the hotel has room only' },
+    result: { status: 'mismatch', word: '1 difference', line: 'Quantity: the store expects 30 cases' },
   },
   {
-    name: 'Albergo Olmo',
-    place: 'Rome',
+    name: 'City Hospital',
+    place: 'Milan',
     language: 'Italian',
-    them: 'Front desk',
+    them: 'Admissions',
     from: 37,
     ends: 61,
     segs: [
@@ -110,23 +110,23 @@ const CALLS: TickerCall[] = [
       {
         who: 'agent',
         lang: 'it',
-        text: 'Mi conferma l’arrivo il 3 giugno, per due notti?',
-        en: 'Can you confirm arrival on 3 June, for two nights?',
+        text: 'Mi conferma il ricovero del signor Doe, dal 3 marzo?',
+        en: 'Can you confirm Mr Doe’s admission, from 3 March?',
       },
       {
         who: 'them',
         lang: 'it',
-        text: 'Devo verificare con il responsabile.',
-        en: 'I need to check with the manager.',
+        text: 'Devo verificare con il reparto.',
+        en: 'I need to check with the ward.',
       },
     ],
     result: { status: 'mismatch', word: 'Waiting for review', line: 'Sent to your team to follow up' },
   },
   {
-    name: 'Hotel Aldana',
+    name: 'City Clinic',
     place: 'Beirut',
     language: 'Arabic',
-    them: 'Reception',
+    them: 'Patient',
     from: 22,
     ends: 49,
     segs: [
@@ -138,17 +138,17 @@ const CALLS: TickerCall[] = [
       {
         who: 'agent',
         lang: 'ar',
-        text: 'مرحبا، عم بتّصل لأكّد حجز السيد خوري.',
-        en: 'Hello, I’m calling to confirm Mr Khoury’s booking.',
+        text: 'مرحبا، عم بتّصل لأكّد موعدك بكرا مع الدكتور رو.',
+        en: 'Hello, I’m calling to confirm your appointment with Dr Roe tomorrow.',
       },
       {
         who: 'them',
         lang: 'ar',
-        text: 'أكيد، الحجز موجود، ليلتين.',
-        en: 'Sure, the booking is here, two nights.',
+        text: 'إيه أكيد، الساعة عشرة، بكون هونيك.',
+        en: 'Yes, sure, at ten. I’ll be there.',
       },
     ],
-    result: { status: 'confirmed', word: 'Confirmed', line: 'Written back to the booking' },
+    result: { status: 'confirmed', word: 'Confirmed', line: 'Written back to the appointment' },
   },
 ];
 
@@ -212,14 +212,14 @@ export function CallTicker({ className = '', variant = 'light' }: { className?: 
     })
     .filter(Boolean) as (TickerTurn & { key: string; pending: boolean; time: string })[];
 
-  const summary = `Example: Eon calls ${call.name} in ${call.place} in ${call.language}, checks four details of a booking and records the result.`;
+  const summary = `Example: Eon calls ${call.name} in ${call.place} in ${call.language}, checks four details and records the result.`;
   const tone = variant === 'dark' ? 'dark' : 'light';
 
   return (
     <div
       ref={ref}
       role="img"
-      aria-label={reduced ? summary : 'Example: Eon calls four hotels abroad in turn, checks each booking and records the result.'}
+      aria-label={reduced ? summary : 'Example: Eon calls a hotel, a store, a hospital and a patient in turn, checks the details and records the result.'}
       className={`ct ct--${variant} w-full max-w-[28rem] ${className}`}
     >
       <div className={`ec ct-card ${phase === 'live' ? 'is-live' : ''} ${at >= LEAVE ? 'is-leaving' : ''}`} aria-hidden="true">
