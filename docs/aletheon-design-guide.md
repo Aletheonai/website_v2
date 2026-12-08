@@ -2,7 +2,7 @@
 
 The design system of aletheon.ai (the consulting home page `/` and the Eon product page `/eon/`). Palette "Obsidian
 and gold" (tuned) and the Geist typeface (owner decisions, 2026-12-08). The meaning: Aletheia, truth brought to
-light; calm, precise, premium. Dark-first, with a light theme the visitor can switch to (section 12). No purple, no
+light; calm, precise, premium. Light by default, with a dark theme the visitor can switch to (section 12). No purple, no
 serif, no gradients or glows anywhere.
 
 | What | Where |
@@ -22,8 +22,8 @@ serif, no gradients or glows anywhere.
 
 ## 1. Principles
 
-1. **Cinematic, dark-first, editorial.** Hero and key sections on obsidian with layered flat graphite panels and live
-   product visuals; light sections in between for breathing room. A light theme turns the ink sections light. Big, tight Geist headlines, small precise UI
+1. **Cinematic, editorial, light by default.** In dark mode the hero and key sections sit on obsidian with layered flat
+   graphite panels and live product visuals; in light mode (the default) the same sections are warm white with white cards. Big, tight Geist headlines, small precise UI
    text: fewer, bigger things, one dominant visual per section. (Section 11 is the system; it supersedes the "flat,
    no shadows, no cursor effects" rules of earlier versions; the ban on glows and gradients stands.)
 2. **Real product as proof.** The Eon call screen (a scripted replay) is the main visual. Where a fact can be shown as a
@@ -451,8 +451,8 @@ final state with reduced motion.
 
 ## 12. Light and dark
 
-Owner decision, 2026-12-08. **Dark is the default** for every first visit (the OS preference is not followed). A
-visitor can switch to light with the sun/moon switch in the header (desktop bar and the phone menu); the choice is
+Owner decision, 2026-12-08. **Light is the default** for every first visit (changed from dark the same day, after the owner saw both; the OS preference is not followed). A
+visitor can switch to dark with the sun/moon switch in the header (desktop bar and the phone menu); the choice is
 kept in `localStorage` (`aletheon-theme` = `light` | `dark`) and applies to every page, the legal pages included.
 
 Light is "the brand with the lights on": the same layout, Geist and gold. Ink sections become light (night → the

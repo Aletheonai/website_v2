@@ -1,5 +1,5 @@
 /*
- * Light and dark theme. Dark is the default for every first visit (the OS preference is not followed); the visitor's
+ * Light and dark theme. Light is the default for every first visit (owner, 2026-12-08) (the OS preference is not followed); the visitor's
  * choice is kept in localStorage under `aletheon-theme` ('light' | 'dark').
  *
  * The theme is the data-theme attribute on <html>. An inline script in the <head> of every page sets it before the
@@ -26,17 +26,17 @@ let fadeTimer = 0;
 
 const root = () => (typeof document === 'undefined' ? null : document.documentElement);
 
-/** The theme in force (from <html data-theme>; dark when unset). */
+/** The theme in force (from <html data-theme>; light when unset). */
 export function getTheme(): Theme {
-  return root()?.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  return root()?.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
 }
 
-/** The stored choice, or dark. */
+/** The stored choice, or light. */
 export function storedTheme(): Theme {
   try {
-    return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+    return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
   } catch {
-    return 'dark';
+    return 'light';
   }
 }
 
@@ -88,7 +88,7 @@ export function onThemeChange(listener: (theme: Theme) => void): () => void {
   const onEvent = (e: Event) => listener((e as CustomEvent<{ theme: Theme }>).detail?.theme ?? getTheme());
   // Another tab changed the choice: follow it here too (setTheme fires THEME_EVENT, which calls the listener).
   const onStorage = (e: StorageEvent) => {
-    if (e.key === THEME_KEY) setTheme(e.newValue === 'light' ? 'light' : 'dark', { persist: false });
+    if (e.key === THEME_KEY) setTheme(e.newValue === 'dark' ? 'dark' : 'light', { persist: false });
   };
   window.addEventListener(THEME_EVENT, onEvent);
   window.addEventListener('storage', onStorage);
@@ -102,6 +102,6 @@ const subscribe = (notify: () => void) => onThemeChange(notify);
 
 /** The current theme and a setter; re-renders when it changes. */
 export function useTheme(): [Theme, (theme: Theme) => void] {
-  const theme = useSyncExternalStore(subscribe, getTheme, () => 'dark' as Theme);
+  const theme = useSyncExternalStore(subscribe, getTheme, () => 'light' as Theme);
   return [theme, setTheme];
 }

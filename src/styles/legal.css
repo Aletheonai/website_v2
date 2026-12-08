@@ -1,7 +1,7 @@
 @import '@fontsource-variable/geist';
 
 /* Standalone styles for the static legal pages. Same font and palette as index.css (values copied from its tokens).
-   They follow the site theme: dark by default, light when the visitor chose it on the site (the inline script in
+   They follow the site theme: light by default, dark when the visitor chose it on the site (the inline script in
    each page's <head> sets data-theme before paint). The pages have no switch of their own. */
 :root {
   color-scheme: dark;

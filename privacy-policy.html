@@ -1,25 +1,25 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Aletheon | Privacy Policy</title>
     <meta name="description" content="How Aletheon collects, uses, and safeguards your information." />
-    <meta name="theme-color" content="#0c0d10" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#fbf9f5" />
+    <meta name="color-scheme" content="light" />
     <script>
-      /* The theme before the first paint (no flash): dark unless the visitor chose light. See src/app/theme.ts. */
+      /* The theme before the first paint (no flash): light unless the visitor chose dark. See src/app/theme.ts. */
       (function () {
-        var t = 'dark';
+        var t = 'light';
         try {
-          if (localStorage.getItem('aletheon-theme') === 'light') t = 'light';
+          if (localStorage.getItem('aletheon-theme') === 'dark') t = 'dark';
         } catch (e) {}
         var d = document.documentElement;
         d.setAttribute('data-theme', t);
         d.style.colorScheme = t;
-        if (t === 'light') {
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#fbf9f5');
-          document.querySelector('meta[name="color-scheme"]').setAttribute('content', 'light');
+        if (t === 'dark') {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0c0d10');
+          document.querySelector('meta[name="color-scheme"]').setAttribute('content', 'dark');
         }
       })();
     </script>

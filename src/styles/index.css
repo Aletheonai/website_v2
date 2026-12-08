@@ -9,7 +9,7 @@
  * and graphite, warm ivory, one gold accent #C4A66A; blue confirmed, amber "a person needs to look". No purple, no
  * gradients, no glows. Font: Geist (Geist Mono for data and numerals). Components use these names only, never a hex.
  *
- * Two themes. Dark is the default for every visitor; light is "the brand with the lights on". The theme is the
+ * Two themes. Light is the default for every first visit (owner, 2026-12-08); dark is the cinematic variant the visitor can switch to. The theme is the
  * data-theme attribute on <html> (set before paint by the inline script in each page's <head>, changed by
  * ThemeToggle through src/app/theme.ts). Tokens come in two kinds:
  *   - FIXED tokens mean the same colour in both themes: the light-surface system (page, ivory, text, muted, faint,
