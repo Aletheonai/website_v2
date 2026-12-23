@@ -1,6 +1,6 @@
 # Visitor statistics collector
 
-A small Cloudflare Worker with one D1 table of daily totals (day, page, country, page views, visits). The site sends it page views from `src/app/track.ts`, and the dashboard at `/stats/` reads the totals. It runs on Cloudflare's free plan. The website stays on GitHub Pages.
+A small Cloudflare Worker with one D1 table of daily totals (day, page, country, page views, visits). The site sends it page views from `src/app/track.ts`, and the dashboard at `/statsjjp/` reads the totals. It runs on Cloudflare's free plan. The website stays on GitHub Pages.
 
 It stores no network addresses, browser names, referrers or identifiers. Keep `observability` off in `wrangler.jsonc`: request logs are on by default for new Workers and could hold network addresses and browser names.
 
@@ -16,7 +16,7 @@ You need a free Cloudflare account and Node 22.19 or newer. Run these in `stats-
 6. Deploy: `npm run deploy`. The first time, Cloudflare asks you to choose a `workers.dev` name. It then prints the collector's address, like `https://aletheon-stats.<name>.workers.dev`.
 7. Put that address, without a slash at the end, in `COLLECTOR_URL` in `src/stats/config.ts`. Then commit (with `wrangler.jsonc`) and publish the site as usual.
 
-The numbers are at <https://aletheon.ai/stats/>. To change the password, repeat step 5.
+The numbers are at <https://aletheon.ai/statsjjp/>. To change the password, repeat step 5.
 
 ## Run it locally
 

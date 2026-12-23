@@ -1,7 +1,7 @@
 /*
  * Counts one page view. Importing this file is all a page has to do; it sends { p: path, n: 1 when this page view
  * starts a visit } to the collector (stats-worker/) and nothing else. No cookies, no storage, no identifier.
- * A page that does not import it (the /stats/ dashboard) is never counted.
+ * A page that does not import it (the /statsjjp/ dashboard) is never counted.
  */
 import { IS_LOCAL_TEST, STATS_URL } from '../stats/config';
 

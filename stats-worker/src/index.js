@@ -2,7 +2,7 @@
  * The visitor statistics collector: a Cloudflare Worker with one D1 table of daily totals (schema.sql).
  *
  *   POST /hit     a page view, sent by the site (src/app/track.ts): { p: path, n: 1 when it starts a visit }
- *   GET  /stats   the totals for a range, for the dashboard (/stats/ on the site), behind a password
+ *   GET  /stats   the totals for a range, for the dashboard (/statsjjp/ on the site), behind a password
  *
  * Privacy: a request only ever adds 1 to a day + page + country row. The network address is never read, the browser
  * name is checked for bots and dropped, and nothing about a single request is stored or logged (request logs are off
