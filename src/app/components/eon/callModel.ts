@@ -38,8 +38,12 @@ export type TimedStep = {
 export type Timeline = {
   scenario: Scenario;
   items: TimedStep[];
-  /** The details that differ at some point of the call: their rows keep a line for the difference from the start. */
-  differs: Set<string>;
+  /** How many steps make the opening exchange: on screen from the first moment, said or not. */
+  opening: number;
+  /** When the opening exchange has been said: where a silent replay joins the call. */
+  openedAt: number;
+  /** The parts of the call: when each starts and ends. The last one runs to the report. */
+  chapters: { label: string; start: number; end: number }[];
   /** The call has ended. */
   endedAt: number;
   reportAt: number;
@@ -62,10 +66,12 @@ export function buildTimeline(scenario: Scenario, clips: Clips = {}): Timeline {
   const last = items[items.length - 1];
   const endedAt = last ? last.end : DIAL_MS;
   const reportAt = endedAt + REPORT_MS;
-  const differs = new Set<string>();
-  for (const step of scenario.steps)
-    if (step.kind === 'turn') for (const s of step.settles ?? []) if (s.status === 'mismatch') differs.add(s.key);
-  return { scenario, items, differs, endedAt, reportAt, total: reportAt };
+  // The opening is the first chapter; its last line has been said when the next chapter begins.
+  const opening = scenario.chapters[1]?.step ?? 0;
+  const openedAt = items[opening - 1]?.end ?? 0;
+  const starts = scenario.chapters.map((c, i) => (i ? (items[c.step]?.start ?? endedAt) : 0));
+  const chapters = scenario.chapters.map((c, i) => ({ label: c.label, start: starts[i], end: starts[i + 1] ?? reportAt }));
+  return { scenario, items, opening, openedAt, chapters, endedAt, reportAt, total: reportAt };
 }
 
 // ---- The view at a moment ------------------------------------------------------------------------------------------
@@ -76,7 +82,6 @@ export type LineView =
       key: string;
       who: Speaker;
       name: string;
-      time: string;
       text: string;
       lang?: string;
       en?: string;
@@ -84,20 +89,18 @@ export type LineView =
       said: number;
       done: boolean;
     }
-  | { kind: 'event'; key: string; icon: EventIcon; text: string };
+  | { kind: 'event'; key: string; icon: EventIcon; text: string; done: boolean }
+  /** After a turn that brought up a difference: which detail it is. */
+  | { kind: 'flag'; key: string; text: string };
 
-export type PartView = {
+export type CheckView = {
   key: string;
   label: string;
   value: string;
   status: CheckStatus;
-  /** The difference, under the value of a detail that does not match. */
+  /** What the other side has instead, for a detail that does not match. */
   note: string;
-  /** Keep a line for a difference that comes later in the call. */
-  reserve: boolean;
 };
-
-export type CheckView = PartView & { parts?: PartView[] };
 
 export type Phase = 'dialling' | 'live' | 'ended';
 
@@ -105,29 +108,15 @@ export type CallView = {
   phase: Phase;
   lines: LineView[];
   checks: CheckView[];
+  /** Details confirmed, and details checked so far (confirmed or different). */
   confirmed: number;
-  counted: number;
+  checked: number;
   /** Who is speaking now, for the voice row; null between turns. */
   speaking: Speaker | null;
   /** The call's own clock, in seconds. */
   callSeconds: number;
   reportShown: boolean;
-  /** 0 to 1: how far the replay has played. */
-  progress: number;
 };
-
-function toSeconds(clock: string) {
-  const [h = 0, m = 0, s = 0] = clock.split(':').map(Number);
-  return h * 3600 + m * 60 + s;
-}
-
-/** "10:02": the wall clock at `t` seconds into the call. */
-export function clockAt(start: string, t: number) {
-  const total = toSeconds(start) + t;
-  const h = Math.floor(total / 3600) % 24;
-  const m = Math.floor(total / 60) % 60;
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-}
 
 /** "2:04": a length in minutes and seconds. */
 export function duration(seconds: number) {
@@ -135,31 +124,21 @@ export function duration(seconds: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-function settleRow(base: { key: string; label: string; value: string }, settle: Settle | undefined, differs: Set<string>): PartView {
-  const reserve = differs.has(base.key);
-  if (!settle) return { ...base, status: 'pending', note: '', reserve };
-  return {
-    ...base,
-    reserve,
-    value: settle.value ?? base.value,
-    status: settle.status,
-    note: settle.status === 'mismatch' ? settle.note || 'Differs' : '',
-  };
-}
-
-function checkViews(checks: Check[], settled: Map<string, Settle>, differs: Set<string>): CheckView[] {
+function checkViews(checks: Check[], settled: Map<string, Settle>): CheckView[] {
   return checks.map((check) => {
-    if (!check.parts) return settleRow(check, settled.get(check.key), differs);
-    // A detail made of parts says its state through them; its own row says the sum.
-    const parts = check.parts.map((part) => settleRow(part, settled.get(part.key), differs));
-    const status: CheckStatus = parts.some((p) => p.status === 'mismatch')
-      ? 'mismatch'
-      : parts.every((p) => p.status === 'confirmed')
-        ? 'confirmed'
-        : 'pending';
-    return { key: check.key, label: check.label, value: '', status, note: '', reserve: false, parts };
+    const settle = settled.get(check.key);
+    if (!settle) return { ...check, status: 'pending', note: '' };
+    return {
+      ...check,
+      value: settle.value ?? check.value,
+      status: settle.status,
+      note: settle.status === 'mismatch' ? settle.note || 'Differs' : '',
+    };
   });
 }
+
+/** How long the call lasts, on its own clock, in seconds. */
+export const callLength = (timeline: Timeline) => callSecondsAt(timeline, timeline.endedAt);
 
 /** The call's clock at replay time `ms`: linear between the steps' own times, so it never runs backwards. */
 function callSecondsAt(timeline: Timeline, ms: number) {
@@ -197,11 +176,13 @@ export function viewAt(timeline: Timeline, ms: number): CallView {
   let speaking: Speaker | null = null;
 
   for (const item of items) {
-    if (ms < item.start) break;
+    // The opening exchange is on screen from the start (its words not said yet are quiet); the rest arrives as said.
+    const upcoming = ms < item.start;
+    if (upcoming && item.index >= timeline.opening) break;
     const step = scenario.steps[item.index];
     const key = `${scenario.id}-${item.index}`;
     if (step.kind === 'event') {
-      lines.push({ kind: 'event', key, icon: step.icon, text: step.text });
+      lines.push({ kind: 'event', key, icon: step.icon, text: step.text, done: !upcoming });
       continue;
     }
     const done = ms >= item.end;
@@ -210,28 +191,32 @@ export function viewAt(timeline: Timeline, ms: number): CallView {
       key,
       who: step.who,
       name: step.who === 'agent' ? 'Eon' : step.who === 'machine' ? 'Phone menu' : scenario.them,
-      time: clockAt(scenario.start, step.t),
       text: step.text,
       lang: step.lang,
       en: step.en,
       said: saidChars(step.text, (ms - item.start) / Math.max(1, item.end - item.start)),
       done,
     });
-    if (done) for (const s of step.settles ?? []) settled.set(s.key, s);
-    else speaking = step.who;
+    if (done) {
+      for (const s of step.settles ?? []) {
+        settled.set(s.key, s);
+        const check = scenario.checks.find((c) => c.key === s.key);
+        if (s.status === 'mismatch' && check)
+          lines.push({ kind: 'flag', key: `${key}-${s.key}`, text: `Difference recorded: ${check.label.toLowerCase()}` });
+      }
+    } else if (!upcoming) speaking = step.who;
   }
 
-  const checks = checkViews(scenario.checks, settled, timeline.differs);
+  const checks = checkViews(scenario.checks, settled);
   const phase: Phase = ms < DIAL_MS ? 'dialling' : ms >= timeline.endedAt ? 'ended' : 'live';
   return {
     phase,
     lines,
     checks,
     confirmed: checks.filter((c) => c.status === 'confirmed').length,
-    counted: checks.length,
+    checked: checks.filter((c) => c.status !== 'pending').length,
     speaking: phase === 'live' ? speaking : null,
     callSeconds: callSecondsAt(timeline, ms),
     reportShown: ms >= timeline.reportAt,
-    progress: timeline.total ? Math.min(1, ms / timeline.total) : 1,
   };
 }

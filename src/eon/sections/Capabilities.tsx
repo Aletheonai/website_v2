@@ -1,3 +1,4 @@
+import { ChapterHead } from '../../app/components/ChapterHead';
 import { Section } from '../../app/components/Section';
 import { Stagger } from '../../app/components/motion';
 import { LiveDashboard } from '../../app/components/signature';
@@ -19,14 +20,18 @@ const ITEMS = [
 
 export function Capabilities() {
   return (
-    <Section id="capabilities" tone="night" divided labelledBy="capabilities-title">
-      <h2 id="capabilities-title" className="title max-w-[18ch] text-ink-text">
-        On the call, and after it.
-      </h2>
+    <Section id="capabilities" flush className="eon-sec eon-sec--end" labelledBy="capabilities-title">
+      <ChapterHead
+        num="04"
+        label="Capabilities"
+        note="Example data"
+        title="On the call, and after it."
+        titleId="capabilities-title"
+      />
 
-      <LiveDashboard className="mt-12 md:mt-16" />
+      <LiveDashboard className="mt-9 lg:mt-14" />
 
-      <Stagger as="ul" className="eon-caps mt-10 md:mt-14">
+      <Stagger as="ul" className="eon-caps">
         {ITEMS.map((item) => (
           <li key={item.title} className="eon-cap">
             <h3 className="eon-cap__title">{item.title}</h3>

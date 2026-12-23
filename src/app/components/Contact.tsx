@@ -4,6 +4,7 @@ import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from 'r
 import { toast } from 'sonner';
 import { type InterestId, interestFromUrl, interests, onInterestChosen } from '../interest';
 import { contactEmail } from '../links';
+import { ChapterHead } from './ChapterHead';
 import { Section } from './Section';
 
 const emptyForm = { name: '', email: '', company: '', message: '' };
@@ -126,30 +127,26 @@ export function Contact() {
   const messageLength = formData.message.trim().length;
 
   return (
-    <Section
-      id="contact"
-      tone="night"
-      grain
-      labelledBy="contact-title"
-      className="hm-contact"
-      innerClassName="grid gap-12 lg:grid-cols-12 lg:gap-x-8"
-    >
-      <div className="lg:col-span-5">
-        <p className="eyebrow">Contact</p>
-        <h2 id="contact-title" className="title mt-5">
-          Tell us what you need
-        </h2>
-        <p className="lead mt-6">We reply within one business day.</p>
+    <Section id="contact" tone="obsidian" labelledBy="contact-title">
+      {/* On a phone the note would wrap and say the same as the line under the title. */}
+      <ChapterHead
+        num="04"
+        label="Contact"
+        note={<span className="hidden sm:inline">Reply within one business day</span>}
+      />
 
-        <p className="mt-10 border-t border-ink-line pt-5">
-          <a href={`mailto:${contactEmail}`} className="link">
+      <div className="hm-contact">
+        <div>
+          <h2 id="contact-title" className="title">
+            Tell us what you need
+          </h2>
+          <p className="lead lead-sm mt-6 lg:mt-7">We reply within one business day.</p>
+          <a href={`mailto:${contactEmail}`} className="hm-contact__email">
             {contactEmail}
           </a>
-        </p>
-      </div>
+        </div>
 
-      <div className="lg:col-span-7">
-        <div className="hm-form panel-raised">
+        <div className="hm-form">
           {sentTo ? (
             <div
               ref={successRef}
@@ -162,24 +159,21 @@ export function Contact() {
               </span>
               <h3 className="h-card mt-5">Thank you for your message</h3>
               <p className="mt-2 max-w-md text-ink-muted">We&apos;ll reply to {sentTo} within one business day.</p>
-              <button type="button" onClick={() => setSentTo(null)} className="btn btn-on-dark btn-pill mt-8">
+              <button type="button" onClick={() => setSentTo(null)} className="btn btn-outline mt-8">
                 Send another
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="grid gap-6 sm:grid-cols-2" aria-label="Contact form">
+            <form onSubmit={handleSubmit} noValidate className="grid gap-5 sm:grid-cols-2" aria-label="Contact form">
               <fieldset className="sm:col-span-2">
                 <legend className="field-label">
                   Topic <span className="font-normal text-ink-faint">(optional)</span>
                 </legend>
-                <div className="mt-1 flex flex-wrap gap-2">
+                <div className="mt-1.5 flex flex-wrap gap-2">
                   {interests.map((option) => {
                     const checked = interest === option.id;
                     return (
-                      <label
-                        key={option.id}
-                        className={`hm-topic ${checked ? 'is-on' : ''}`}
-                      >
+                      <label key={option.id} className={`hm-topic ${checked ? 'is-on' : ''}`}>
                         <input
                           type="radio"
                           name="interest"
@@ -236,7 +230,7 @@ export function Contact() {
                 </div>
                 <textarea
                   required
-                  rows={5}
+                  rows={4}
                   placeholder={placeholders[interest ?? 'none']}
                   {...fieldProps('message')}
                   className="field resize-y"
@@ -245,7 +239,7 @@ export function Contact() {
               </div>
 
               <div className="sm:col-span-2">
-                <button type="submit" disabled={isSubmitting} className="btn btn-light btn-lg btn-pill w-full sm:w-auto">
+                <button type="submit" disabled={isSubmitting} className="btn btn-primary btn-lg w-full font-semibold sm:w-auto">
                   {isSubmitting ? 'Sending…' : 'Send message'}
                 </button>
               </div>

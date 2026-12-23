@@ -1,8 +1,9 @@
-import type { ComponentType } from 'react';
+import type { ComponentType, FocusEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { chooseInterest, type InterestId } from '../interest';
 import { homeHref } from '../links';
-import { Pinned } from './engine';
+import { ChapterHead } from './ChapterHead';
+import { Pinned, usePinnedMode } from './engine';
 import { AlignPanel, OperatePanel, PreparePanel, useAutoProgress } from './home/StageVisuals';
 
 type Stage = {
@@ -42,46 +43,57 @@ const stages: Stage[] = [
 ];
 
 const PIN_ID = 'approach-story';
+const WIDE = 1024;
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
-function Header() {
+function Head({ rule }: { rule: boolean }) {
+  return <ChapterHead num="01" label="Approach" title="Three stages, one team" titleId="approach-title" rule={rule} />;
+}
+
+/** A stage's words: huge numeral, name, one line, the link that opens the contact form on its topic. */
+function StageText({ stage, onFocus }: { stage: Stage; onFocus?: (e: FocusEvent<HTMLAnchorElement>) => void }) {
   return (
     <>
-      <p className="eyebrow">Approach</p>
-      <h2 id="approach-title" className="title mt-5">
-        Three stages, one team
-      </h2>
+      <p className="hm-story__num" aria-hidden="true">
+        {stage.num}
+      </p>
+      <h3 className="hm-story__name">
+        <span className="sr-only">{stage.num} </span>
+        {stage.name}
+      </h3>
+      <p className="hm-story__line">{stage.line}</p>
+      <a
+        href={homeHref('contact')}
+        onClick={() => chooseInterest(stage.interest)}
+        onFocus={onFocus}
+        className="link-action hm-story__cta"
+      >
+        {stage.cta}
+        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </a>
     </>
   );
 }
 
-function Cta({ stage, onFocus }: { stage: Stage; onFocus?: () => void }) {
-  return (
-    <a
-      href={homeHref('contact')}
-      onClick={() => chooseInterest(stage.interest)}
-      onFocus={onFocus}
-      className="btn btn-ghost -ml-px self-start px-0"
-    >
-      {stage.cta}
-      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-    </a>
-  );
-}
-
-/** Keyboard users tabbing to a stage that is not on screen yet: bring the story to that stage. */
-function scrollToStage(i: number) {
+/**
+ * Keyboard users tabbing to a stage's link: bring the story to that stage, its panel worked through. A mouse click
+ * focuses the link too and must not move the page under the pointer, hence :focus-visible.
+ */
+function scrollToStage(i: number, link: HTMLElement) {
   const track = document.getElementById(PIN_ID);
-  if (!track) return;
-  const travel = track.offsetHeight - window.innerHeight;
-  const top = track.getBoundingClientRect().top + window.scrollY;
-  window.scrollTo({ top: top + travel * ((i + 0.55) / stages.length), behavior: 'instant' as ScrollBehavior });
+  if (!track || !link.matches(':focus-visible')) return;
+  const { top, height } = track.getBoundingClientRect();
+  const travel = height - window.innerHeight;
+  const at = (-top / travel) * stages.length;
+  if (at >= i && at < i + 1) return;
+  window.scrollTo({ top: window.scrollY + top + travel * ((i + 0.8) / stages.length), behavior: 'instant' });
 }
 
 /*
- * Desktop (≥ 1024px, motion allowed): a pinned story. The left column holds the title, a huge numeral and the
- * active stage; the right one a deck of three product panels. Scrolling works each stage's panel through its day,
- * then the next panel slides in front and the previous one steps back. Native scroll; the reader can always pass.
+ * Laptop and iPad landscape (1024px and wider, motion allowed): a pinned story. The left column holds the title, a huge
+ * numeral and the active stage, over a rail of the three; the right one a deck of three product cards. Scrolling works
+ * each stage's card through its day, then the next card slides in front and the previous one steps back. Native scroll;
+ * the reader can always pass. Pinned centres the story in the window below the header: natural height, no h-full.
  */
 function Story({ p }: { p: number }) {
   const n = stages.length;
@@ -89,31 +101,23 @@ function Story({ p }: { p: number }) {
   const local = (i: number) => clamp01(p * n - i);
 
   return (
-    <div className="shell grid h-full grid-cols-12 items-center gap-x-8 pb-10 pt-24">
-      <div className="col-span-5 flex h-full flex-col justify-center">
-        <Header />
+    <div className="shell hm-approach">
+      <div className="hm-approach__text">
+        <Head rule={false} />
 
-        <div className="hm-story mt-10 xl:mt-14">
+        <div className="hm-story">
           {stages.map((stage, i) => (
             <div
               key={stage.name}
               className={`hm-story__item ${i === active ? 'is-active' : i < active ? 'is-past' : ''}`}
             >
-              <p className="hm-story__num numeral" aria-hidden="true">
-                {stage.num}
-              </p>
-              <h3 className="hm-story__name">
-                <span className="sr-only">{stage.num} </span>
-                {stage.name}
-              </h3>
-              <p className="hm-story__line">{stage.line}</p>
-              <Cta stage={stage} onFocus={() => i !== active && scrollToStage(i)} />
+              <StageText stage={stage} onFocus={(e) => scrollToStage(i, e.currentTarget)} />
             </div>
           ))}
         </div>
 
         {/* The three stages as a rail: each segment fills as its stage is worked through. */}
-        <ol className="hm-rail mt-10 xl:mt-12" aria-hidden="true">
+        <ol className="hm-rail" aria-hidden="true">
           {stages.map((stage, i) => (
             <li key={stage.name} className={i === active ? 'is-active' : ''}>
               <span className="hm-rail__track">
@@ -127,48 +131,30 @@ function Story({ p }: { p: number }) {
         </ol>
       </div>
 
-      <div className="col-span-7 col-start-6">
-        <div className="hm-deck">
-          {stages.map(({ name, Panel }, i) => {
-            const depth = active - i; // > 0: behind the active panel; < 0: still to come
-            return (
-              <div
-                key={name}
-                className="hm-deck__card"
-                data-depth={depth > 0 ? Math.min(depth, 2) : depth < 0 ? 'next' : 0}
-                aria-hidden={i !== active}
-              >
-                <Panel t={i < active ? 1 : i > active ? 0 : local(i)} />
-              </div>
-            );
-          })}
-        </div>
+      <div className="hm-deck">
+        {stages.map(({ name, Panel }, i) => {
+          const depth = active - i; // > 0: behind the active card; < 0: still to come
+          return (
+            <div key={name} className="hm-deck__card" data-depth={depth < 0 ? 'next' : depth}>
+              <Panel t={local(i)} />
+            </div>
+          );
+        })}
       </div>
     </div>
   );
 }
 
-/** Phones, tablets and reduced motion: the three chapters stacked, each panel playing once when it is seen. */
+/** iPad portrait, phones and reduced motion: the stages stacked, each card playing once when it is seen. */
 function StackedStage({ stage }: { stage: Stage }) {
   const [ref, t] = useAutoProgress();
-  const { Panel } = stage;
   return (
-    <li className="grid gap-8 border-t border-line-strong pt-8 md:grid-cols-12 md:gap-x-8 md:pt-10">
-      <div className="flex flex-col md:col-span-5">
-        <p className="hm-story__num numeral" aria-hidden="true">
-          {stage.num}
-        </p>
-        <h3 className="hm-story__name">
-          <span className="sr-only">{stage.num} </span>
-          {stage.name}
-        </h3>
-        <p className="mt-3 max-w-[24rem] text-muted">{stage.line}</p>
-        <div className="mt-4">
-          <Cta stage={stage} />
-        </div>
+    <li className="hm-stacked__stage">
+      <div className="hm-stacked__text">
+        <StageText stage={stage} />
       </div>
-      <div ref={ref} className="md:col-span-7">
-        <Panel t={t} />
+      <div ref={ref} className="hm-stacked__card">
+        <stage.Panel t={t} />
       </div>
     </li>
   );
@@ -177,8 +163,8 @@ function StackedStage({ stage }: { stage: Stage }) {
 function Stacked() {
   return (
     <div className="shell section">
-      <Header />
-      <ol className="mt-12 grid gap-14 md:mt-16 md:gap-20">
+      <Head rule />
+      <ol className="hm-stacked">
         {stages.map((stage) => (
           <StackedStage key={stage.name} stage={stage} />
         ))}
@@ -188,9 +174,10 @@ function Stacked() {
 }
 
 export function Approach() {
+  const pinned = usePinnedMode(WIDE) === 'pinned';
   return (
-    <section id="approach" aria-labelledby="approach-title" className="bg-page">
-      <Pinned id={PIN_ID} length={3.2} stackedBelow={1024} stacked={<Stacked />}>
+    <section id="approach" aria-labelledby="approach-title" className={`paper ${pinned ? 'hm-approach--pinned' : ''}`}>
+      <Pinned id={PIN_ID} steps={3} stackedBelow={WIDE} stacked={<Stacked />}>
         {(p) => <Story p={p} />}
       </Pinned>
     </section>

@@ -4,13 +4,14 @@
  *   <Waveform speaker="eon" className="h-12 w-full" />
  *   speaker: 'eon' (the accent) | 'other' (the confirmed blue, light) | 'idle' (a low breathing line).
  *   Default 'idle'. A change of speaker blends colour and height smoothly (~300ms).
+ * Look: 3px bars, 3px apart, in the accent or the confirmed blue of the ground it sits on (a white card or graphite).
  * Sizing: fills its box; give it a height (default h-12) and a width. Decorative: aria-hidden.
  * Reduced motion: a still frame (bars at rest for a speaker, a flat line when idle).
  *
  * WaveCanvas (internal) also takes `at` (seconds): a still frame at that time, for scroll-driven scenes (CallStory).
  */
 import { useEffect, useRef } from 'react';
-import { crisp, useCanvas, withAlpha, type Palette } from '@/app/components/engine';
+import { useCanvas, type Palette } from '@/app/components/engine';
 import { mix } from './shared';
 
 export type WaveformProps = {
@@ -33,31 +34,27 @@ export function drawWave(
 ) {
   const mid = h / 2;
   const half = Math.max(2, mid - 1);
-  const bw = w < 260 ? 2 : 2.5;
-  const pitch = bw + (w < 260 ? 2 : 2.5);
+  const bw = 3;
+  const pitch = bw * 2;
   const n = Math.max(8, Math.floor(w / pitch));
   const x0 = (w - n * pitch + (pitch - bw)) / 2;
   const tone = mix(p.inkFaint, mix(p.accent, p.okBright, m), Math.min(1, amp * 1.6));
 
-  // Hairline axis.
-  ctx.fillStyle = withAlpha(p.inkText, 0.08);
-  ctx.fillRect(0, crisp(mid, px) - px / 2, w, px);
-
   // Speech: a syllable envelope over a travelling texture, bell-windowed so the ends taper.
-  const syll = 0.5 + 0.5 * Math.abs(Math.sin(t * 4.7 + Math.sin(t * 1.3) * 2.2));
-  const phrase = 0.62 + 0.38 * Math.sin(t * 0.85 + 1.1);
+  const syll = 0.62 + 0.38 * Math.abs(Math.sin(t * 4.7 + Math.sin(t * 1.3) * 2.2));
+  const phrase = 0.82 + 0.18 * Math.sin(t * 0.85 + 1.1);
   ctx.fillStyle = tone;
   ctx.beginPath();
   for (let i = 0; i < n; i++) {
     const u = (i + 0.5) / n;
-    const win = Math.pow(Math.sin(Math.PI * u), 0.9);
+    const win = Math.pow(Math.sin(Math.PI * u), 0.6);
     const tex = Math.min(
       1,
-      Math.abs(Math.sin(i * 0.31 + t * 4.1) * 0.62 + Math.sin(i * 0.77 - t * 6.4) * 0.3 + Math.sin(i * 0.12 + t * 1.2) * 0.38),
+      Math.abs(Math.sin(i * 1.9 + t * 4.1) * 0.62 + Math.sin(i * 0.77 - t * 6.4) * 0.34 + Math.sin(i * 3.3 + t * 1.2) * 0.34),
     );
     const speech = amp * win * syll * phrase * (0.18 + 0.82 * tex) * half;
-    const rest = (1 - amp) * (0.8 + 0.55 * Math.sin(t * 1.7 - i * 0.09)) * win;
-    const hh = Math.max(px * 1.5, speech + rest);
+    const rest = (1 - amp) * (1.6 + 0.55 * Math.sin(t * 1.7 - i * 0.24));
+    const hh = Math.max(1.5, speech + rest);
     const x = Math.round((x0 + i * pitch) / px) * px;
     if (ctx.roundRect) ctx.roundRect(x, mid - hh, bw, hh * 2, bw / 2);
     else ctx.rect(x, mid - hh, bw, hh * 2);

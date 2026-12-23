@@ -1,10 +1,10 @@
 /*
- * LiveDashboard: a dark Eon operations view that is running: KPI tiles that tick, a 14-day stacked bar chart
+ * LiveDashboard: an Eon operations view that is running: KPI tiles that tick, a 14-day stacked bar chart
  * (handled / differences / no answer) with a crosshair and tooltip on hover, a live call feed where new rows slide
  * in, and today's languages.
  * FIXED API:
  *   <LiveDashboard className="…" />
- * Sizing (by its own width): ≥ 900px a sidebar and 16:10 (a .stage); 600–900px no sidebar, height by content;
+ * Sizing (by its own width): ≥ 900px a sidebar (a .stage; 45rem tall from 1100px); 600–900px no sidebar, height by content;
  * < 600px KPIs (2 × 2), the chart and the feed only.
  * State is a pure function of a clock that runs only on screen (a new call every 2.6s); reduced motion → still.
  * Fictional data, placeholder names (the feed's invented businesses come from cities.ts: clinics, hotels, stores, logistics firms, insurers),
@@ -20,6 +20,8 @@ export type LiveDashboardProps = {
 };
 
 const EVERY = 2.6;
+/** Rows in the feed: enough to fill it at its tallest (the panel cuts what does not fit). */
+const FEED = 12;
 // Today's five busiest languages (of the feed's places; calls in the others still count in "Calls today").
 const LANGS = ['English', 'Arabic', 'French', 'Spanish', 'German'];
 const LANG_BASE = [41, 33, 26, 21, 17];
@@ -125,9 +127,10 @@ const LANG_CODE: Record<string, string> = {
 export function LiveDashboard({ className = '' }: LiveDashboardProps) {
   const root = useRef<HTMLDivElement>(null);
   const { t, reduced } = useLiveClock(root, 250);
-  const e = reduced ? 4 : Math.floor(t / EVERY) + 4;
-  const s = useMemo(() => stateAt(e), [e]);
-  const clock = 10 * 60 + 41 + Math.floor((e * EVERY * 6) / 60);
+  // The day opens with a full feed behind it; the counters start from their base.
+  const e = (reduced ? 0 : Math.floor(t / EVERY)) + FEED;
+  const s = useMemo(() => stateAt(e - FEED + 4), [e]);
+  const clock = 10 * 60 + 41 + Math.floor(((e - FEED + 4) * EVERY * 6) / 60);
   const hhmm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 
   const days = useMemo(
@@ -146,13 +149,13 @@ export function LiveDashboard({ className = '' }: LiveDashboardProps) {
   const { ref: chartRef, invalidate } = useCanvas(
     ({ ctx, width: w, height: h, px, palette: p }) => {
       const list = daysRef.current;
-      const left = 30;
+      const left = 34;
       const right = 6;
       const top = 8;
       const base = h - 22;
       const max = 160;
       const Y = (v: number) => base - (v / max) * (base - top);
-      ctx.font = `400 10.5px ${sansFont()}`;
+      ctx.font = `400 12px ${sansFont()}`;
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'right';
       for (const v of [0, 50, 100, 150]) {
@@ -168,20 +171,22 @@ export function LiveDashboard({ className = '' }: LiveDashboardProps) {
       layout.current = { x0: left, bw, pitch, top, base };
       const hv = hoverRef.current;
       ctx.textAlign = 'center';
+      // The blue of a day at rest: 3:1 on the panel in both themes (a light panel needs more of it).
+      const rest = p.theme === 'light' ? 0.78 : 0.62;
       list.forEach(({ d }, i) => {
         const x = Math.round((left + pitch * i + (pitch - bw) / 2) / px) * px;
         const dim = hv >= 0 && hv !== i ? 0.42 : 1;
         let acc = 0;
         const parts: [number, string][] = [
           [d[0], p.okBright],
-          [d[1], p.attnFill], // amber as a fill: the same amber on ink, the light amber chip colour in light
+          [d[1], p.attnMark], // amber on its own, no glyph on it
           [d[2], p.neutral],
         ];
         parts.forEach(([v, c], j) => {
           const y1 = Y(acc);
           const y0 = Y(acc + v);
           acc += v;
-          ctx.fillStyle = withAlpha(c, (j === 0 ? (hv === i ? 0.95 : 0.62) : 0.92) * dim);
+          ctx.fillStyle = withAlpha(c, (j === 0 ? (hv === i ? 0.95 : rest) : 0.92) * dim);
           ctx.beginPath();
           const r = j === 2 ? Math.min(3, bw / 3) : 0;
           const gap = j ? 1 : 0;
@@ -230,7 +235,7 @@ export function LiveDashboard({ className = '' }: LiveDashboardProps) {
   const tipLeft = hover >= 0 ? layout.current.x0 + layout.current.pitch * (hover + 0.5) : 0;
 
   // ---- Feed ---------------------------------------------------------------------------------------------------
-  const rows = Array.from({ length: 7 }, (_, j) => e - j).filter((k) => k >= 0);
+  const rows = Array.from({ length: FEED }, (_, j) => e - j);
   const langMax = Math.max(...s.lang);
 
   return (
@@ -277,7 +282,7 @@ export function LiveDashboard({ className = '' }: LiveDashboardProps) {
               [
                 ['Calls today', s.calls, 'accent', `${s.calls - 128 + 9} this hour`],
                 ['Handled', s.ok, 'ok', `${Math.round((s.ok / s.calls) * 100)}% of calls`],
-                ['Differences', s.attn, 'attn', 'Written back to the record'],
+                ['Differences', s.attn, 'attn', 'Written back'],
                 ['Waiting for review', s.waiting, 'muted', 'Oldest 12 min'],
               ] as const
             ).map(([label, v, tone, sub], i) => (

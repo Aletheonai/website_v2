@@ -19,7 +19,9 @@
  *     ok-bright, err-bright, attn, on-attn, attn-fill, neutral, royal-bright, shadows) describe "the ink surface".
  *     They hold the dark values below and flip to light values under [data-theme='light'] (the block after
  *     @theme). Everything styled with them (night/dark/royal sections, panels, the product UI) turns light by itself.
- *   - .stay-dark on an element puts the dark values back for its subtree (the footer, anything that must stay dark).
+ *   - .stay-dark on an element puts the dark values back for its subtree (the footer, the obsidian bands). A .stage
+ *     (the card every product visual sits in) has no palette of its own: it follows the ground it is on, so it is a
+ *     white card in light, graphite in dark and inside .stay-dark (owner, 2026-12-23: light cards on the light site).
  * Reference: docs/aletheon-design-guide.md, "2. Colour tokens" and "12. Light and dark".
  * ------------------------------------------------------------------------------------------------------------- */
 @theme static {
@@ -34,6 +36,7 @@
   --color-graphite-hover: #2b2f37; /* its hover */
   --color-accent-fill: #c4a66a; /* the brand gold as a FILL under obsidian text (8.3:1), a thick rule, a logo mark.
                                    Never text on light (2.2:1). */
+  --color-accent-fill-hover: #d6b878; /* its hover */
 
   /* ==== SURFACE: gold on the ink surface (flips) ============================================================== */
   --color-accent: #c4a66a; /* gold that must be read: words, small marks, links on ink. Light: accent-ink #7f6127 */
@@ -45,6 +48,20 @@
   --color-cta: #c4a66a;
   --color-cta-hover: #d6b878;
   --color-on-cta: #0c0d10;
+  /* Flat tints with their own alpha (plain rgb, so no color-mix is needed and older browsers get them too). */
+  --color-accent-tint: rgb(196 166 106 / 0.08); /* the row being worked on */
+  --color-accent-ring: rgb(196 166 106 / 0.22); /* the flat ring round a live mark */
+
+  /* ==== SURFACE: the stage and the obsidian bands (see .stage, .band) ==========================================
+     Light: white cards with a hairline on warm white. Dark: graphite cards with a hairline on obsidian. */
+  --color-stage: #16181d; /* the stage. Light: #ffffff */
+  --color-stage-bar: transparent; /* the bar across its top: the stage itself. Light: a quiet ivory, #f9f7f3 */
+  --color-stage-2: #1c1f25; /* its secondary column. Light: #fdfcfa */
+  --color-stage-line: #2e323a; /* its outer border. Light: #cfc9bc */
+  --color-stage-note: #23262d; /* what Eon says or writes on it: its message, its note. Light: #f7f4ee */
+  --color-stage-on: #f4f0e8; /* the chosen part of a switch on it, under obsidian words. Light: #efebe2 */
+  --color-stage-on-line: transparent; /* its edge, not needed on graphite. Light: #8a8373, 3.8 on the card */
+  --color-night: #121418; /* the feature band (Section tone="band"). Light: #0c0d10 */
 
   /* ==== FIXED: gold on light surfaces ======================================================================== */
   --color-accent-ink: #7f6127; /* gold as text on light: page 5.5, white 5.8, ivory 5.1, pane 4.9. Never on dark */
@@ -97,6 +114,10 @@
   --color-on-attn: #16181d; /* a glyph on an attn fill. Light: #fbf9f5 */
   --color-attn-fill: #f59e0b; /* the "needs a person" chip; words on it: text (#16181d). Light: #f2b544 */
   --color-err-bright: #e9655d; /* failed: text or mark on ink (4.7 on ink-700). Light: #b4302a */
+  --color-attn-mark: #f59e0b; /* the amber alone, no glyph on it: a dot, a bar, a segment. Light: #c27f00 (3.0 on
+                                ink-800, where the chip's amber has 1.7) */
+  --color-attn-tint: rgb(245 158 11 / 0.1); /* a flat wash behind a "needs a person" result */
+  --color-attn-line: rgb(245 158 11 / 0.42); /* its border */
   --color-neutral: #8b9099; /* pending, no answer: text or mark on ink (4.7 on ink-700). Light: #5f6670 */
   --color-royal-bright: #b8bfcb; /* cool silver: the other speaker, a secondary series on ink. Light: #5f6670 */
 
@@ -130,10 +151,19 @@
   --text-display--line-height: 0.98;
   --text-display--letter-spacing: -0.045em;
   --text-display--font-weight: 600;
-  --text-title: clamp(2.125rem, 1.5rem + 2.7vw, 4rem);
-  --text-title--line-height: 1.04;
-  --text-title--letter-spacing: -0.04em;
-  --text-title--font-weight: 560;
+  /* Owner, 2026-12-23: the 204px headline read as too big. It now tops out near half that. */
+  --text-hero: clamp(3rem, 2.1rem + 4.9vw, 7rem); /* .display-hero: 51 → 112px (104px at 1440) */
+  --text-hero--line-height: 0.96;
+  --text-hero--letter-spacing: -0.05em;
+  --text-hero--font-weight: 600;
+  --text-name: clamp(6rem, 15vw, 13.5rem); /* .display-name: 96 → 216px, a short product name ("Eon") */
+  --text-name--line-height: 0.86;
+  --text-name--letter-spacing: -0.065em;
+  --text-name--font-weight: 600;
+  --text-title: clamp(2.5rem, 5.4vw, 4.75rem); /* .title: 40 → 76px */
+  --text-title--line-height: 1;
+  --text-title--letter-spacing: -0.045em;
+  --text-title--font-weight: 600;
   --text-numeral: clamp(2.75rem, 1.9rem + 3.6vw, 5.25rem); /* a big figure: "36", "5", "112" */
   --text-numeral--line-height: 0.92;
   --text-numeral--letter-spacing: -0.05em;
@@ -141,8 +171,8 @@
   --text-heading--line-height: 1.3;
   --text-heading--letter-spacing: -0.012em;
   --text-heading--font-weight: 600;
-  --text-lead: clamp(1.125rem, 1.03rem + 0.35vw, 1.3125rem);
-  --text-lead--line-height: 1.5;
+  --text-lead: clamp(1.0625rem, 0.948rem + 0.476vw, 1.375rem); /* 17px phone, 19px iPad, 22px laptop */
+  --text-lead--line-height: 1.45;
   --text-lead--letter-spacing: -0.005em;
   --text-body: 1rem;
   --text-body--line-height: 1.6;
@@ -154,8 +184,8 @@
   --text-label--font-weight: 600;
   --text-ui: 0.8125rem; /* dense product UI: a call row, a tooltip, a panel header */
   --text-ui--line-height: 1.4;
-  --text-micro: 0.6875rem; /* the smallest product UI text: axis ticks, timestamps, "Example" labels */
-  --text-micro--line-height: 1.3;
+  --text-micro: 0.75rem; /* the smallest text on the site (12px): axis ticks, timestamps, tags. Never below */
+  --text-micro--line-height: 1.35;
   --text-stat: clamp(2.25rem, 1.7rem + 1.9vw, 3.5rem);
   --text-stat--line-height: 1;
   --text-stat--letter-spacing: -0.04em;
@@ -170,6 +200,8 @@
     0 64px 120px -40px rgb(0 0 0 / 0.6);
   --shadow-popover:
     inset 0 1px 0 0 rgb(255 255 255 / 0.1), 0 4px 10px -2px rgb(0 0 0 / 0.5), 0 18px 40px -8px rgb(0 0 0 / 0.6);
+  /* The stage: one long soft drop shadow (the panel is flat, no inner highlight). Light: a soft paper shadow. */
+  --shadow-stage: 0 44px 90px -48px rgb(0 0 0 / 0.9);
   /* On light grounds (ivory/page): a product render lifted off the paper. */
   --shadow-float: 0 1px 2px 0 rgb(12 13 16 / 0.06), 0 24px 60px -24px rgb(12 13 16 / 0.28);
 
@@ -177,7 +209,7 @@
   --radius-control: 4px;
   --radius-popover: 8px;
   --radius-panel: 12px;
-  --radius-stage: 16px; /* the one big product render of a section */
+  --radius-stage: 20px; /* the one big product render of a section (16px on phones, see .stage) */
 
   /* Motion: one easing, three durations, short distances. The motion section of the design guide says what moves. */
   --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -212,9 +244,20 @@
     --color-accent-mark: #9a7a3c;
     --color-gold-light: #7f6127;
     --color-on-accent: #fbf9f5; /* on #7f6127: 5.5 */
-    --color-cta: #16181d; /* the obsidian pill */
+    --color-cta: #0c0d10; /* the obsidian pill */
     --color-cta-hover: #2b2f37;
-    --color-on-cta: #f4f0e8; /* 15.6 */
+    --color-on-cta: #f4f0e8; /* 17.1 */
+    --color-accent-tint: rgb(127 97 39 / 0.07);
+    --color-accent-ring: rgb(154 122 60 / 0.24);
+
+    --color-stage: #ffffff; /* the product cards */
+    --color-stage-bar: #f9f7f3; /* ink-muted 7.3, accent 5.4, ink-faint 5.3 on it */
+    --color-stage-2: #fdfcfa; /* ink-muted 7.6, attn 5.8 on it */
+    --color-stage-line: #cfc9bc;
+    --color-stage-note: #f7f4ee; /* accent 5.3, ink-faint 5.1 on it */
+    --color-stage-on: #efebe2;
+    --color-stage-on-line: #8a8373;
+    --color-night: #0c0d10;
 
     --color-menu: #f4f0e8; /* bands become ivory */
     --color-menu-2: #ffffff;
@@ -242,6 +285,9 @@
     --color-attn: #8a5a00; /* 5.0 on ink-700 */
     --color-on-attn: #fbf9f5; /* on #8a5a00: 5.6 */
     --color-attn-fill: #f2b544; /* the chip; words in text colour (9.7) */
+    --color-attn-mark: #c27f00;
+    --color-attn-tint: rgb(242 181 68 / 0.16);
+    --color-attn-line: rgb(194 127 0 / 0.45);
     --color-err-bright: #b4302a; /* 5.2 on ink-700 */
     --color-neutral: #5f6670; /* 4.9 on ink-700 */
     --color-royal-bright: #5f6670;
@@ -249,9 +295,12 @@
     --shadow-panel: 0 1px 2px 0 rgb(22 24 29 / 0.05), 0 12px 32px -18px rgb(22 24 29 / 0.16);
     --shadow-raised: 0 1px 2px 0 rgb(22 24 29 / 0.06), 0 24px 56px -24px rgb(22 24 29 / 0.24);
     --shadow-popover: 0 2px 6px -1px rgb(22 24 29 / 0.08), 0 14px 32px -10px rgb(22 24 29 / 0.2);
+    --shadow-stage: 0 1px 2px 0 rgb(22 24 29 / 0.06), 0 24px 56px -24px rgb(22 24 29 / 0.24);
   }
 
-  /* ---- Opt-out: .stay-dark keeps the dark values for its subtree in both themes (the footer) ------------------ */
+  /* ---- Opt-out: .stay-dark keeps the dark values for its subtree in both themes (the footer, the obsidian bands).
+     A stage inside one is graphite with a hairline, as in the dark theme. engine/palette.ts looks for the same class,
+     so canvases inside it draw with the dark palette. ----------------------------------------------------------- */
   [data-theme='light'] .stay-dark {
     color-scheme: dark;
     --grain-alpha: 0.05;
@@ -264,6 +313,16 @@
     --color-cta: #c4a66a;
     --color-cta-hover: #d6b878;
     --color-on-cta: #0c0d10;
+    --color-accent-tint: rgb(196 166 106 / 0.08);
+    --color-accent-ring: rgb(196 166 106 / 0.22);
+
+    --color-stage: #16181d;
+    --color-stage-bar: transparent;
+    --color-stage-2: #1c1f25;
+    --color-stage-line: #2e323a;
+    --color-stage-note: #23262d;
+    --color-stage-on: #f4f0e8;
+    --color-stage-on-line: transparent;
 
     --color-menu: #121418;
     --color-menu-2: #1c1f25;
@@ -291,6 +350,9 @@
     --color-attn: #f59e0b;
     --color-on-attn: #16181d;
     --color-attn-fill: #f59e0b;
+    --color-attn-mark: #f59e0b;
+    --color-attn-tint: rgb(245 158 11 / 0.1);
+    --color-attn-line: rgb(245 158 11 / 0.42);
     --color-err-bright: #e9655d;
     --color-neutral: #8b9099;
     --color-royal-bright: #b8bfcb;
@@ -302,6 +364,52 @@
       0 64px 120px -40px rgb(0 0 0 / 0.6);
     --shadow-popover:
       inset 0 1px 0 0 rgb(255 255 255 / 0.1), 0 4px 10px -2px rgb(0 0 0 / 0.5), 0 18px 40px -8px rgb(0 0 0 / 0.6);
+    --shadow-stage: 0 44px 90px -48px rgb(0 0 0 / 0.9);
+  }
+
+  /* ---- .paper: the page ground (Section tone="page"). In dark the page is obsidian, so the FIXED light tokens take
+     their dark counterparts inside it: text, lines, cards and tints written for warm white follow the theme here
+     without a change. (Brand constants and ivory, used as words on a dark fill, stay as they are.) */
+  .paper {
+    background-color: var(--color-page);
+    color: var(--color-text);
+  }
+
+  .paper-pane {
+    background-color: var(--color-pane);
+  }
+
+  [data-theme='dark'] .paper {
+    --color-page: #0c0d10;
+    --color-white: #16181d;
+    --color-pane: #1c1f25;
+    --color-well: #1c1f25;
+    --color-line: #2e323a;
+    --color-line-strong: #3b3f48;
+    --color-line-field: #686d77;
+    --color-text: #f4f0e8;
+    --color-muted: #a7a39a;
+    --color-faint: #928e85;
+    --color-accent-ink: #c4a66a;
+    --color-gold-ink: #c4a66a;
+    --color-accent-soft: #1c1f25;
+    --color-gold-soft: #1c1f25;
+    --color-royal-soft: #1c1f25;
+    --color-royal-50: #16181d;
+    --color-royal-100: #1c1f25;
+    --color-royal-200: #3b3f48;
+    --color-royal-400: #686d77;
+    --color-ok: #6e9bf2;
+    --color-ok-soft: rgb(110 155 242 / 0.14);
+    --color-ok-ink: #6e9bf2;
+    --color-attn-soft: #f59e0b;
+    --color-attn-strong: #f59e0b;
+    --color-attn-ink: #f59e0b;
+    --color-err: #e9655d;
+    --color-err-soft: rgb(233 101 93 / 0.14);
+    --color-err-ink: #e9655d;
+    --color-neutral-soft: #23262d;
+    --shadow-float: 0 1px 2px 0 rgb(0 0 0 / 0.4), 0 24px 60px -24px rgb(0 0 0 / 0.7);
   }
 
   /* ---- Switching: a short colour cross-fade while the theme changes (theme.ts adds .theme-fade for 300ms; never
@@ -318,10 +426,28 @@
 }
 
 @layer base {
+  /* The fixed header's height: 60px phone, 68px iPad, 72px laptop. Sections, menus and the pinned stories read it. */
+  :root {
+    --header-h: 3.75rem;
+  }
+
+  @media (min-width: 768px) {
+    :root {
+      --header-h: 4.25rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    :root {
+      --header-h: 4.5rem;
+    }
+  }
+
   html {
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: calc(var(--header-h) + 1.5rem);
     -webkit-text-size-adjust: 100%;
-    /* The overscroll above a dark hero and below the footer is ink, not white. */
+    -webkit-tap-highlight-color: transparent; /* no grey flash on a tap; every control has its own states */
+    /* The page ground, following the theme (also what shows on overscroll). */
     background: var(--color-ink-950);
   }
 
@@ -335,8 +461,9 @@
     font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
-    color: var(--color-text);
-    background: var(--color-page);
+    /* The page follows the theme: warm white in light, obsidian in dark. */
+    color: var(--color-ink-text);
+    background: var(--color-ink-950);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -360,7 +487,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-text);
+    outline: 2px solid var(--color-ink-text);
     outline-offset: 3px;
   }
 
@@ -369,29 +496,26 @@
   }
 
   /* Anything on ink: a gold focus ring (8.3:1 on obsidian; accent-ink in light, 5.5 on page). */
-  :is(.on-dark, .stay-dark) :focus-visible {
+  :is(.on-dark, .stay-dark, .stage) :focus-visible {
     outline-color: var(--color-accent);
   }
 }
 
 @layer components {
   /* ---- Layout ---------------------------------------------------------------------------------------------------- */
+  /* The page container: 1440px with side padding 20 → 80px (1280px of content); 1600px on large monitors, so they do
+     not look empty. --fit is 1 except inside a pinned story that had to scale down (engine/Pinned): dividing by it
+     keeps the story on the same left and right edges as the rest of the page. */
   .shell {
     width: 100%;
-    max-width: 1280px;
+    max-width: calc(90rem / var(--fit, 1));
     margin-inline: auto;
-    padding-inline: 1.25rem;
+    padding-inline: calc(clamp(1.25rem, 5.5vw, 5rem) / var(--fit, 1));
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 1800px) {
     .shell {
-      padding-inline: 2rem;
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .shell {
-      padding-inline: 2.5rem;
+      max-width: calc(100rem / var(--fit, 1));
     }
   }
 
@@ -426,7 +550,7 @@
     font-size: var(--text-title);
     line-height: var(--text-title--line-height);
     letter-spacing: var(--text-title--letter-spacing);
-    font-weight: 560;
+    font-weight: 600;
     text-wrap: balance;
   }
 
@@ -449,13 +573,33 @@
     color: var(--color-menu-text);
   }
 
-  /* Small uppercase label above a heading, a column title, a table head. */
+  /* The second step of the lead: 17 → 19px, beside a section title. */
+  .lead-sm {
+    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  }
+
+  /* The mono label: Geist Mono 12px, capitals, +0.08em. Above a headline, a column title, a fact. .label takes the
+     surface colours (it follows the theme); .label-faint is the quieter one (a note on the right, a caption).
+     .eyebrow is the older name with the fixed light colours. */
+  .label,
   .eyebrow {
-    font-size: 0.875rem; /* owner, 2026-12-08: section labels a step bigger than --text-label */
-    line-height: var(--text-label--line-height);
-    letter-spacing: var(--text-label--letter-spacing);
-    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    font-weight: 400;
     text-transform: uppercase;
+  }
+
+  .label {
+    color: var(--color-ink-muted);
+  }
+
+  .label-faint {
+    color: var(--color-ink-faint);
+  }
+
+  .eyebrow {
     color: var(--color-muted);
   }
 
@@ -519,58 +663,77 @@
   }
 
   /* ---- Buttons --------------------------------------------------------------------------------------------------- */
-  /* Pills. Primary on light: obsidian with ivory words; on ink (.on-dark) it turns gold with obsidian words. */
+  /* Pills, never under 44px. Size: .btn 44px (header, panels); .btn-lg 48px, 52px from 1024px (heroes, forms). */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    height: 2.75rem;
-    padding-inline: 1.25rem;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding-inline: 1.375rem;
     border: 1px solid transparent;
     border-radius: 999px;
     font-size: 0.9375rem;
     font-weight: 500;
-    line-height: 1;
+    line-height: 1.2;
     white-space: nowrap;
     text-decoration: none;
+    cursor: pointer;
     transition:
       background-color 0.2s ease,
       border-color 0.2s ease,
       color 0.2s ease;
   }
 
+  .btn > svg {
+    flex: none;
+  }
+
   .btn-sm {
-    height: 2.25rem;
-    padding-inline: 0.875rem;
+    padding-inline: 1.125rem;
     font-size: 0.875rem;
   }
 
   .btn-lg {
-    height: 3rem;
-    padding-inline: 1.5rem;
+    min-height: 3rem;
+    padding-inline: 1.625rem;
     font-size: 1rem;
   }
 
-  .btn-primary {
-    background: var(--color-graphite);
-    color: var(--color-ivory);
+  @media (min-width: 1024px) {
+    .btn-lg {
+      min-height: 3.25rem;
+      padding-inline: 1.875rem;
+    }
   }
 
-  .btn-primary:hover {
-    background: var(--color-graphite-hover);
-  }
-
-  /* On ink: the cta tokens (a gold pill with obsidian words in dark, the obsidian pill in light). */
-  :is(.on-dark, .on-night, .on-dark-header, .stay-dark) .btn-primary {
+  /* The one main action of a view: the obsidian pill in light, the gold pill in dark (and in .stay-dark).
+     .btn-light is the older name for the same button on ink. */
+  .btn-primary,
+  .btn-light {
     background: var(--color-cta);
     color: var(--color-on-cta);
   }
 
-  :is(.on-dark, .on-night, .on-dark-header, .stay-dark) .btn-primary:hover {
+  .btn-primary:hover,
+  .btn-light:hover {
     background: var(--color-cta-hover);
   }
 
+  /* The ghost pill: a hairline border, the second action. Follows the theme. .btn-on-dark is its older name. */
+  .btn-outline,
+  .btn-on-dark {
+    border-color: var(--color-ink-line-strong);
+    background: transparent;
+    color: var(--color-ink-text);
+  }
+
+  .btn-outline:hover,
+  .btn-on-dark:hover {
+    border-color: var(--color-ink-text);
+  }
+
+  /* The same on a surface that is light in both themes. */
   .btn-secondary {
     border-color: var(--color-line-strong);
     background: transparent;
@@ -581,12 +744,45 @@
     border-color: var(--color-text);
   }
 
-  /* Text-only action: ink words, underline on hover (gold on dark). Pair with an arrow when it leaves the section. */
+  /* The action on a stage ("Hear this call"), in the theme's call-to-action colours: the obsidian pill on a white card,
+     the gold pill on graphite and in the obsidian bands. */
+  .btn-stage {
+    background: var(--color-cta);
+    color: var(--color-on-cta);
+    font-weight: 600;
+  }
+
+  .btn-stage:hover {
+    background: var(--color-cta-hover);
+  }
+
+  /* A text-only action with an arrow ("Plan a training"): 15px semibold, 44px tall. Follows the theme.
+     .link-gold takes the accent. */
+  .link-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-underline-offset: 0.3em;
+    color: var(--color-ink-text);
+  }
+
+  .link-action:hover {
+    text-decoration: underline;
+  }
+
+  .link-gold {
+    color: var(--color-accent);
+  }
+
+  /* The older text-only action (fixed light colours; gold on ink). Use .link-action in new code. */
   .btn-ghost {
-    height: auto;
     padding-inline: 0;
+    font-weight: 600;
     color: var(--color-text);
-    text-underline-offset: 0.25em;
+    text-underline-offset: 0.3em;
   }
 
   .btn-ghost:hover {
@@ -595,26 +791,6 @@
 
   :is(.on-dark, .on-night) .btn-ghost {
     color: var(--color-gold-light);
-  }
-
-  /* On ink: an ivory fill with obsidian words, or an ivory outline (both flip with the theme: an obsidian fill with
-     light words, an obsidian outline). */
-  .btn-light {
-    background: var(--color-ink-text);
-    color: var(--color-ink-950);
-  }
-
-  .btn-light:hover {
-    background: color-mix(in srgb, var(--color-ink-text) 86%, var(--color-ink-950));
-  }
-
-  .btn-on-dark {
-    border-color: color-mix(in srgb, var(--color-ink-text) 28%, transparent);
-    color: var(--color-ink-text);
-  }
-
-  .btn-on-dark:hover {
-    border-color: var(--color-ink-text);
   }
 
   .btn:disabled,
@@ -658,7 +834,7 @@
   .field:focus {
     outline: none;
     border-color: var(--color-text);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent-fill) 35%, transparent);
+    box-shadow: 0 0 0 3px var(--color-accent-ring);
   }
 
   .field[aria-invalid='true'] {
@@ -713,7 +889,7 @@
   /* The amber chip with dark words (9.7:1): never a tint that could pass for gold. */
   .status-attn {
     background: var(--color-attn-soft);
-    color: var(--color-text);
+    color: var(--color-graphite);
   }
 
   .status-err {
@@ -747,9 +923,10 @@
   }
 
   /* ---- Theme switch (ThemeToggle.tsx): a sun/moon track, the knob under the theme in force ------------------- */
-  /* SURFACE tokens by default (the header over an ink hero, the phone menu); --light uses the FIXED light tokens. */
+  /* SURFACE tokens by default (it follows the theme); --light uses the FIXED light tokens. */
   .theme-switch {
-    --ts-line: var(--color-ink-line-field);
+    --ts-line: var(--color-ink-line-strong);
+    --ts-ground: var(--color-ink-900);
     --ts-icon: var(--color-ink-muted);
     --ts-knob: var(--color-ink-text);
     --ts-on-knob: var(--color-ink-950);
@@ -764,7 +941,8 @@
   }
 
   .theme-switch--light {
-    --ts-line: var(--color-line-field);
+    --ts-line: var(--color-line-strong);
+    --ts-ground: var(--color-white);
     --ts-icon: var(--color-muted);
     --ts-knob: var(--color-text);
     --ts-on-knob: var(--color-page);
@@ -785,6 +963,7 @@
     height: 1.75rem;
     border: 1px solid var(--ts-line);
     border-radius: 999px;
+    background: var(--ts-ground);
     transition: border-color var(--duration-fast) ease;
   }
 
@@ -832,9 +1011,44 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .theme-switch__knob {
+    .theme-switch__knob,
+    .menu-button > span {
       transition: none;
     }
+  }
+
+  /* ---- Menu button (Navigation, below 768px): two lines that cross when the menu is open ----------------------- */
+  .menu-button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 0.4375rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    cursor: pointer;
+  }
+
+  .menu-button > span {
+    display: block;
+    width: 1.5rem;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    transition: transform var(--duration-base) var(--ease-standard);
+  }
+
+  .menu-button[aria-expanded='true'] > :first-child {
+    transform: translateY(4.5px) rotate(45deg);
+  }
+
+  .menu-button[aria-expanded='true'] > :last-child {
+    transform: translateY(-4.5px) rotate(-45deg);
+  }
+
+  /* Header, menu: the accent focus ring on both themes. */
+  .on-header :focus-visible {
+    outline-color: var(--color-accent);
   }
 
   /* ---- Skip link ------------------------------------------------------------------------------------------------- */
@@ -845,8 +1059,8 @@
     z-index: 60;
     padding: 0.75rem 1.25rem;
     border-radius: var(--radius-control);
-    background: var(--color-text);
-    color: var(--color-ivory);
+    background: var(--color-ink-text);
+    color: var(--color-ink-950);
     font-weight: 500;
     transform: translateY(-200%);
   }
@@ -917,6 +1131,13 @@
   .on-night .hairlines > *,
   .on-night .hairlines > :last-child {
     border-color: var(--color-ink-line);
+  }
+
+  /* ---- Obsidian bands: dark in both themes. Always with .stay-dark .on-dark .on-night (Section does it). ----------- */
+  /* .band is the feature band (the Eon section): obsidian in light, a step lighter than the page in dark. The contact
+     and call-to-action bands use .on-night alone: obsidian in both, so the footer joins them without a seam. */
+  .band {
+    background-color: var(--color-night);
   }
 
   /* Fine print and links read on the deep ink too. */

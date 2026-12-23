@@ -12,8 +12,9 @@ import { useTheme } from './theme';
 import './components/home/home.css';
 
 /*
- * The home page's rhythm: night (hero + clients) → ivory (approach) → night (Eon) → ivory (testimonials) → night
- * (contact, then the footer). The Results section (Impact.tsx) is off for now (owner, 2026-12-08). One idea and one dominant visual per section.
+ * The home page: page ground (hero with Eon's live call, client logos, 01 Approach) → obsidian band (02 Eon) → page
+ * (03 Clients) → obsidian (04 Contact, joined to the footer). The Results section (Impact.tsx) is off for now (owner,
+ * 2026-12-08). One idea and one dominant visual per section.
  */
 export default function App() {
   useInPageLinks();
@@ -24,7 +25,7 @@ export default function App() {
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-      <Navigation hero="dark" />
+      <Navigation current="home" />
       <main id="main">
         <Hero />
         <Clients />

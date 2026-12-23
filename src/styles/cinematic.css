@@ -7,7 +7,37 @@
  * ------------------------------------------------------------------------------------------------------------- */
 @layer components {
   /* ---- Display scale (Geist; the class names predate the font change) ----------------------------------------- */
-  /* The page's h1, once. Up to 6.5rem on a desk, weight 600, tight tracking. */
+  /* The home hero's h1 ("Put AI to work."): 51 → 112px, on one line from 360px wide. */
+  .display-hero {
+    font-family: var(--font-sans);
+    font-size: var(--text-hero);
+    line-height: var(--text-hero--line-height);
+    letter-spacing: var(--text-hero--letter-spacing);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  /* A product name as the h1 ("Eon"): 96 → 216px. The negative margin puts the E's stem on the column edge. */
+  .display-name {
+    margin-left: -0.04em;
+    font-family: var(--font-sans);
+    font-size: var(--text-name);
+    line-height: var(--text-name--line-height);
+    letter-spacing: var(--text-name--letter-spacing);
+    font-weight: 600;
+  }
+
+  /* A closing line in a band ("See Eon on a call from your own list."): 40 → 92px. */
+  .display-close {
+    font-family: var(--font-sans);
+    font-size: clamp(2.5rem, 6.4vw, 5.75rem);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  /* The older, smaller h1 (44 → 104px). New pages use .display-hero or .display-name. */
   .display {
     font-family: var(--font-sans);
     font-size: var(--text-display);
@@ -17,24 +47,24 @@
     text-wrap: balance;
   }
 
-  /* Section h2: 34 → 64px, weight 560. */
+  /* Section h2: 40 → 76px, weight 600. */
   .title {
     font-family: var(--font-sans);
     font-size: var(--text-title);
     line-height: var(--text-title--line-height);
     letter-spacing: var(--text-title--letter-spacing);
-    font-weight: 560;
+    font-weight: 600;
     text-wrap: balance;
   }
 
   /* An <em> in a heading: no italics; the words take the accent (gold on ink, gold-ink on light) at a lighter weight. */
-  :is(.display, .title, .h-display, .h-section) em {
+  :is(.display-hero, .display-name, .display-close, .display, .title, .h-display, .h-section) em {
     font-style: normal;
     font-weight: 400;
     color: var(--color-accent-ink);
   }
 
-  :is(.on-dark, .on-night) :is(.display, .title, .h-display, .h-section) em {
+  :is(.on-dark, .on-night, .stage) :is(.display-hero, .display-name, .display-close, .display, .title, .h-display, .h-section) em {
     color: var(--color-accent);
   }
 
@@ -48,49 +78,50 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Numbered chapter: <p class="chapter"><span class="chapter-num">01</span>Align</p> → "01 ── ALIGN". */
+  /* The chapter label: <p class="chapter"><span class="chapter-num">01</span>Approach</p> → "01   APPROACH". Geist
+     Mono 12px, the number in the accent. ChapterHead renders the whole section opener (rule, label, note, h2). */
   .chapter {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.875rem;
-    font-size: var(--text-label);
-    line-height: 1;
-    letter-spacing: 0.14em;
-    font-weight: 600;
-    text-transform: uppercase;
-    color: var(--color-muted);
-  }
-
-  .chapter-num {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.875rem;
+    display: flex;
+    gap: 1.375rem;
     font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    line-height: 1;
-    letter-spacing: 0.02em;
-    font-weight: 500;
-    text-transform: none;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-accent-ink);
-  }
-
-  /* The rule between the numeral and the label. */
-  .chapter-num::after {
-    content: '';
-    display: block;
-    width: 1.75rem;
-    height: 1px;
-    background: currentColor;
-    opacity: 0.6;
-  }
-
-  :is(.on-dark, .on-night) .chapter {
+    font-size: var(--text-label);
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    font-weight: 400;
+    text-transform: uppercase;
     color: var(--color-ink-muted);
   }
 
-  :is(.on-dark, .on-night) .chapter-num {
+  .chapter-num {
+    font-variant-numeric: tabular-nums;
     color: var(--color-accent);
+  }
+
+  /* The opener's first line: label left, note right, an optional hairline above. */
+  .chapter-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .chapter-row--rule {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-ink-line-strong);
+  }
+
+  .chapter-title {
+    margin-top: 1.75rem;
+  }
+
+  .chapter-row--rule + .chapter-title {
+    margin-top: 2rem;
+  }
+
+  @media (min-width: 1024px) {
+    .chapter-row--rule + .chapter-title {
+      margin-top: 2.5rem;
+    }
   }
 
   /* ---- Panels: three elevations on ink (white cards with hairlines and soft paper shadows in light) ----------- */
@@ -122,15 +153,77 @@
     box-shadow: var(--shadow-popover);
   }
 
-  /* The one big product render of a section (a console, a dashboard): 16px radius, the deepest shadow. */
+  /* ---- The stage: the card every product visual sits in ---------------------------------------------------------- */
+  /* It follows the ground it is on: a white card with a hairline in light; graphite with a hairline in dark and inside
+     .stay-dark. Write its content with the surface tokens (ink-*, accent, ok-bright, attn…): they and the canvases
+     inside it follow by themselves. Flat: one soft drop shadow under it. */
   .stage {
     position: relative;
     overflow: hidden;
-    border: 1px solid var(--color-ink-line-strong);
-    border-radius: var(--radius-stage);
-    background-color: var(--color-ink-900);
-    box-shadow: var(--shadow-raised);
+    border: 1px solid var(--color-stage-line);
+    border-radius: 1rem;
+    background-color: var(--color-stage);
+    box-shadow: var(--shadow-stage);
     color: var(--color-ink-text);
+  }
+
+  @media (min-width: 768px) {
+    .stage {
+      border-radius: var(--radius-stage);
+    }
+  }
+
+  /* The bar across the top: what it is on the left; the Example tag and the action on the right. A quiet ivory in
+     light, the stage's own colour in dark. */
+  .stage-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    min-height: 4rem;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--color-ink-line);
+    background-color: var(--color-stage-bar);
+  }
+
+  @media (min-width: 768px) {
+    .stage-bar {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  /* The secondary column (the checks): one step off the stage, a hairline on its left (add border-top when it stacks). */
+  .stage-side {
+    border-left: 1px solid var(--color-ink-line);
+    background-color: var(--color-stage-2);
+  }
+
+  /* "On a call 0:09": a hairline pill with a live dot and a mono timer (<span class="stage-pill__time">). */
+  .stage-pill {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.875rem;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--color-ink-line-strong);
+    border-radius: 999px;
+    background-color: var(--color-stage);
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    color: var(--color-ink-text);
+  }
+
+  .stage-pill .live-dot {
+    width: 0.4375rem;
+    height: 0.4375rem;
+  }
+
+  .stage-pill__time {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-muted);
   }
 
   /* A panel's header bar: title left, meta right, hairline below. */
@@ -147,21 +240,24 @@
     color: var(--color-ink-muted);
   }
 
-  /* "Example" / "Live demo": the small label every live visual and fictional figure carries. */
+  /* "Example": the mono tag every live visual and fictional figure carries. */
   .example-tag {
     display: inline-flex;
+    flex: none;
     align-items: center;
     gap: 0.375rem;
-    height: 1.375rem;
-    padding-inline: 0.5rem;
+    min-height: 1.5rem;
+    padding: 0.125rem 0.625rem;
     border: 1px solid var(--color-ink-line-strong);
     border-radius: 999px;
+    font-family: var(--font-mono);
     font-size: var(--text-micro);
-    line-height: 1;
-    font-weight: 500;
-    letter-spacing: 0.04em;
+    line-height: 1.35;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     white-space: nowrap;
-    color: var(--color-ink-faint);
+    color: var(--color-ink-muted);
   }
 
   .example-tag--light {
@@ -216,18 +312,40 @@
   }
 
   /* ---- Pinned: a tall wrapper and a sticky stage (engine/Pinned.tsx) -------------------------------------------- */
+  /* --pin-travel is how far the reader scrolls while the stage is pinned, in viewport heights; --pin-max caps it in
+     px, so a tall window (an iPad in portrait) does not turn into thousands of pixels of scrolling. */
   .pinned-track {
     position: relative;
-    height: calc(var(--pin-length, 3) * 100vh);
-    height: calc(var(--pin-length, 3) * 100svh);
+    height: calc(100vh + min(var(--pin-travel, 2) * 100vh, var(--pin-max, 9999px)));
+    height: calc(100svh + min(var(--pin-travel, 2) * 100svh, var(--pin-max, 9999px)));
   }
 
+  /* The stage is the window below the header; the story is centred in it. */
   .pinned-stage {
     position: sticky;
     top: 0;
+    display: flex;
+    align-items: center;
     height: 100vh;
     height: 100svh;
+    padding-top: var(--header-h);
     overflow: hidden;
+  }
+
+  /* The story. Pinned.tsx sets --fit (1 down to 0.6) when it is taller than the stage: laid out wider by that factor
+     and scaled back down, it keeps its edges and loses only size. */
+  .pinned-fit {
+    flex: none;
+    width: calc(100% / var(--fit, 1));
+    transform: scale(var(--fit, 1));
+    transform-origin: 0 50%;
+  }
+
+  /* Before scaling, a short window (a laptop with its browser bars) gets smaller headlines. */
+  @media (max-height: 47.5rem) {
+    .pinned-stage .title {
+      font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+    }
   }
 
   /* ---- Canvas: fills its positioned parent; crisp on DPR 2 ------------------------------------------------------- */
@@ -239,16 +357,7 @@
     height: 100%;
   }
 
-  /* ---- Header over a dark hero: the gold focus ring (the header is not inside an .on-dark band; accent-ink in light) */
-  .on-dark-header :focus-visible {
-    outline-color: var(--color-accent);
-  }
-
-  /* ---- Pill button: every .btn is a pill now; .btn-pill only adds a little side padding (hero CTAs) ---------- */
-  .btn.btn-pill {
-    border-radius: 999px;
-    padding-inline: 1.375rem;
-  }
+  /* .btn-pill is retired: every .btn is a pill with its own side padding. The class stays as a harmless no-op. */
 }
 
 @media (prefers-reduced-motion: reduce) {

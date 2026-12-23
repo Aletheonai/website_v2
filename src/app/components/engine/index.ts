@@ -6,8 +6,8 @@ export { useCanvas, crisp, type CanvasFrame, type UseCanvasOptions, type UseCanv
 export { useScrollProgress, useScrollProgressEffect, type ScrollProgressOptions } from './useScrollProgress';
 export { usePointer, useSpotlight, type PointerState, type SpotlightOptions } from './usePointer';
 export { Tilt } from './Tilt';
-export { Pinned, usePinnedMode, type PinnedMode } from './Pinned';
-export { readPalette, withAlpha, type Palette } from './palette';
+export { Pinned, usePinnedMode, type PinnedMode, type PinnedProps } from './Pinned';
+export { readPalette, groundTheme, withAlpha, type Palette } from './palette';
 export {
   useMediaQuery,
   useFinePointer,

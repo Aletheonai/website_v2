@@ -81,13 +81,16 @@ export function LiveTag({ children = 'Example', dot = false }: { children?: Reac
 
 export type MarkStatus = 'ok' | 'attn' | 'pending' | 'live' | 'none';
 
-/** A status mark: blue tick (handled), amber "!" (a person needs to look), empty ring, gold live dot, grey dash. */
+/**
+ * A status mark, 18px: blue tick (confirmed), amber "!" (a person needs to look), empty ring (pending), gold live dot,
+ * grey dash. Decorative: always put a word next to it. Right on the page and on a stage, in both themes.
+ */
 export function Mark({ status, className = '' }: { status: MarkStatus; className?: string }) {
   return (
     <span className={`sg-mark sg-mark--${status} ${className}`} aria-hidden="true">
       {status === 'ok' && (
         <svg viewBox="0 0 16 16">
-          <path d="M4.6 8.3l2.2 2.2 4.6-4.8" />
+          <path d="M4.7 8.2l2.2 2.2 4.4-4.6" />
         </svg>
       )}
       {status === 'attn' && (

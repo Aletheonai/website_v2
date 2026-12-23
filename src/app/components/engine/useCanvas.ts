@@ -25,7 +25,8 @@
  *   draw the composed final state. Redrawn on resize.
  * - animate: false → draw on mount, on resize and when you call invalidate() (for canvases that change on data or
  *   pointer, not on time).
- * - Theme: `palette` is the palette of the light/dark theme in force. When the theme changes, the canvas repaints at
+ * - Theme: `palette` is the palette of the ground the canvas sits on (dark inside .stay-dark, else the theme in
+ *   force). When the theme changes, the canvas repaints at
  *   once (also when paused or animate: false); a running loop picks the new palette up on its next frame. Rebuild
  *   any offscreen layer you cached from the palette when `palette.theme` changes.
  * - The draw function may change on every render (it is read from a ref); options are read on mount.
@@ -119,7 +120,7 @@ export function useCanvas(draw: (frame: CanvasFrame) => void, options: UseCanvas
         dt,
         frame: frame++,
         reduced,
-        palette: readPalette(),
+        palette: readPalette(canvas),
       });
     };
 

@@ -26,6 +26,8 @@ export default defineConfig({
         eon: path.resolve(__dirname, 'eon/index.html'),
         privacy: path.resolve(__dirname, 'privacy-policy.html'),
         terms: path.resolve(__dirname, 'terms-of-service.html'),
+        // The private visitor statistics (/stats/): not linked from anywhere, not indexed.
+        stats: path.resolve(__dirname, 'stats/index.html'),
       },
     },
   },

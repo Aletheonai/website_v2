@@ -1,6 +1,6 @@
 /* ---------------------------------------------------------------------------------------------------------------
  * Signature visuals (LiveCallMap, CallConsole, Waveform, LiveDashboard, CallStory). Tokens only: every colour is a
- * var(--color-*) (or a color-mix of one), every font var(--font-*), so a palette or font swap in index.css follows.
+ * var(--color-*), every font var(--font-*), so a palette or font swap in index.css follows.
  * The accent is var(--color-accent) where it exists, else gold.
  * ------------------------------------------------------------------------------------------------------------- */
 .sg-console,
@@ -10,7 +10,7 @@
   --sg-accent: var(--color-accent, var(--color-gold));
   --sg-accent-text: var(--color-accent, var(--color-gold-light));
   --sg-sea: var(--color-sea, var(--color-ok));
-  --sg-hi: inset 0 1px 0 0 color-mix(in srgb, var(--color-ink-text) 7%, transparent);
+  --sg-hi: inset 0 1px 0 0 rgb(255 255 255 / 0.05); /* a top edge on graphite; nothing to see on a light card */
   --sg-line: var(--color-ink-line);
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
@@ -22,8 +22,8 @@
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 1rem;
-  height: 1rem;
+  width: 1.125rem;
+  height: 1.125rem;
   border-radius: 999px;
   transition: background-color var(--duration-base) var(--ease-standard), box-shadow var(--duration-base) var(--ease-standard);
 }
@@ -39,15 +39,15 @@
   animation: sg-pop var(--duration-base) var(--ease-settle) both;
 }
 
-/* Glyphs take their fill's partner: ivory on the confirmed blue (dark in both themes), on-attn on the amber. */
+/* Glyphs take their fill's partner: the ground's own colour on the confirmed blue, graphite on the amber. */
 .sg-mark--ok {
-  background: var(--color-ok);
-  color: var(--color-ivory);
+  background: var(--color-ok-bright);
+  color: var(--color-ink-950);
 }
 
 .sg-mark--attn {
-  background: var(--color-attn);
-  color: var(--color-on-attn);
+  background: var(--color-attn-fill);
+  color: var(--color-graphite);
 }
 
 .sg-mark--attn svg {
@@ -55,15 +55,15 @@
 }
 
 .sg-mark--pending {
-  box-shadow: inset 0 0 0 1.5px var(--color-ink-line-strong);
+  box-shadow: inset 0 0 0 1.5px var(--color-ink-line-field);
 }
 
 .sg-mark--live {
   width: 0.5rem;
   height: 0.5rem;
-  margin: 0.25rem;
+  margin: 0.3125rem;
   background: var(--sg-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sg-accent) 22%, transparent);
+  box-shadow: 0 0 0 4px var(--color-accent-ring);
 }
 
 .sg-mark--none {
@@ -85,131 +85,197 @@
   }
 }
 
-@keyframes sg-rise {
-  from {
-    transform: translateY(6px);
-  }
-}
-
 /* ---- CallConsole ------------------------------------------------------------------------------------------------ */
+/* Two families: .cc-* is the console itself; .sg-turn, .sg-segs, .sg-row, .sg-fold (a message, the segmented bar, a
+   check) are shared with CallStory, and the .sg-cc__* at the end of this block now serve CallStory only. */
 .sg-console {
   container-type: inline-size;
 }
 
-.sg-cc {
+.cc {
+  /* The transcript's window. Fixed per width, so the panel never changes size; tall enough for the opening three
+     messages of every scenario at that width. */
+  --cc-talk: 25.5rem;
+  --cc-pad: 1rem;
   display: flex;
   flex-direction: column;
 }
 
-.sg-cc__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 3.5rem;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--sg-line);
-  background: color-mix(in srgb, var(--color-ink-800) 70%, transparent);
-  box-shadow: var(--sg-hi);
+.cc-fade {
+  transition: opacity 0.6s var(--ease-standard);
 }
 
-.sg-cc__hotel {
-  overflow: hidden;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+.cc-fade.is-out {
+  opacity: 0;
 }
 
-.sg-cc__sub {
+.cc-mono {
+  flex: none;
+  font-family: var(--font-mono);
   font-size: var(--text-micro);
-  line-height: 1.4;
-  color: var(--color-ink-faint);
+  white-space: nowrap;
+  color: var(--color-ink-muted);
 }
 
-.sg-cc__state {
+.cc-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.cc-title strong {
+  font-weight: 600;
+}
+
+/* The bar */
+.cc-bar {
+  padding: 0.625rem var(--cc-pad);
+}
+
+.cc-bar__title {
+  display: none;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.9375rem;
+}
+
+.cc-bar__title strong {
+  font-weight: 600;
+}
+
+.cc-bar__who {
+  min-width: 0;
+}
+
+.cc-bar__end {
   display: flex;
   flex: none;
   align-items: center;
   gap: 0.75rem;
 }
 
-.sg-wide {
+.cc-bar__tag {
   display: none;
 }
 
-.sg-cc__live {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  height: 1.75rem;
-  padding-inline: 0.625rem;
-  border: 1px solid var(--sg-line);
-  border-radius: 999px;
-  background: var(--color-ink-900);
+.cc-action {
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+}
+
+.cc-who {
+  min-width: 0;
+}
+
+.cc-who__place {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.cc-who__sub {
   font-size: var(--text-ui);
-  font-weight: 500;
-}
-
-.sg-cc__time {
-  min-width: 2.25rem;
+  line-height: 1.45;
   color: var(--color-ink-muted);
-  text-align: right;
 }
 
-.sg-cc__body {
+/* A narrow bar keeps the city and the language. */
+.cc-bar .cc-who__purpose {
+  display: none;
+}
+
+/* The call */
+.cc-body {
   display: grid;
-  grid-template-rows: auto auto;
-  min-height: 0;
-  flex: 1;
-  transition: opacity 0.6s var(--ease-standard);
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.sg-cc__body.is-out {
-  opacity: 0;
-}
-
-.sg-cc__talk {
+.cc-talk {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  min-height: 0;
+  padding: var(--cc-pad);
 }
 
-.sg-cc__conv {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 0.625rem;
-  height: 17rem;
-  padding: 1rem;
+.cc-talk__head {
+  display: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+}
+
+.cc-talk__head .cc-who__place {
+  font-size: 1.1875rem;
+  letter-spacing: -0.02em;
+}
+
+.cc-conv {
+  position: relative;
+  flex: 1 0 var(--cc-talk);
   overflow: hidden;
 }
 
-.sg-cc__event {
-  flex: none;
-  align-self: center;
-  padding: 0.125rem 0.625rem;
-  border: 1px solid var(--sg-line);
-  border-radius: 999px;
-  font-size: var(--text-micro);
-  color: var(--color-ink-faint);
-  animation: sg-pop var(--duration-base) var(--ease-settle) both;
+.cc-conv__list {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  transition: transform 0.5s var(--ease-settle);
 }
 
-.sg-turn {
-  display: grid;
+.cc-voice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.875rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--sg-line);
+}
+
+.cc-voice__label {
   flex: none;
-  grid-template-rows: 1fr;
-  animation: sg-grow 0.45s var(--ease-settle) both;
+  font-size: var(--text-ui);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-ink-faint);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.cc-voice__label.is-eon {
+  color: var(--sg-accent-text);
+}
+
+.cc-voice__label.is-them {
+  color: var(--color-ok-bright);
+}
+
+.cc-voice__wave {
+  position: relative;
+  flex: 0 1 9.25rem;
+  height: 2rem;
+}
+
+/* A message (shared with CallStory) */
+.sg-turn {
+  display: flex;
+  flex: none;
+}
+
+.sg-turn--eon {
+  justify-content: flex-end;
 }
 
 .sg-turn__in {
   display: flex;
+  width: 100%;
   min-height: 0;
-  overflow: hidden;
 }
 
 .sg-turn--eon .sg-turn__in {
@@ -219,37 +285,22 @@
 .sg-turn__box {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
-  max-width: 86%;
-  padding: 0.5rem 0.75rem 0.5625rem;
-  border-left: 2px solid var(--color-ink-line-strong);
-  border-radius: 2px 8px 8px 2px;
+  max-width: 82%;
+  padding: 0.6875rem 0.875rem;
+  border-radius: 0.75rem;
   background: var(--color-ink-800);
-  box-shadow: var(--sg-hi);
   overflow-wrap: anywhere;
-  transition: border-color var(--duration-base) var(--ease-standard);
-  animation: sg-rise 0.45s var(--ease-settle) both;
 }
 
 .sg-turn--eon .sg-turn__box {
-  border-left: 0;
-  border-right: 2px solid color-mix(in srgb, var(--sg-accent) 70%, transparent);
-  border-radius: 8px 2px 2px 8px;
-  text-align: right;
+  max-width: 88%;
+  background: var(--color-stage-note);
+  box-shadow: inset 0 0 0 1px var(--color-ink-line-strong);
 }
 
-.sg-turn__box.is-speaking {
-  border-left-color: var(--color-ok-bright);
-}
-
-.sg-turn--eon .sg-turn__box.is-speaking {
-  border-right-color: var(--sg-accent);
-}
-
-/* The speaker label: 13px / 600, the same as the call demo's (.ec-turn__who); Eon's in gold. */
 .sg-turn__who {
-  font-size: var(--text-ui);
-  line-height: var(--text-ui--line-height);
+  font-size: var(--text-micro);
+  line-height: 1.5;
   font-weight: 600;
   color: var(--color-ink-muted);
 }
@@ -259,94 +310,59 @@
 }
 
 .sg-turn__text {
-  font-size: var(--text-ui);
-  line-height: 1.45;
+  font-size: 0.90625rem;
+  line-height: 1.5;
   color: var(--color-ink-text);
 }
 
-.sg-turn__text:dir(rtl),
-.sg-turn__text[lang^='ar'] {
-  font-size: 0.875rem;
-}
-
 .sg-turn__en {
-  font-size: var(--text-micro);
-  line-height: 1.45;
+  font-size: 0.78125rem;
+  line-height: 1.5;
   color: var(--color-ink-faint);
 }
 
-.sg-cc__voice {
-  display: flex;
-  align-items: center;
-  gap: 0.875rem;
-  height: 3.25rem;
-  padding: 0 1rem;
+/* Longer than its window: the oldest message leaves under a soft top edge instead of a hard cut. */
+.cc-conv.is-long {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 3rem);
+  mask-image: linear-gradient(to bottom, transparent, black 3rem);
+}
+
+/* In the console a new message rises in. */
+.cc-conv .sg-turn.is-new .sg-turn__box {
+  animation: cc-arrive 0.5s var(--ease-settle) both;
+}
+
+@keyframes cc-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* The checks */
+.cc-checks {
+  min-width: 0;
   border-top: 1px solid var(--sg-line);
+  background-color: var(--color-stage-2);
 }
 
-.sg-cc__voicelabel {
-  flex: none;
-  width: 8.5rem;
-  overflow: hidden;
-  font-size: var(--text-micro);
-  font-weight: 500;
-  color: var(--color-ink-faint);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  transition: color var(--duration-base) var(--ease-standard);
-}
-
-.sg-cc__voicelabel.is-eon {
-  color: var(--sg-accent-text);
-}
-
-.sg-cc__voicelabel.is-them {
-  color: var(--color-ok-bright);
-}
-
-.sg-cc__wave {
-  position: relative;
-  flex: 1;
-  height: 2rem;
-}
-
-.sg-cc__checks {
+.cc-checks__in {
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  padding: 1rem;
-  border-top: 1px solid var(--sg-line);
-  background: color-mix(in srgb, var(--color-ink-950) 45%, transparent);
-}
-
-.sg-cc__ctitle {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-  font-size: var(--text-ui);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.sg-cc__count {
-  flex: none;
-  font-size: var(--text-micro);
-  font-weight: 400;
-  color: var(--color-ink-faint);
+  height: 100%;
+  padding: var(--cc-pad);
 }
 
 .sg-segs {
   display: flex;
-  gap: 3px;
-  margin: 0.625rem 0 0.25rem;
+  gap: 0.25rem;
+  margin: 0.875rem 0 0.375rem;
 }
 
 .sg-seg {
   flex: 1;
   height: 3px;
-  border-radius: 1px;
+  border-radius: 2px;
   background: var(--color-ink-line-strong);
   transition: background-color var(--duration-base) var(--ease-standard);
 }
@@ -356,28 +372,27 @@
 }
 
 .sg-seg--attn {
-  background: var(--color-attn-fill);
+  background: var(--color-attn-mark);
 }
 
-.sg-cc__rows {
-  display: flex;
-  flex-direction: column;
-  /* Room for one note: one detail differs per call, so the panel never grows. */
-  min-height: calc(6 * 2.25rem + 1.125rem);
+/* Room for one note: one detail differs per call, so the panel never grows. */
+.cc-rows {
+  min-height: calc(6 * 2.75rem + 1.25rem);
 }
 
+/* A check (shared with CallStory) */
 .sg-row {
   display: grid;
-  grid-template-columns: 1rem minmax(0, auto) minmax(0, 1fr);
+  grid-template-columns: 1.125rem auto minmax(0, 1fr);
   align-items: center;
-  column-gap: 0.625rem;
-  min-height: 2.25rem;
-  border-bottom: 1px solid var(--sg-line);
-  font-size: var(--text-ui);
+  column-gap: 0.75rem;
+  min-height: 2.75rem;
+  border-top: 1px solid var(--sg-line);
+  font-size: 0.875rem;
 }
 
-.sg-row:last-child {
-  border-bottom: 0;
+.sg-row:first-child {
+  border-top: 0;
 }
 
 .sg-row__label {
@@ -398,11 +413,16 @@
   color: var(--color-ink-muted);
 }
 
+.cc-found {
+  display: none;
+}
+
 .sg-fold {
   display: grid;
   grid-column: 2 / -1;
   grid-template-rows: 0fr;
-  font-size: var(--text-micro);
+  font-size: var(--text-ui);
+  line-height: 1.25rem;
   color: var(--color-attn);
   text-align: right;
   transition: grid-template-rows var(--duration-slow) var(--ease-settle);
@@ -415,94 +435,638 @@
 
 .sg-fold[data-open='true'] {
   grid-template-rows: 1fr;
-  padding-bottom: 0.5rem;
+  margin-top: -0.375rem;
+  padding-bottom: 0.375rem;
 }
 
-.sg-cc__result {
+/* The result. Stacked: one line, the Example tag on the left. */
+.cc-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.875rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--sg-line);
+  font-size: var(--text-ui);
+  line-height: 1.4;
+  color: var(--color-ink-muted);
+}
+
+.cc-result__done {
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  min-height: 3.25rem;
-  margin-top: auto;
-  padding: 0.5rem 0.75rem;
-  border: 1px dashed var(--sg-line);
-  border-radius: var(--radius-popover);
-  font-size: var(--text-micro);
-  color: var(--color-ink-faint);
-  transition: background-color var(--duration-slow) var(--ease-standard), border-color var(--duration-slow) var(--ease-standard);
+  color: var(--color-ink-text);
+  animation: cc-arrive 0.5s var(--ease-settle) both;
 }
 
-.sg-cc__result.is-on {
-  border-style: solid;
-  /* Tinted with the amber FILL: the same amber on ink, a clear yellow-amber in light (the text amber, #8a5a00, would
-     tint to a beige that reads as gold). */
-  border-color: color-mix(in srgb, var(--color-attn-fill) 35%, transparent);
-  background: color-mix(in srgb, var(--color-attn-fill) 8%, transparent);
-  animation: sg-rise 0.5s var(--ease-settle) both;
-}
-
-.sg-cc__result strong {
+.cc-result__done strong {
   display: block;
+  font-weight: 600;
+}
+
+.cc-result__more,
+.cc-result__long {
+  display: none;
+}
+
+/* Today's list */
+.cc-list,
+.cc-strip {
+  display: none;
+}
+
+.cc-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.625rem;
+}
+
+.cc-item + .cc-item {
+  margin-top: 0.125rem;
+}
+
+.cc-item.is-on,
+.cc-strip .is-on {
+  background: var(--color-ink-800);
+  box-shadow: inset 0 0 0 1px var(--color-ink-line-strong);
+}
+
+.cc-item__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.cc-item__name,
+.cc-item__place {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cc-item__name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.cc-item__place {
+  font-size: 0.78125rem;
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+
+.cc-item__word {
+  flex: none;
   font-size: var(--text-ui);
   font-weight: 600;
-  color: var(--color-ink-text);
 }
 
-@container (min-width: 420px) {
-  .sg-console .sg-wide {
+.cc-item__word--ok {
+  color: var(--color-ok-bright);
+}
+
+.cc-item__word--attn {
+  color: var(--color-attn);
+}
+
+.cc-item__word--live {
+  color: var(--sg-accent-text);
+}
+
+.cc-item__word--pending {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 400;
+  color: var(--color-ink-muted);
+}
+
+/* On a tablet the stacked checks are a grid of two columns: the label over the value. */
+@media (min-width: 768px) {
+  .cc--panel .cc-rows {
+    display: grid;
+    margin-top: 0.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
+    min-height: 0;
+  }
+
+  .cc--panel .sg-row {
+    grid-template-columns: 1.125rem minmax(0, 1fr);
+    column-gap: 0.625rem;
+    padding-block: 0.625rem;
+    border-top: 1px solid var(--sg-line);
+  }
+
+  .cc--panel .sg-row .sg-mark {
+    grid-row: 1 / span 2;
+  }
+
+  .cc--panel .sg-row__label,
+  .cc--panel .sg-row__value,
+  .cc--panel .cc-found {
+    grid-column: 2;
+    line-height: 1.5;
+    text-align: left;
+  }
+
+  .cc--panel .sg-row__label {
+    font-size: var(--text-micro);
+  }
+
+  .cc--panel .sg-row--attn .sg-row__value,
+  .cc--panel .sg-fold {
+    display: none;
+  }
+
+  .cc--panel .cc-found {
+    display: block;
+    overflow: hidden;
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--color-attn);
+  }
+}
+
+@container (min-width: 340px) {
+  .cc {
+    --cc-talk: 24rem;
+  }
+}
+
+@container (min-width: 380px) {
+  .cc {
+    --cc-talk: 23rem;
+    --cc-pad: 1.25rem;
+  }
+
+  .cc--panel .cc-bar .cc-who__purpose {
     display: inline;
   }
 }
 
-@container (min-width: 540px) {
-  .sg-cc {
-    aspect-ratio: 1 / 1;
+@container (min-width: 430px) {
+  .cc {
+    --cc-talk: 21.75rem;
+  }
+}
+
+/* Side by side: the checks beside the conversation, back in rows. */
+@container (min-width: 560px) {
+  .cc--panel {
+    --cc-talk: 26.75rem;
+    --cc-pad: 1.5rem;
   }
 
-  .sg-cc__head {
-    padding-inline: 1.25rem;
+  .cc--panel .cc-bar {
+    min-height: 4.25rem;
+    padding-block: 0.5rem;
   }
 
-  .sg-cc__body {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
+  .cc--panel .cc-bar__tag {
+    display: block;
   }
 
-  .sg-cc__conv {
-    flex: 1;
-    height: auto;
-    padding: 1.25rem;
+  .cc--panel .cc-who__place {
+    font-size: 1.0625rem;
   }
 
-  .sg-cc__voice {
-    padding-inline: 1.25rem;
+  .cc--panel .cc-body {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   }
 
-  .sg-cc__checks {
-    padding: 1.25rem;
+  .cc--panel .cc-checks {
     border-top: 0;
+    border-left: 1px solid var(--sg-line);
+  }
+
+  .cc--panel .cc-checks__in {
+    padding-inline: 1.125rem;
+  }
+
+  .cc--panel .cc-title {
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .cc--panel .cc-rows {
+    display: block;
+    margin-top: 0;
+    min-height: calc(6 * 2.75rem + 1.25rem);
+  }
+
+  .cc--panel .sg-row {
+    grid-template-columns: 1.125rem auto minmax(0, 1fr);
+    column-gap: 0.75rem;
+    padding-block: 0;
+  }
+
+  .cc--panel .sg-row:first-child {
+    border-top: 0;
+  }
+
+  .cc--panel .sg-row .sg-mark {
+    grid-row: auto;
+  }
+
+  .cc--panel .sg-row__label,
+  .cc--panel .sg-row__value {
+    grid-column: auto;
+  }
+
+  .cc--panel .sg-row__label {
+    font-size: 0.875rem;
+  }
+
+  .cc--panel .sg-row--attn .sg-row__value {
+    display: block;
+  }
+
+  .cc--panel .sg-row__value {
+    text-align: right;
+  }
+
+  .cc--panel .sg-fold {
+    display: grid;
+  }
+
+  .cc--panel .cc-found {
+    display: none;
+  }
+
+  .cc--panel .cc-result {
+    margin-top: auto;
+    min-height: 3.75rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px dashed var(--color-ink-line-strong);
+    border-radius: 0.625rem;
+  }
+
+  .cc--panel .cc-result.is-on {
+    border-style: solid;
+    border-color: var(--color-attn-line);
+    background: var(--color-attn-tint);
+  }
+
+  .cc--panel .cc-result__tag,
+  .cc--panel .cc-result__short {
+    display: none;
+  }
+
+  .cc--panel .cc-result__long {
+    display: inline;
+  }
+
+  .cc--panel .cc-result__more {
+    display: block;
+    color: var(--color-ink-muted);
+  }
+}
+
+@container (min-width: 600px) {
+  .cc--panel {
+    --cc-talk: 24.5rem;
+  }
+}
+
+@container (min-width: 720px) {
+  .cc--panel {
+    --cc-talk: 23.25rem;
+  }
+
+  .cc--panel .cc-checks__in {
+    padding-inline: var(--cc-pad);
+  }
+
+  .cc--panel .cc-title {
+    font-size: 0.875rem;
+  }
+}
+
+@container (min-width: 660px) {
+  .cc--panel .sg-turn__text {
+    font-size: 0.9375rem;
+  }
+}
+
+@container (min-width: 760px) {
+  .cc--panel {
+    --cc-talk: 22rem;
+  }
+}
+
+/* The wide console follows the window, not its own width (it spans the page). */
+@media (min-width: 768px) {
+  .cc--wide {
+    --cc-talk: 23.5rem;
+    --cc-pad: 1.5rem;
+  }
+
+  .cc--wide .cc-bar__title {
+    display: flex;
+  }
+
+  .cc--wide .cc-bar__tag {
+    display: block;
+  }
+
+  .cc--wide .cc-bar__who,
+  .cc--wide .cc-bar__pill {
+    display: none;
+  }
+
+  .cc--wide .cc-action {
+    padding-inline: 1.25rem;
+    font-size: 0.9375rem;
+  }
+
+  .cc--wide .cc-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5625rem var(--cc-pad);
+    border-bottom: 1px solid var(--sg-line);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .cc--wide .cc-strip strong {
+    font-weight: 600;
+  }
+
+  .cc--wide .cc-strip ul {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .cc--wide .cc-strip li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem 0.375rem 0.5rem;
+    border-radius: 999px;
+    font-size: var(--text-ui);
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cc--wide .cc-body {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+
+  .cc--wide .cc-talk__head {
+    display: flex;
+  }
+
+  .cc--wide .cc-checks {
+    border-top: 0;
+    border-left: 1px solid var(--sg-line);
+  }
+
+  .cc--wide .cc-result {
+    margin-top: auto;
+    min-height: 3.75rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px dashed var(--color-ink-line-strong);
+    border-radius: 0.625rem;
+  }
+
+  .cc--wide .cc-result.is-on {
+    border-style: solid;
+    border-color: var(--color-attn-line);
+    background: var(--color-attn-tint);
+  }
+
+  .cc--wide .cc-result__tag,
+  .cc--wide .cc-result__short {
+    display: none;
+  }
+
+  .cc--wide .cc-result__long {
+    display: inline;
+  }
+
+  .cc--wide .cc-result__more {
+    display: block;
+    color: var(--color-ink-muted);
+  }
+}
+
+@media (min-width: 1024px) {
+  .cc--wide {
+    --cc-talk: 25.5rem;
+    --cc-pad: 1.125rem;
+  }
+
+  .cc--wide .cc-bar {
+    padding-inline: 1.5rem;
+  }
+
+  .cc--wide .cc-strip {
+    display: none;
+  }
+
+  .cc--wide .cc-body {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+
+  .cc--wide .cc-list {
+    display: block;
+    min-width: 0;
+    padding: var(--cc-pad) 0.75rem;
+  }
+
+  .cc--wide .cc-list .cc-title {
+    padding: 0 0.5rem 0.875rem 0.75rem;
+  }
+
+  .cc--wide .cc-talk {
     border-left: 1px solid var(--sg-line);
   }
 }
 
-@container (min-width: 700px) {
-  .sg-cc {
-    aspect-ratio: 16 / 11;
+/* Three columns on a small laptop are tight: shorter lines, smaller gaps. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .cc--wide .cc-who__purpose {
+    display: none;
   }
 
-  .sg-cc__body {
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  .cc--wide .cc-title {
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+
+  .cc--wide .cc-item {
+    gap: 0.5rem;
+    padding-inline: 0.5rem;
+  }
+
+  .cc--wide .cc-list .cc-title {
+    padding-inline: 0.5rem;
   }
 }
 
-@container (min-width: 900px) {
-  .sg-turn__text {
-    font-size: 0.875rem;
+@media (min-width: 1280px) {
+  .cc--wide {
+    --cc-talk: 23.5rem;
+    --cc-pad: 1.5rem;
   }
 
-  .sg-cc__hotel {
-    font-size: 1rem;
+  .cc--wide .cc-list {
+    padding: var(--cc-pad) 1rem var(--cc-pad) 1.5rem;
   }
+
+  .cc--wide .cc-list .cc-title {
+    padding: 0 0.5rem 0.875rem 0;
+  }
+
+  .cc--wide .cc-talk__head .cc-who__place {
+    font-size: 1.25rem;
+  }
+
+  .cc--wide .sg-turn__text {
+    font-size: 0.9375rem;
+  }
+
+  .cc--wide .cc-conv__list {
+    gap: 0.75rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  .cc--wide {
+    --cc-talk: 22.25rem;
+  }
+}
+
+/* The call card of CallStory (its own markup, same look) */
+.sg-cc__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.5rem;
+  padding: 0.625rem 1.25rem;
+  border-bottom: 1px solid var(--sg-line);
+}
+
+.sg-cc__hotel {
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sg-cc__sub {
+  font-size: var(--text-ui);
+  line-height: 1.4;
+  color: var(--color-ink-muted);
+}
+
+.sg-cc__live {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.875rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--color-ink-line-strong);
+  border-radius: 999px;
+  font-size: var(--text-ui);
+}
+
+.sg-cc__time {
+  font-family: var(--font-mono);
+  color: var(--color-ink-muted);
+}
+
+.sg-cc__talk {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.sg-cc__voice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.875rem;
+  height: 3.25rem;
+  margin-inline: 1rem;
+  border-top: 1px solid var(--sg-line);
+}
+
+.sg-cc__voicelabel {
+  flex: none;
+  overflow: hidden;
+  font-size: var(--text-ui);
+  font-weight: 500;
+  color: var(--color-ink-faint);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sg-cc__voicelabel.is-eon {
+  color: var(--sg-accent-text);
+}
+
+.sg-cc__voicelabel.is-them {
+  color: var(--color-ok-bright);
+}
+
+.sg-cc__wave {
+  position: relative;
+  flex: 0 1 9.25rem;
+  height: 2rem;
+}
+
+.sg-cc__checks {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1rem;
+  border-top: 1px solid var(--sg-line);
+  background-color: var(--color-stage-2);
+}
+
+.sg-cc__ctitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sg-cc__count {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 400;
+  color: var(--color-ink-muted);
+}
+
+.sg-cc__rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.sg-wide {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -520,14 +1084,20 @@
   isolation: isolate;
 }
 
+/* The "Example" tag and the counter: a row under the section map, or over the corner of the hero map. */
 .sg-map__meta {
-  position: absolute;
-  left: 0;
-  bottom: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 0.75rem;
+  gap: 0.5rem 0.875rem;
+  margin-top: 1rem;
+}
+
+.sg-map__meta--over {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  margin-top: 0;
   padding: 0.75rem;
   pointer-events: none;
 }
@@ -536,12 +1106,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  height: 1.375rem;
-  padding-inline: 0.625rem;
-  border: 1px solid var(--sg-line);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-ink-950) 70%, transparent);
+  font-family: var(--font-mono);
   font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink-faint);
   white-space: nowrap;
 }
@@ -552,13 +1119,6 @@
   color: var(--color-ink-text);
 }
 
-/* On a phone the world map is small: keep only the "Example" tag on it. */
-@media (max-width: 30rem) {
-  .sg-map__count {
-    display: none;
-  }
-}
-
 .sg-map__sep {
   padding-inline: 0.125rem;
 }
@@ -567,14 +1127,15 @@
 .sg-map__pins {
   position: absolute;
   inset: 0;
+  overflow: hidden; /* a pin is placed in px: for a moment after a resize it may sit outside the map */
   pointer-events: none;
 }
 
 .sg-map__pin {
   position: absolute;
-  width: 1.5rem;
-  height: 1.5rem;
-  margin: -0.75rem 0 0 -0.75rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.375rem 0 0 -1.375rem;
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -584,7 +1145,7 @@
 
 .sg-map__pin:focus-visible {
   outline: 2px solid var(--sg-accent);
-  outline-offset: 0;
+  outline-offset: -6px;
 }
 
 .sg-pop {
@@ -671,7 +1232,7 @@
   width: 12.5rem;
   padding: 1.125rem 0.75rem;
   border-right: 1px solid var(--sg-line);
-  background: color-mix(in srgb, var(--color-ink-950) 55%, transparent);
+  background: var(--color-ink-950);
 }
 
 .sg-db__brand {
@@ -689,7 +1250,6 @@
   height: 1.375rem;
   border-radius: 6px;
   background: var(--sg-accent);
-  box-shadow: var(--sg-hi), 0 0 0 1px color-mix(in srgb, var(--sg-accent) 40%, transparent);
 }
 
 .sg-db__nav {
@@ -724,7 +1284,7 @@
   font-size: var(--text-micro);
   font-weight: 600;
   line-height: 1.125rem;
-  color: var(--color-text);
+  color: var(--color-graphite); /* dark words on amber in both themes (ivory on amber was 1.9 in dark) */
   text-align: center;
 }
 
@@ -811,7 +1371,7 @@
 
 .sg-kpi {
   overflow: hidden;
-  padding: 0.75rem 0.875rem 0.875rem;
+  padding: 0.75rem 0.75rem 0.875rem;
 }
 
 .sg-kpi__label {
@@ -840,7 +1400,7 @@
 }
 
 .sg-kpi__dot--attn {
-  background: var(--color-attn-fill);
+  background: var(--color-attn-mark);
 }
 
 .sg-kpi__value {
@@ -942,7 +1502,7 @@
 }
 
 .sg-legend__i--attn {
-  --sg-c: var(--color-attn-fill);
+  --sg-c: var(--color-attn-mark);
 }
 
 .sg-legend__i--none {
@@ -1037,7 +1597,7 @@
 
 .sg-feed__row.is-live .sg-feed__in {
   border-radius: 6px;
-  background: color-mix(in srgb, var(--sg-accent) 7%, transparent);
+  background: var(--color-accent-tint);
 }
 
 .sg-feed__main {
@@ -1060,12 +1620,17 @@
   color: var(--color-ink-faint);
 }
 
+/* On the tinted live rows the faint grey fell under 4.5; one step stronger there. */
+.sg-feed__row.is-live .sg-feed__city {
+  color: var(--color-ink-muted);
+}
+
 .sg-feed__lang {
   flex: none;
   padding: 0.0625rem 0.375rem;
   border: 1px solid var(--sg-line);
   border-radius: 4px;
-  font-size: 0.625rem;
+  font-size: var(--text-micro);
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--color-ink-muted);
@@ -1073,7 +1638,7 @@
 
 .sg-feed__st {
   flex: none;
-  width: 4.75rem;
+  width: 4rem;
   font-size: var(--text-micro);
   font-weight: 500;
   color: var(--color-ink-muted);
@@ -1118,7 +1683,7 @@
   height: 0.375rem;
   overflow: hidden;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--color-ink-text) 6%, transparent);
+  background: var(--color-ink-700);
 }
 
 .sg-langs__bar > span {
@@ -1157,13 +1722,14 @@
   }
 
   .sg-db__grid {
-    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    /* The feed is never too narrow for a business name. */
+    grid-template-columns: minmax(0, 1.55fr) minmax(18.75rem, 1fr);
   }
 }
 
 @container (min-width: 1100px) {
   .sg-db {
-    aspect-ratio: 16 / 10;
+    height: 45rem;
   }
 }
 
@@ -1190,8 +1756,8 @@
   }
 
   .sg-feed {
-    flex: 1;
-    height: auto;
+    flex: 1 1 0;
+    height: 0;
   }
 
   .sg-chart {
@@ -1206,6 +1772,8 @@
 /* ---- CallStory (no transitions or animations: a pure function of progress) ----------------------------------- */
 .sg-story {
   container-type: inline-size;
+  /* Its rows move inside a fixed height: the browser must not scroll the page to follow them. */
+  overflow-anchor: none;
 }
 
 .sg-story *,
@@ -1219,123 +1787,88 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   height: 100%;
-  min-height: inherit;
 }
 
+/* The bar and the body each hold two layers in one place: the list's and the call's. */
+.sg-st__bar,
 .sg-st__stack {
   display: grid;
   min-height: 0;
 }
 
-.sg-st__rail {
-  position: relative;
-  z-index: 1;
+.sg-st__bar > *,
+.sg-st__stack > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.sg-st__bar {
+  border-bottom: 1px solid var(--sg-line);
+  background-color: var(--color-stage-bar);
+}
+
+.sg-st__head {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 4rem;
+  padding: 0.5rem 1rem;
+}
+
+.sg-st__end {
+  display: flex;
+  flex: none;
   align-items: center;
   gap: 0.75rem;
-  height: 3rem;
-  padding-inline: 1rem;
-  border-bottom: 1px solid var(--sg-line);
-}
-
-.sg-st__rail > span:not(.example-tag) {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: var(--text-micro);
-  color: var(--color-ink-faint);
-}
-
-.sg-st__rail > span.is-on {
-  color: var(--color-ink-text);
-}
-
-.sg-st__rail b {
-  font-weight: 600;
-}
-
-.sg-st__rail > span > i {
-  position: relative;
-  flex: 1;
-  height: 2px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: var(--color-ink-line-strong);
-}
-
-.sg-st__rail > span > i > i {
-  position: absolute;
-  inset: 0;
-  background: var(--sg-accent);
-  transform-origin: left;
-}
-
-.sg-st__layer {
-  grid-area: 1 / 1;
-  display: flex;
-  align-items: safe center;
-  justify-content: center;
-  min-height: 0;
-  padding: 1rem;
-  transform-origin: 50% 40%;
-}
-
-/* The list */
-.sg-st__list {
-  width: 100%;
-  max-width: 46rem;
-}
-
-.sg-st__lhead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  margin-bottom: 0.75rem;
-}
-
-.sg-st__ltitle {
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.sg-st__lsub {
-  font-size: var(--text-micro);
-  color: var(--color-ink-faint);
 }
 
 .sg-st__sync {
-  display: inline-flex;
+  display: none;
   align-items: center;
   gap: 0.5rem;
-  height: 1.75rem;
+  min-height: 1.875rem;
   padding-inline: 0.375rem 0.75rem;
-  border: 1px solid var(--sg-line);
+  border: 1px solid var(--color-ink-line-strong);
   border-radius: 999px;
-  background: var(--color-ink-800);
-  font-size: var(--text-micro);
-  color: var(--color-ink-muted);
+  background: var(--color-stage);
+  font-size: var(--text-ui);
+  white-space: nowrap;
 }
 
+.sg-st__calltag {
+  display: none;
+}
+
+/* The list: its rows share the height; when the note opens, the others give it the room. */
 .sg-st__rows {
-  overflow: hidden;
-  border: 1px solid var(--sg-line);
-  border-radius: var(--radius-panel);
-  background: var(--color-ink-800);
-  box-shadow: var(--shadow-panel);
+  display: flex;
+  flex-direction: column;
 }
 
 .sg-st__row {
   position: relative;
-  border-bottom: 1px solid var(--sg-line);
-  background: color-mix(in srgb, var(--color-ink-700) calc(var(--sel, 0) * 100%), transparent);
+  isolation: isolate;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  border-top: 1px solid var(--sg-line);
 }
 
-.sg-st__row:last-child {
-  border-bottom: 0;
+.sg-st__row:first-child {
+  border-top: 0;
+}
+
+/* The chosen row's ground, as strong as --sel (0..1). */
+.sg-st__row::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-ink-800);
+  opacity: var(--sel, 0);
 }
 
 .sg-st__row.is-ours::before {
@@ -1353,8 +1886,8 @@
   grid-template-areas: 'guest status' 'hotel status';
   align-items: center;
   column-gap: 0.75rem;
-  padding: 0.5rem 0.875rem;
-  font-size: var(--text-ui);
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
 }
 
 .sg-st__ref,
@@ -1371,8 +1904,8 @@
 .sg-st__hotel {
   grid-area: hotel;
   overflow: hidden;
-  font-size: var(--text-micro);
-  color: var(--color-ink-faint);
+  font-size: var(--text-ui);
+  color: var(--color-ink-muted);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -1381,12 +1914,12 @@
   grid-area: status;
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.4375rem;
-  font-size: var(--text-micro);
+  gap: 0.5rem;
+  max-width: 7.75rem;
+  font-size: var(--text-ui);
+  line-height: 1.3;
   font-weight: 500;
-  color: var(--color-ink-faint);
-  text-align: right;
+  color: var(--color-ink-muted);
 }
 
 .sg-st__status--ok {
@@ -1402,116 +1935,128 @@
 }
 
 .sg-st__note {
+  flex: none;
   overflow: hidden;
 }
 
 .sg-st__notein {
-  margin: 0 0.875rem 0.75rem;
-  padding: 0.625rem 0.75rem;
-  border: 1px solid var(--sg-line);
-  border-left: 2px solid var(--sg-accent);
-  border-radius: 2px 8px 8px 2px;
-  background: var(--color-ink-900);
-  box-shadow: var(--sg-hi);
+  margin: 0 1rem 0.75rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: 0.75rem;
+  background: var(--color-ink-700); /* a step above its row, which is ink-800 while it is open */
+  box-shadow: inset 0 0 0 1px var(--color-ink-line-strong);
 }
 
 .sg-st__nhead {
   display: flex;
   justify-content: space-between;
   gap: 0.75rem;
-  font-size: var(--text-micro);
+  font-size: var(--text-ui);
   font-weight: 600;
-  color: var(--sg-accent-text);
 }
 
 .sg-st__nhead span + span {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
   font-weight: 400;
-  color: var(--color-ink-faint);
+  color: var(--color-ink-muted);
 }
 
 .sg-st__ntext {
   margin-top: 0.25rem;
-  font-size: var(--text-ui);
+  font-size: 0.875rem;
   line-height: 1.45;
-  color: var(--color-ink-text);
 }
 
 .sg-st__flag {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 0.5rem;
-  padding: 0.25rem 0.625rem 0.25rem 0.3125rem;
-  border: 1px solid color-mix(in srgb, var(--color-attn-fill) 40%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-attn-fill) 9%, transparent); /* see .sg-cc__result.is-on */
-  font-size: var(--text-micro);
+  margin-top: 0.625rem;
+  font-size: var(--text-ui);
   font-weight: 500;
   color: var(--color-attn);
 }
 
-/* The call */
-.sg-st__call {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 52rem;
-  max-height: 100%;
-  overflow: hidden;
-  border: 1px solid var(--color-ink-line-strong);
-  border-radius: var(--radius-panel);
-  background: var(--color-ink-900);
-  box-shadow: var(--shadow-raised);
-}
-
+/* The call: the conversation, and its checks beside or below it. */
 .sg-st__cbody {
   display: grid;
-  min-height: 0;
-  flex: 1;
+  grid-template-rows: minmax(0, 1fr) auto;
 }
 
 .sg-st__conv {
   display: flex;
+  flex: 1;
   flex-direction: column;
   justify-content: flex-end;
   gap: 0.625rem;
-  height: 15rem;
+  min-height: 0;
   padding: 1rem;
   overflow: hidden;
+}
+
+/* From the top while there is room; once it is full, the oldest line leaves at the top. */
+.sg-st__conv > :last-child {
+  margin-bottom: auto;
 }
 
 .sg-st__conv .sg-turn {
   overflow: hidden;
 }
 
-.sg-st__fold {
-  grid-column: 2 / -1;
-  overflow: hidden;
-  font-size: var(--text-micro);
-  color: var(--color-attn);
-  text-align: right;
-}
-
-.sg-story .sg-cc__rows {
-  min-height: 0;
-}
-
 .sg-story .sg-row {
-  min-height: 2.125rem;
+  min-height: 2.5rem;
+}
+
+/* One moment on its own (the stacked steps on a phone): its natural height, which never changes while it plays. */
+.sg-story--part .sg-st {
+  height: auto;
+}
+
+.sg-story--part0 .sg-st__row {
+  min-height: 3.5rem;
+}
+
+.sg-story--part1 .sg-st__conv {
+  flex: none;
+  height: 20.5rem;
+}
+
+.sg-story--part .sg-cc__checks {
+  border-top: 0;
+}
+
+.sg-story--part3 .sg-st__rows {
+  height: 32.5rem;
+}
+
+@container (min-width: 440px) {
+  .sg-st__sync {
+    display: inline-flex;
+  }
+
+  .sg-st__calltag {
+    display: block;
+  }
 }
 
 @container (min-width: 560px) {
-  .sg-st__cells {
-    grid-template-columns: 4.25rem minmax(0, 1fr) minmax(0, 1.7fr) 4.75rem 11.5rem;
-    grid-template-areas: none;
-    min-height: 2.75rem;
-    padding-block: 0.375rem;
+  .sg-st__head {
+    min-height: 4.25rem;
+    padding-inline: 1.5rem;
   }
 
-  .sg-st__ref,
+  .sg-st__cells {
+    grid-template-columns: minmax(5.25rem, 0.6fr) minmax(0, 1.5fr) 4.75rem 7.75rem;
+    grid-template-areas: none;
+    padding: 0.375rem 1.5rem;
+  }
+
   .sg-st__stay {
     display: block;
+    font-family: var(--font-mono);
     font-size: var(--text-micro);
+    white-space: nowrap;
   }
 
   .sg-st__guest,
@@ -1521,45 +2066,95 @@
   }
 
   .sg-st__hotel {
-    font-size: var(--text-ui);
-    color: var(--color-ink-muted);
+    font-size: 0.875rem;
   }
 
-  .sg-st__status {
-    justify-content: flex-start;
-    text-align: left;
+  .sg-st__notein {
+    margin-inline: 1.5rem;
   }
 
   .sg-st__cbody {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   }
 
-  .sg-st__conv {
-    height: auto;
-    flex: 1;
+  /* A step on its own shows the conversation or the checks, never both: it takes the whole width. */
+  .sg-story--part .sg-st__cbody {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .sg-st__call .sg-cc__checks {
+  .sg-story:not(.sg-story--part) .sg-cc__checks {
     border-top: 0;
     border-left: 1px solid var(--sg-line);
   }
 
-  .sg-st__layer {
-    padding: 1.5rem;
-  }
-
-  .sg-st__call {
-    height: min(30rem, 100%);
-  }
-
-  .sg-st__rail {
-    padding-inline: 1.25rem;
-    gap: 1rem;
+  .sg-story .sg-cc__ctitle {
+    flex-wrap: nowrap;
+    font-size: 0.8125rem;
+    letter-spacing: -0.01em;
   }
 }
 
-@media (max-height: 640px) {
-  .sg-st__conv {
-    height: 11rem;
+@container (min-width: 700px) {
+  .sg-st__cells {
+    grid-template-columns: 4.5rem minmax(0, 0.8fr) minmax(0, 1.5fr) 5.25rem 12.5rem;
+    column-gap: 1rem;
+  }
+
+  .sg-st__ref {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    white-space: nowrap;
+  }
+
+  .sg-st__status {
+    max-width: none;
+  }
+
+  .sg-story:not(.sg-story--part) .sg-st__cbody {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+
+  .sg-st__conv,
+  .sg-st__cbody .sg-cc__checks {
+    padding: 1.5rem;
+  }
+
+  .sg-st__cbody .sg-cc__voice {
+    margin-inline: 1.5rem;
+  }
+}
+
+/* Pinned on a laptop with its browser bars: tighter, so the whole list and the whole call stay in view. */
+@media (max-height: 47.5rem) and (min-width: 1024px) {
+  .sg-story .sg-st__head {
+    min-height: 3.5rem;
+  }
+
+  .sg-story .sg-st__cells {
+    padding-block: 0.25rem;
+  }
+
+  .sg-story .sg-st__notein {
+    margin-bottom: 0.5rem;
+    padding-block: 0.5rem;
+  }
+
+  .sg-story .sg-st__flag {
+    margin-top: 0.25rem;
+  }
+
+  .sg-story .sg-cc__voice {
+    height: 2.75rem;
+  }
+
+  .sg-story .sg-st__conv,
+  .sg-story .sg-cc__checks {
+    padding-block: 1rem;
+  }
+
+  .sg-story .sg-row {
+    min-height: 2.25rem;
   }
 }
