@@ -5,6 +5,9 @@
  * theme changes (also paused and animate: false ones), so a draw function that reads `palette` on each frame needs
  * nothing else. Anything a component builds from the palette outside the draw call (an offscreen layer, a memo)
  * must be rebuilt when `palette.theme` changes: put it in the cache key.
+ * A canvas inside a .stay-dark band sits on obsidian in both themes, so it gets the dark palette (and `palette.theme`
+ * is 'dark') whatever the theme of the page: useCanvas passes its canvas to readPalette for this. A .stage follows the
+ * theme like the page, so a canvas in one gets the palette in force.
  * Old names (royal, royalBright, menu…) are remapped in index.css: royal = graphite, royalBright = cool silver.
  *
  *   const p = readPalette();
@@ -34,6 +37,7 @@ export type Palette = {
   attn: string;
   attnStrong: string;
   attnFill: string;
+  attnMark: string;
   onAttn: string;
   err: string;
   errBright: string;
@@ -74,6 +78,7 @@ const VARS: Record<Exclude<keyof Palette, 'theme'>, string> = {
   attn: '--color-attn',
   attnStrong: '--color-attn-strong',
   attnFill: '--color-attn-fill',
+  attnMark: '--color-attn-mark',
   onAttn: '--color-on-attn',
   err: '--color-err',
   errBright: '--color-err-bright',
@@ -98,13 +103,21 @@ const VARS: Record<Exclude<keyof Palette, 'theme'>, string> = {
 
 const cache: Partial<Record<Theme, Palette>> = {};
 
-/** The palette of the theme in force (cached per theme; the tokens only change with the theme). */
-export function readPalette(): Palette {
-  const theme = getTheme();
+/** The theme of the ground an element sits on: dark inside .stay-dark, else the theme in force. */
+export function groundTheme(el?: Element | null): Theme {
+  return el?.closest('.stay-dark') ? 'dark' : getTheme();
+}
+
+/**
+ * The palette for the ground `el` sits on (cached per theme; the tokens only change with the theme). Without an
+ * element: the palette of the page's theme.
+ */
+export function readPalette(el?: Element | null): Palette {
+  const theme = groundTheme(el);
   const hit = cache[theme];
   if (hit) return hit;
   const out = { theme } as Palette;
-  const style = typeof document !== 'undefined' ? getComputedStyle(document.documentElement) : null;
+  const style = typeof document !== 'undefined' ? getComputedStyle(el ?? document.documentElement) : null;
   for (const key of Object.keys(VARS) as (keyof typeof VARS)[]) {
     out[key] = style?.getPropertyValue(VARS[key]).trim() || '#000000';
   }

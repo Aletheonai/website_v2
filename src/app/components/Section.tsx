@@ -1,35 +1,37 @@
 import type { ReactNode } from 'react';
 
-type Tone = 'page' | 'ivory' | 'pane' | 'dark' | 'night' | 'royal';
+type Tone = 'page' | 'band' | 'obsidian' | 'pane' | 'ivory' | 'dark' | 'night' | 'royal';
 
 /*
- * Tones and the theme. page/ivory/pane are light in both themes (FIXED tokens). dark/night/royal are ink sections
- * (SURFACE tokens): dark in the dark theme, light in the light one (night → the light page, dark and royal → ivory
- * bands), with no change to the markup.
+ * Tones and the theme. Four to use in new code:
+ *   page      the page ground: warm white in light, obsidian in dark. Both token families are right on it.
+ *   pane      the page, one quiet step darker (graphite in dark).
+ *   band      the feature band (the Eon section): obsidian in light, a step lighter than the page in dark.
+ *   obsidian  obsidian in both themes: the contact and call-to-action bands, right above the footer.
+ * band and obsidian are .stay-dark: use surface tokens (ink-*, accent…) in them.
+ * Older names, kept working: ivory = page; night = the page ground through the ink rules; dark, royal = quiet bands
+ * (ivory in light, graphite in dark).
  */
 const toneClass: Record<Tone, string> = {
-  page: 'bg-page',
-  // Light sections between dark ones use the light page, not cream (owner, 2026-12-08); ivory is for panels.
-  ivory: 'bg-page',
-  pane: 'bg-pane',
-  dark: 'on-dark',
-  // The deepest ink (ink-950): hero, live-visual sections. .on-dark keeps the gold focus ring and dark-band rules.
+  page: 'paper',
+  pane: 'paper paper-pane',
+  // .on-dark gives the accent focus ring and the on-ink rules for .lead, .fine, .link and .hairlines.
+  band: 'stay-dark on-dark on-night band',
+  obsidian: 'stay-dark on-dark on-night',
+  ivory: 'paper',
   night: 'on-dark on-night',
-  // The old "royal" band: flat graphite (ivory in light). .on-dark gives the focus ring and the dark-band rules.
+  dark: 'on-dark',
   royal: 'on-dark on-royal',
 };
 
 type SectionProps = {
   /** The anchor id (also what the header and footer link to). */
   id?: string;
-  /**
-   * Background: page (the light page, default), ivory (now the same light page), pane, dark (menu ink), night (the
-   * deepest ink, for heroes and live visuals) or royal (a flat graphite feature band; no purple).
-   */
+  /** The ground: page (default), pane, band or obsidian. See the note above for the older names. */
   tone?: Tone;
   /** @deprecated Retired: light washes are banned (flat surfaces only). Accepted and ignored. */
   light?: 'royal' | 'gold' | 'both';
-  /** A very low film grain on the surface (dark tones only). */
+  /** A very low film grain on the older ink tones. Not for band or obsidian (it would show a seam at the footer). */
   grain?: boolean;
   /** Smaller vertical padding, for bands like a logo row or a short call to action. */
   tight?: boolean;
@@ -62,7 +64,7 @@ export function Section({
   innerClassName = '',
   children,
 }: SectionProps) {
-  const dark = tone === 'dark' || tone === 'night' || tone === 'royal';
+  const dark = tone !== 'page' && tone !== 'ivory' && tone !== 'pane';
   const classes = [
     flush ? '' : tight ? 'section-tight' : 'section',
     toneClass[tone],

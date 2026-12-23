@@ -14,7 +14,7 @@ export type Speaker = 'agent' | 'them' | 'machine';
 export type CheckStatus = 'pending' | 'confirmed' | 'mismatch';
 export type EventIcon = 'keypad' | 'language' | 'hold' | 'end';
 
-/** What a turn settles: a detail (`room`) or a part of one (`identity.name`). */
+/** What a turn settles: one of the details. */
 export type Settle = {
   key: string;
   status: Exclude<CheckStatus, 'pending'>;
@@ -45,16 +45,15 @@ export type EventStep = {
 
 export type Step = TurnStep | EventStep;
 
-export type CheckPart = { key: string; label: string; value: string };
-
 export type Check = {
   key: string;
   label: string;
-  /** The booking's value; '' when the booking does not hold one. */
+  /** The record's value; '' when the record does not hold one. */
   value: string;
-  /** A detail made of parts (Identity: the name, the number). */
-  parts?: CheckPart[];
 };
+
+/** A part of the call, for the bar above the conversation: its name and the step it starts at. */
+export type Chapter = { label: string; step: number };
 
 export type Report = {
   tone: 'ok' | 'attn';
@@ -66,20 +65,17 @@ export type Scenario = {
   id: string;
   /** The tab's words. */
   tab: string;
-  /** A second line under the tab, when there is one. */
-  tabNote?: string;
-  /** Shown under the screen for this scenario. */
-  caption?: string;
   /** Who Eon calls, at the top of the screen. */
   name: string;
   /** "Eon calling for …" */
   client: string;
   /** The counterpart's name on their turns. */
   them: string;
-  /** Wall clock when the call starts, "10:02". The turns' times are counted from it. */
-  start: string;
   checksTitle: string;
+  /** Six details in every scenario, so the panel keeps its size from one call to the next. */
   checks: Check[];
+  /** In order, the first at step 0, the last at the step that ends the call. Labels ≤ 12 characters. */
+  chapters: Chapter[];
   steps: Step[];
   report: Report;
 };
@@ -91,7 +87,6 @@ export const scenarios: Scenario[] = [
     name: 'Hotel Ostrelle, reservations',
     client: 'Taliora Travel',
     them: 'Front desk',
-    start: '10:01:36',
     checksTitle: 'Checked against your booking',
     checks: [
       { key: 'guest', label: 'Guest', value: 'John Doe' },
@@ -100,6 +95,12 @@ export const scenarios: Scenario[] = [
       { key: 'guests', label: 'Guests', value: '2 adults' },
       { key: 'breakfast', label: 'Breakfast', value: 'Included' },
       { key: 'number', label: 'Hotel confirmation no.', value: '' },
+    ],
+    chapters: [
+      { label: 'Greeting', step: 0 },
+      { label: 'Details', step: 4 },
+      { label: 'A difference', step: 8 },
+      { label: 'Result', step: 12 },
     ],
     steps: [
       {
@@ -171,22 +172,20 @@ export const scenarios: Scenario[] = [
     name: 'Jane Doe, patient',
     client: 'Meridane Health',
     them: 'Patient',
-    start: '16:40:05',
     checksTitle: 'Checked against the appointment',
     checks: [
-      {
-        key: 'identity',
-        label: 'Identity',
-        value: '',
-        parts: [
-          { key: 'identity.name', label: 'Name', value: 'Jane Doe' },
-          { key: 'identity.birth', label: 'Date of birth', value: '14 May 1986' },
-        ],
-      },
+      { key: 'name', label: 'Patient', value: 'Jane Doe' },
+      { key: 'birth', label: 'Date of birth', value: '14 May 1986' },
       { key: 'time', label: 'Date and time', value: 'Thu 12 Mar, 08:30' },
       { key: 'doctor', label: 'Doctor', value: 'Dr Roe' },
       { key: 'exam', label: 'Appointment', value: 'Blood test' },
-      { key: 'prep', label: 'Preparation read out', value: 'Fasting from 20:00' },
+      { key: 'prep', label: 'Preparation', value: 'Fasting from 20:00' },
+    ],
+    chapters: [
+      { label: 'Greeting', step: 0 },
+      { label: 'Details', step: 3 },
+      { label: 'A question', step: 8 },
+      { label: 'Result', step: 10 },
     ],
     steps: [
       { kind: 'turn', who: 'them', t: 4, lang: 'fr', text: 'Allô ?', en: 'Hello?' },
@@ -205,7 +204,7 @@ export const scenarios: Scenario[] = [
         lang: 'fr',
         text: 'Oui, c’est moi.',
         en: 'Yes, speaking.',
-        settles: [{ key: 'identity.name', status: 'confirmed' }],
+        settles: [{ key: 'name', status: 'confirmed' }],
       },
       {
         kind: 'turn',
@@ -222,7 +221,7 @@ export const scenarios: Scenario[] = [
         lang: 'fr',
         text: 'Le 14 mai 1986.',
         en: '14 May 1986.',
-        settles: [{ key: 'identity.birth', status: 'confirmed' }],
+        settles: [{ key: 'birth', status: 'confirmed' }],
       },
       {
         kind: 'turn',
@@ -287,7 +286,6 @@ export const scenarios: Scenario[] = [
     name: 'Tavrin Market, Beirut',
     client: 'Kestro Distribution',
     them: 'Store',
-    start: '15:12:48',
     checksTitle: 'Checked against the order',
     checks: [
       { key: 'order', label: 'Order', value: 'KES-31862' },
@@ -296,6 +294,12 @@ export const scenarios: Scenario[] = [
       { key: 'window', label: 'Delivery window', value: 'Tomorrow, 09:00–12:00' },
       { key: 'payment', label: 'Payment', value: 'Cash on delivery' },
       { key: 'receiver', label: 'Received by', value: '' },
+    ],
+    chapters: [
+      { label: 'Greeting', step: 0 },
+      { label: 'Details', step: 3 },
+      { label: 'A difference', step: 6 },
+      { label: 'Result', step: 10 },
     ],
     steps: [
       { kind: 'turn', who: 'them', t: 4, lang: 'ar-LB', text: 'ألو، تافرين ماركت، تفضّل.', en: 'Hello, Tavrin Market, go ahead.' },

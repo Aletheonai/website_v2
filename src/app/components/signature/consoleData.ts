@@ -19,10 +19,14 @@ export type Script = {
   them: string;
   /** "Checked against the booking". */
   checksTitle: string;
+  /** What the call is for, after the city and language ("reservation check"). */
+  purpose: string;
   /** Six details, in order. */
   checks: CheckDef[];
   /** The amber note under the detail that differs. */
   note: string;
+  /** The same difference in one or two words, for the compact grid of checks ("Room only"). */
+  found: string;
   /** For the text alternative: what was called and checked ("a hotel booking"). */
   what: string;
   /** The result written back after the call ("Confirmed with differences"). */
@@ -47,15 +51,17 @@ export const SCRIPTS: Record<'hotel-fr' | 'hotel-tr' | 'hotel-it' | 'hotel-ar' |
     lang: 'fr',
     them: 'Front desk',
     checksTitle: 'Checked against the booking',
+    purpose: 'reservation check',
     checks: HOTEL_CHECKS('John Doe', '14 to 17 May', 'Superior double', 'Two adults'),
     note: 'Hotel has room only',
+    found: 'Room only',
     what: 'a hotel booking',
     result: 'Confirmed with differences',
     lines: [
-      { who: 'them', text: 'Hotel Ostrelle, bonjour.', en: 'Hotel Ostrelle, good morning.' },
+      { who: 'them', text: 'Hôtel Ostrelle, bonjour.', en: 'Hotel Ostrelle, good morning.' },
       {
         who: 'eon',
-        text: 'Bonjour, ici Eon, d’Taliora Travel. J’appelle pour confirmer la réservation de M. John Doe.',
+        text: 'Bonjour, ici Eon, de Taliora Travel. J’appelle pour confirmer la réservation de M. John Doe.',
         en: 'Hello, this is Eon from Taliora Travel. I’m calling to confirm Mr John Doe’s booking.',
       },
       {
@@ -87,8 +93,10 @@ export const SCRIPTS: Record<'hotel-fr' | 'hotel-tr' | 'hotel-it' | 'hotel-ar' |
     lang: 'tr',
     them: 'Reception',
     checksTitle: 'Checked against the booking',
+    purpose: 'reservation check',
     checks: HOTEL_CHECKS('Jane Doe', '2 to 6 June', 'Double, sea view', '2 adults, 1 child'),
     note: 'Hotel has two adults',
+    found: 'Two adults',
     what: 'a hotel booking',
     result: 'Confirmed with differences',
     lines: [
@@ -123,8 +131,10 @@ export const SCRIPTS: Record<'hotel-fr' | 'hotel-tr' | 'hotel-it' | 'hotel-ar' |
     lang: 'it',
     them: 'Front desk',
     checksTitle: 'Checked against the booking',
+    purpose: 'reservation check',
     checks: HOTEL_CHECKS('Mary Roe', '9 to 12 July', 'Double, lake view', 'Two adults'),
     note: 'Hotel has classic double',
+    found: 'Classic double',
     what: 'a hotel booking',
     result: 'Confirmed with differences',
     lines: [
@@ -154,8 +164,10 @@ export const SCRIPTS: Record<'hotel-fr' | 'hotel-tr' | 'hotel-it' | 'hotel-ar' |
     lang: 'ar-LB',
     them: 'Reception',
     checksTitle: 'Checked against the booking',
+    purpose: 'reservation check',
     checks: HOTEL_CHECKS('Richard Roe', '20 to 23 Aug', 'Double, city view', 'Two adults'),
     note: 'Hotel has room only',
+    found: 'Room only',
     what: 'a hotel booking',
     result: 'Confirmed with differences',
     lines: [
@@ -190,6 +202,7 @@ export const SCRIPTS: Record<'hotel-fr' | 'hotel-tr' | 'hotel-it' | 'hotel-ar' |
     lang: 'it',
     them: 'Admissions',
     checksTitle: 'Checked against the claim',
+    purpose: 'admission check',
     checks: [
       { key: 'patient', label: 'Patient', value: 'John Doe' },
       { key: 'admitted', label: 'Admitted', value: '3 March' },
@@ -199,6 +212,7 @@ export const SCRIPTS: Record<'hotel-fr' | 'hotel-tr' | 'hotel-it' | 'hotel-ar' |
       { key: 'claim', label: 'Claim status', value: 'Pending' },
     ],
     note: 'Hospital has 5 nights',
+    found: '5 nights',
     what: 'a hospital admission and its claim',
     result: 'Checked, one difference',
     lines: [
@@ -231,6 +245,26 @@ export const SCRIPTS: Record<'hotel-fr' | 'hotel-tr' | 'hotel-it' | 'hotel-ar' |
     ],
   },
 };
+
+/**
+ * Today's list beside the call (CallConsole variant="wide"): placeholder people, invented businesses of several kinds.
+ * The row at LIVE_ROW is the call in progress: the console fills it from its scenario and moves it on as the call goes.
+ */
+export type ListRow = { person: string; place: string; status: 'ok' | 'attn' | 'pending'; word: string };
+
+export const TODAY: ListRow[] = [
+  { person: 'Jane Doe', place: 'Valmora Clinic, Paris', status: 'ok', word: 'Confirmed' },
+  { person: 'Richard Roe', place: 'Corvane Market, London', status: 'attn', word: 'Differences' },
+  { person: 'John Doe', place: 'Hotel Ostrelle, Nice', status: 'pending', word: '14:05' },
+  { person: 'Mary Major', place: 'Quintar Logistics, Vienna', status: 'pending', word: '14:20' },
+  { person: 'John Roe', place: 'Kirasen Store, Tokyo', status: 'pending', word: '14:35' },
+  { person: 'Jane Roe', place: 'Brivenza Hospital, Milan', status: 'pending', word: '14:50' },
+];
+export const LIVE_ROW = 2;
+export const TODAY_NOTE = '6 calls · 14 May';
+
+/** How many lines are already on screen when the console starts and at every loop (the first exchange and the answer). */
+export const OPENING_LINES = 3;
 
 /** When each line starts and how long it is spoken (s from the start of the loop). Ringing first. */
 export const RING = 2.6;

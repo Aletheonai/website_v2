@@ -38,3 +38,9 @@ Thumbs.db
 *.swo
 
 README.md   
+
+# The statistics collector (stats-worker/): Wrangler's local state and local secrets
+.wrangler/
+.dev.vars*
+!.dev.vars.example
+!stats-worker/README.md

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { ThemeToggle } from './ThemeToggle';
 import { contactEmail, eonHref, homeHref } from '../links';
@@ -27,45 +26,15 @@ const hrefFor = (item: NavItem) => (item.page === 'eon' ? eonHref() : homeHref(i
 type NavigationProps = {
   /** Which page the header sits on: marks the current page and scopes the section tracking. */
   current?: Page;
-  /**
-   * What is under the header at the top of the page. 'dark' (a night/dark hero): transparent with white words over
-   * the hero, then solid ink once the page scrolls. 'light' (default): transparent over a light top, then solid white.
-   * A full-bleed hero starts at the very top (no pt-16 on <main>) and pads its own content below the 64px header.
-   */
-  hero?: 'light' | 'dark';
 };
 
 /**
- * The header over its hero. 'dark' (an ink hero) uses SURFACE tokens, so it follows the site theme: ivory words on
- * obsidian with a gold CTA in dark, obsidian words on the light page with the obsidian CTA in light. 'light' (a hero
- * that is light in both themes) uses the FIXED light tokens.
+ * The site header: wordmark, links, theme switch, "Book a call". Fixed; clear over the top of the page, then solid with
+ * a hairline once the page scrolls. It follows the theme (surface tokens). 72px on a laptop, 68px on an iPad, 60px on a
+ * phone (--header-h in index.css). The full row shows from 768px; below it, the switch and a full-screen menu.
+ * Pages start at the very top: the first section pads its content by var(--header-h).
  */
-const theme = {
-  dark: {
-    solid: 'border-ink-line bg-ink-950',
-    link: 'text-ink-muted hover:text-ink-text',
-    linkOn: 'font-medium text-ink-text',
-    toggle: 'text-ink-text',
-    cta: 'btn btn-primary btn-sm btn-pill',
-    menu: 'on-dark on-night',
-    menuLink: 'text-ink-muted',
-    menuLinkOn: 'text-ink-text',
-    menuCta: 'btn btn-primary btn-lg btn-pill w-full',
-  },
-  light: {
-    solid: 'border-line bg-page',
-    link: 'text-muted hover:text-text',
-    linkOn: 'font-medium text-text',
-    toggle: 'text-text',
-    cta: 'btn btn-primary btn-sm btn-pill',
-    menu: 'bg-page',
-    menuLink: 'text-muted',
-    menuLinkOn: 'text-text',
-    menuCta: 'btn btn-primary btn-lg btn-pill w-full',
-  },
-} as const;
-
-export function Navigation({ current = 'home', hero = 'light' }: NavigationProps) {
+export function Navigation({ current = 'home' }: NavigationProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('');
@@ -94,7 +63,7 @@ export function Navigation({ current = 'home', hero = 'light' }: NavigationProps
     return () => observer.disconnect();
   }, [current]);
 
-  // Mobile menu: lock the page behind it, close on Escape or when the window grows to the desktop header,
+  // Phone menu: lock the page behind it, close on Escape or when the window grows to the full header,
   // keep Tab inside the header while it is open, and give focus back to the toggle when it closes.
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -109,8 +78,9 @@ export function Navigation({ current = 'home', hero = 'light' }: NavigationProps
         return;
       }
       if (e.key !== 'Tab' || !header) return;
-      const focusables = Array.from(
-        header.querySelectorAll<HTMLElement>('#mobile-menu a, #mobile-menu button, [data-menu-toggle]')
+      // The whole header is reachable (wordmark, theme switch, menu button, menu); skip what this width hides.
+      const focusables = Array.from(header.querySelectorAll<HTMLElement>('a[href], button')).filter(
+        (el) => el.getClientRects().length > 0
       );
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
@@ -122,7 +92,7 @@ export function Navigation({ current = 'home', hero = 'light' }: NavigationProps
         first.focus();
       }
     };
-    const desktop = window.matchMedia('(min-width: 1024px)');
+    const desktop = window.matchMedia('(min-width: 768px)');
     const onWiden = () => desktop.matches && setIsMenuOpen(false);
 
     window.addEventListener('keydown', onKeyDown);
@@ -139,27 +109,27 @@ export function Navigation({ current = 'home', hero = 'light' }: NavigationProps
   const isCurrent = (item: NavItem) =>
     item.page ? item.page === current : current === 'home' && item.section === activeSection;
   const ariaCurrent = (item: NavItem) => (isCurrent(item) ? (item.page ? 'page' : 'location') : undefined);
-  const t = theme[hero];
   const solid = isScrolled || isMenuOpen;
 
   return (
     <header
       ref={headerRef}
-      className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-300 ${
-        hero === 'dark' ? 'on-dark-header' : ''
-      } ${solid ? t.solid : 'border-transparent bg-transparent'}`}
+      className={`on-header fixed inset-x-0 top-0 z-50 border-b text-ink-text transition-[background-color,border-color] duration-300 ${
+        solid ? 'border-ink-line bg-ink-950' : 'border-transparent bg-transparent'
+      }`}
     >
-      <div className="shell flex h-16 items-center justify-between gap-6">
+      {/* 1px less than --header-h: the border below completes it. */}
+      <div className="shell flex h-[calc(var(--header-h)-1px)] items-center justify-between gap-4">
         <a
           href={current === 'home' ? '#top' : homeHref()}
           onClick={closeMenu}
           aria-label="Aletheon, home"
-          className="flex h-11 items-center"
+          className="flex min-h-11 items-center"
         >
-          <BrandLogo className="h-6" tone={hero === 'dark' ? 'white' : 'royal'} />
+          <BrandLogo className="h-6 md:h-[1.625rem] lg:h-7" />
         </a>
 
-        <nav aria-label="Primary" className="hidden h-full items-stretch lg:flex">
+        <nav aria-label="Primary" className="hidden gap-7 text-[0.9375rem] md:flex lg:gap-9">
           {navItems.map((item) => {
             const on = isCurrent(item);
             return (
@@ -167,13 +137,15 @@ export function Navigation({ current = 'home', hero = 'light' }: NavigationProps
                 key={item.label}
                 href={hrefFor(item)}
                 aria-current={ariaCurrent(item)}
-                className={`relative flex items-center px-4 text-[0.9375rem] transition-colors ${on ? t.linkOn : t.link}`}
+                className={`relative -mx-2.5 flex min-h-11 items-center px-2.5 transition-colors ${
+                  on ? 'text-ink-text' : 'text-ink-muted hover:text-ink-text'
+                }`}
               >
                 {item.label}
-                {/* The gold rule under the header marks where you are. */}
+                {/* The 2px rule under a link marks where you are. */}
                 <span
                   aria-hidden="true"
-                  className={`absolute inset-x-4 -bottom-px h-0.5 bg-gold transition-opacity duration-200 ${
+                  className={`absolute inset-x-2.5 bottom-0 h-0.5 bg-accent transition-opacity duration-200 ${
                     on ? 'opacity-100' : 'opacity-0'
                   }`}
                 />
@@ -182,51 +154,51 @@ export function Navigation({ current = 'home', hero = 'light' }: NavigationProps
           })}
         </nav>
 
-        <div className="hidden items-center gap-5 lg:flex">
-          <ThemeToggle surface={hero === 'dark' ? 'ink' : 'light'} />
-          <a href={homeHref('contact')} className={t.cta}>
-            Book a call
-          </a>
-        </div>
+        <div className="flex items-center gap-2 md:gap-3 lg:gap-4">
+          <ThemeToggle />
+          {/* The wrapper hides it: .btn sets its own display. */}
+          <span className="hidden md:block">
+            <a href={homeHref('contact')} className="btn btn-primary">
+              Book a call
+            </a>
+          </span>
 
-        <button
-          ref={toggleRef}
-          type="button"
-          data-menu-toggle
-          onClick={() => setIsMenuOpen((open) => !open)}
-          className={`-mr-2.5 flex h-11 w-11 items-center justify-center rounded-control lg:hidden ${t.toggle}`}
-          aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={isMenuOpen}
-          aria-controls="mobile-menu"
-        >
-          {isMenuOpen ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
-        </button>
+          <button
+            ref={toggleRef}
+            type="button"
+            onClick={() => setIsMenuOpen((open) => !open)}
+            className="menu-button md:hidden"
+            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-menu"
+          >
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       {isMenuOpen && (
         <div
           id="mobile-menu"
-          className={`fixed inset-x-0 bottom-0 top-16 flex flex-col overflow-y-auto lg:hidden ${t.menu}`}
+          className="fixed inset-x-0 bottom-0 top-[var(--header-h)] flex flex-col overflow-y-auto bg-ink-950 md:hidden"
         >
-          <nav aria-label="Menu" className="shell flex-1 pt-4">
-            <ul className="hairlines">
+          <nav aria-label="Menu" className="shell flex-1 pt-2">
+            <ul>
               {navItems.map((item) => {
                 const on = isCurrent(item);
                 return (
-                  <li key={item.label}>
+                  <li key={item.label} className="border-b border-ink-line">
                     <a
                       href={hrefFor(item)}
                       onClick={closeMenu}
                       aria-current={ariaCurrent(item)}
-                      className={`flex items-center gap-3 py-4 font-serif text-[2rem] leading-tight ${
-                        on ? t.menuLinkOn : t.menuLink
+                      className={`flex items-center gap-3 py-4 text-[2.25rem] font-semibold leading-tight tracking-[-0.045em] ${
+                        on ? 'text-ink-text' : 'text-ink-muted'
                       }`}
                     >
-                      <span
-                        aria-hidden="true"
-                        className={`h-5 w-0.5 bg-gold ${on ? 'opacity-100' : 'opacity-0'}`}
-                      />
                       {item.label}
+                      {on && <span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent" />}
                     </a>
                   </li>
                 );
@@ -234,11 +206,13 @@ export function Navigation({ current = 'home', hero = 'light' }: NavigationProps
             </ul>
           </nav>
           <div className="shell pb-8 pt-6">
-            <ThemeToggle withLabel surface={hero === 'dark' ? 'ink' : 'light'} className={`mb-6 ${t.menuLink}`} />
-            <a href={homeHref('contact')} onClick={closeMenu} className={t.menuCta}>
+            <a href={homeHref('contact')} onClick={closeMenu} className="btn btn-primary btn-lg w-full">
               Book a call
             </a>
-            <a href={`mailto:${contactEmail}`} className="fine mt-4 block text-center">
+            <a
+              href={`mailto:${contactEmail}`}
+              className="mt-2 flex min-h-11 items-center justify-center text-small text-ink-muted"
+            >
               {contactEmail}
             </a>
           </div>

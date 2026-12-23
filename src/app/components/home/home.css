@@ -1,117 +1,225 @@
 /*
  * Home page only (imported by App.tsx). Tokens only: every colour is a palette variable from index.css, every font
- * comes from the type classes (.display, .title, .numeral) or the body font, so a palette or font swap is one change
- * in the global CSS. Sections: hero, client logos, the Approach story (pinned on desktop) and its stage panels,
- * quotes, the contact form on ink. (The Results figures styles stay for when that section returns.)
+ * comes from the type classes or the body font, so a palette or font swap is one change in the global CSS. Sections:
+ * hero, client logos, the Approach story (pinned from 1024px, stacked below) and its cards, the Eon band, quotes, the
+ * contact form. (The Results figures' styles stay for when that section returns.)
  */
 
-/* Full-bleed sections: an in-page link lands with the section's own edge right under the 64px header (the global
-   scroll-padding leaves 1.5rem more, which would show a strip of the previous band). */
+/* An in-page link lands with the chapter line a little under the header: the section's edge goes behind it (the global
+   scroll-padding is the header's height + 1.5rem). */
 #main > section {
   scroll-margin-top: -1.5rem;
 }
 
+@media (min-width: 768px) {
+  #main > :is(#eon, #testimonials, #contact) {
+    scroll-margin-top: -4rem;
+  }
+}
+
+/* The pinned story fills the window below the header: land exactly where it pins, or its foot would be cut. */
+#main > .hm-approach--pinned {
+  scroll-margin-top: calc((var(--header-h) + 1.5rem) * -1);
+}
+
 /* ---- Hero ------------------------------------------------------------------------------------------------------- */
-/* The map: across the top of the hero at its own 16:10 (wider than a phone, so the dots keep their size). No mask:
-   the map thins its own dots towards every edge of its box, so it has no hard frame. On a desk it fills the right
-   part of the hero, behind the console, and leaves the headline on the plain ground. Flat surfaces only: no
-   gradient masks or veils. */
-.hm-hero__map {
-  position: absolute;
-  top: 0;
-  left: -45%;
-  right: -45%;
-  z-index: -1;
-  aspect-ratio: 16 / 10;
+.hm-hero {
+  padding-top: calc(var(--header-h) + 1.25rem);
+}
+
+.hm-hero__title {
+  margin-top: 0.75rem;
+}
+
+.hm-hero__row {
+  display: flex;
+  flex-direction: column;
+  gap: 1.375rem;
+  margin-top: 1.125rem;
+}
+
+.hm-hero__actions {
+  display: flex;
+  gap: 0.625rem;
+}
+
+/* Phones: the two buttons share the row. */
+.hm-hero__actions > .btn {
+  flex: 1;
+  padding-inline: 0.75rem;
+}
+
+.hm-hero__stage {
+  margin-top: 1.75rem;
+}
+
+@media (min-width: 640px) {
+  .hm-hero__actions > .btn {
+    flex: none;
+    padding-inline: 1.625rem;
+  }
 }
 
 @media (min-width: 768px) {
-  .hm-hero__map {
-    left: 0;
-    right: 0;
+  .hm-hero {
+    padding-top: calc(var(--header-h) + 4.25rem);
+  }
+
+  .hm-hero__title {
+    margin-top: 1.25rem;
+  }
+
+  .hm-hero__row {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+
+  .hm-hero__lead {
+    max-width: 24.5rem;
+  }
+
+  .hm-hero__stage {
+    margin-top: 3.5rem;
   }
 }
 
-/* The map's own counter and tag stay off here: the map is the backdrop (the console carries the tag),
-   and its bottom-left corner falls under the buttons on a phone. */
-.hm-hero__map .sg-map__meta {
-  display: none;
-}
-
-/* Keeps the headline perfectly readable over the map on phones and tablets: one flat veil of the ground colour
-   (no gradient). On a desk the map moves off the headline and the veil goes. */
-.hm-hero__scrim {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: color-mix(in srgb, var(--color-ink-950) 66%, transparent);
-}
-
-/* The map under the content still answers the cursor (its city tooltips) wherever there is no text or console. */
-.hm-hero__content {
-  pointer-events: none;
-}
-
-.hm-hero__content > * {
-  pointer-events: auto;
-}
-
-@media (min-width: 1280px) {
-  .hm-hero__map {
-    inset: 0 0 0 42%;
-    aspect-ratio: auto;
+@media (min-width: 1024px) {
+  .hm-hero {
+    padding-top: calc(var(--header-h) + 3.5rem);
   }
 
-  .hm-hero__scrim {
-    display: none;
+  .hm-hero__row {
+    margin-top: 2.25rem;
+  }
+
+  .hm-hero__lead {
+    max-width: 32.5rem;
+  }
+
+  .hm-hero__actions > .btn {
+    padding-inline: 1.875rem;
   }
 }
 
-.hm-hero .display {
-  max-width: 8ch;
+/* A short window (a laptop with its browser bars): the stage starts higher. */
+@media (min-width: 1024px) and (max-height: 47.5rem) {
+  .hm-hero {
+    padding-top: calc(var(--header-h) + 2.25rem);
+  }
+
+  .hm-hero__stage {
+    margin-top: 2.5rem;
+  }
 }
 
-/* ---- Client logos: one monochrome mark each, quiet until hovered ------------------------------------------------ */
-/* The files are colour logos on white or on transparent. On ink: grayscale + invert turns each into a light mark and
-   screen drops the (now black) box. In the light theme the same files only lose their colour and multiply drops the
-   white box, so the marks read dark on the light page. (A raster logo cannot take a colour token, so this is the
-   one theme-aware rule on the home page: design guide 12, rule 5.) */
+/* ---- Client logos: one quiet row, one single-colour mark each --------------------------------------------------- */
+.hm-clients {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 2.5rem;
+}
+
+.hm-clients__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+}
+
+.hm-clients__row > li {
+  display: flex;
+  align-items: center;
+  height: 5rem;
+}
+
+@media (min-width: 768px) {
+  .hm-clients {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-top: 1.5rem;
+  }
+
+  .hm-clients__row > li {
+    height: 4rem;
+  }
+
+  .hm-clients__row {
+    display: flex;
+    flex: 1;
+    justify-content: space-between;
+    max-width: 52rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hm-clients {
+    padding-top: 2rem;
+  }
+
+  .hm-clients__row > li {
+    height: 5rem;
+  }
+}
+
+/* The files are colour logos on white or on transparent. In light they only lose their colour, and multiply drops the
+   white box. On the dark page, grayscale + invert turns each into a light mark and screen drops the (now black) box.
+   (A raster logo cannot take a colour token, so this is the one theme-aware rule on the home page: design guide 12,
+   rule 5.) */
 .hm-logo {
-  filter: grayscale(1) invert(1) contrast(1.15);
-  mix-blend-mode: screen;
-  opacity: 0.62;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  filter: grayscale(1) contrast(1.15);
+  mix-blend-mode: multiply;
+  opacity: 0.72;
   transition: opacity var(--duration-base) ease;
 }
 
-[data-theme='light'] .hm-logo {
-  filter: grayscale(1) contrast(1.15);
-  mix-blend-mode: multiply;
-  opacity: 0.7;
+[data-theme='dark'] .hm-logo {
+  filter: grayscale(1) invert(1) contrast(1.15);
+  mix-blend-mode: screen;
 }
 
 li:hover > .hm-logo {
-  opacity: 0.95;
-}
-
-[data-theme='light'] li:hover > .hm-logo {
   opacity: 1;
 }
 
-/* ---- Approach: the pinned story (desktop) ---------------------------------------------------------------------- */
-/* Three chapters share one place; the active one is shown, the others wait (still read by screen readers; a focused
-   link scrolls its chapter into place). */
+/* ---- Approach: the pinned story (1024px and wider) and the stacked stages ---------------------------------------- */
+/* The sizes that change with the window's height are variables: a lower window takes the same story in a smaller size (it
+   has to fit under the header while it is pinned; engine/Pinned scales whatever does not, and we want it at 1). */
+.hm-approach {
+  --ap-gap: clamp(2.5rem, 4vw, 3.5rem); /* title to numeral */
+  --ap-num: clamp(5rem, 2rem + 6vw, 9rem);
+  --ap-name-gap: 1.25rem;
+  --ap-line-gap: 0.75rem;
+  --ap-rail-gap: clamp(2rem, 3.4vw, 3rem);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  column-gap: 2rem;
+  padding-block: 1.25rem;
+}
+
+/* Three stages share one place; the active one is shown, the others wait (still read by screen readers; a focused link
+   scrolls its stage into place). */
 .hm-story {
   display: grid;
+  margin-top: var(--ap-gap);
 }
 
 .hm-story__item {
   grid-area: 1 / 1;
-  display: flex;
-  flex-direction: column;
   opacity: 0;
   transform: translateY(1rem);
-  /* Out quickly, then the next one in: two chapters never overlap. */
+  /* A waiting stage must not take the click meant for the one on show. */
+  pointer-events: none;
+  /* Out quickly, then the next one in: two stages never overlap. */
   transition:
     opacity 160ms ease,
     transform var(--duration-base) var(--ease-standard);
@@ -124,19 +232,24 @@ li:hover > .hm-logo {
 .hm-story__item.is-active {
   opacity: 1;
   transform: none;
+  pointer-events: auto;
   transition:
     opacity 380ms var(--ease-standard) 140ms,
     transform var(--duration-settle) var(--ease-settle) 140ms;
 }
 
 .hm-story__num {
-  font-size: clamp(5rem, 2rem + 6vw, 9rem);
+  margin-left: -0.025em;
+  font-size: var(--ap-num, 5.5rem);
   line-height: 0.8;
+  letter-spacing: -0.05em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   color: var(--color-accent-ink);
 }
 
 .hm-story__name {
-  margin-top: 1.25rem;
+  margin-top: var(--ap-name-gap, 1.25rem);
   font-size: clamp(1.75rem, 1.3rem + 1.2vw, 2.5rem);
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -145,21 +258,23 @@ li:hover > .hm-logo {
 
 .hm-story__line {
   max-width: 24rem;
-  margin-top: 0.75rem;
-  margin-bottom: 1rem;
+  margin-top: var(--ap-line-gap, 0.75rem);
   font-size: var(--text-lead);
   line-height: var(--text-lead--line-height);
   color: var(--color-muted);
 }
 
-/* The rail under the chapters: a segment per stage, filling as the reader works through it. */
+.hm-story__cta {
+  margin-top: 0.5rem;
+}
+
+/* The rail under the stages: a segment each, filling as the reader works through it. */
 .hm-rail {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
   max-width: 28rem;
-  padding: 0;
-  list-style: none;
+  margin-top: var(--ap-rail-gap);
 }
 
 .hm-rail__track {
@@ -180,9 +295,11 @@ li:hover > .hm-logo {
   display: block;
   margin-top: 0.625rem;
   font-size: var(--text-micro);
+  line-height: var(--text-micro--line-height);
   letter-spacing: 0.08em;
   font-weight: 600;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--color-faint);
   transition: color var(--duration-base) ease;
 }
@@ -191,14 +308,17 @@ li:hover > .hm-logo {
   color: var(--color-text);
 }
 
-/* The deck: the active panel in front, the ones already worked through stepping back above it. */
+/* The deck: the active card in front, the ones already worked through stepping back above it (the top padding is their
+   room, so they count in the story's height). */
 .hm-deck {
   display: grid;
+  min-width: 0;
   padding-top: 3.5rem;
 }
 
 .hm-deck__card {
   grid-area: 1 / 1;
+  min-width: 0;
   transform-origin: 50% 0;
   transition:
     transform var(--duration-settle) var(--ease-settle),
@@ -213,26 +333,16 @@ li:hover > .hm-logo {
 .hm-deck__card[data-depth='1'] {
   z-index: 2;
   transform: translateY(-1.75rem) scale(0.95);
-  filter: brightness(0.72);
+  filter: brightness(0.88);
 }
 
 .hm-deck__card[data-depth='2'] {
   z-index: 1;
   transform: translateY(-3.5rem) scale(0.9);
-  filter: brightness(0.5);
+  filter: brightness(0.76);
 }
 
-/* A panel that stepped back shows only its edge: its contents fade, so no half-hidden text peeks out. */
-.hm-deck__card .hm-sp > * {
-  transition: opacity 150ms ease;
-}
-
-.hm-deck__card:not([data-depth='0']) .hm-sp > * {
-  opacity: 0;
-}
-
-/* In the light theme the panels are white cards: stepping back only greys them a touch (a dimmed white card would
-   read as a grey slab on the light page). */
+/* White cards: stepping back only greys them a touch (a dimmed white card would read as a grey slab on the page). */
 [data-theme='light'] .hm-deck__card[data-depth='1'] {
   filter: brightness(0.96);
 }
@@ -248,31 +358,107 @@ li:hover > .hm-logo {
   pointer-events: none;
 }
 
-/* ---- Stage panels (StageVisuals.tsx): product panels on the light page (ink in dark, white cards in light) ------- */
+/* A card that stepped back shows only its edge: its contents fade, so no half-hidden text peeks out. */
+.hm-deck__card .hm-sp > * {
+  transition: opacity 150ms ease;
+}
+
+.hm-deck__card:not([data-depth='0']) .hm-sp > * {
+  opacity: 0;
+}
+
+/* A window under 880px (a 13-inch laptop, an iPad on its side): the story has little air of its own under it, so the
+   band that follows waits. */
+@media (min-width: 1024px) and (max-height: 55rem) {
+  .hm-approach--pinned {
+    padding-bottom: 4rem;
+  }
+}
+
+/* A window under 760px (a laptop with its browser bars). */
+@media (min-width: 1024px) and (max-height: 47.5rem) {
+  .hm-approach {
+    --ap-gap: 2rem;
+    --ap-num: 6rem;
+    --ap-name-gap: 1rem;
+    --ap-line-gap: 0.5rem;
+    --ap-rail-gap: 1.25rem;
+    padding-block: 0.75rem;
+  }
+
+  .hm-approach .chapter-title {
+    margin-top: 1rem;
+  }
+
+  .hm-approach .hm-story__cta {
+    margin-top: 0.125rem;
+  }
+}
+
+/* Stacked: phones, iPad portrait, reduced motion. */
+.hm-stacked {
+  display: grid;
+  gap: 3.5rem;
+  margin-top: 3rem;
+}
+
+.hm-stacked__stage {
+  display: grid;
+  gap: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-line-strong);
+}
+
+.hm-stacked__card {
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .hm-stacked {
+    gap: 5rem;
+    margin-top: 4rem;
+  }
+
+  .hm-stacked__stage {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    padding-top: 2.5rem;
+  }
+
+  .hm-stacked__stage .hm-story__num {
+    font-size: clamp(5.5rem, 2rem + 6vw, 9rem);
+  }
+}
+
+/* ---- Stage cards (StageVisuals.tsx): white cards on the page in light, graphite in dark ------------------------- */
 .hm-sp {
-  font-size: var(--text-ui);
+  overflow: hidden;
+  border: 1px solid var(--color-ink-line-strong);
+  border-radius: 1rem;
+  background: var(--color-ink-900);
   box-shadow: var(--shadow-float);
+  font-size: var(--text-ui);
+  line-height: var(--text-ui--line-height);
+  color: var(--color-ink-text);
 }
 
 .hm-sp__head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem;
   min-height: 3.5rem;
   padding: 0.75rem 1.25rem;
+  white-space: nowrap;
 }
 
 .hm-sp__title {
+  margin-right: auto;
   font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--color-ink-text);
 }
 
 .hm-sp__meta {
   color: var(--color-ink-muted);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .hm-sp__bar {
@@ -288,27 +474,17 @@ li:hover > .hm-logo {
   transition: transform var(--duration-slow) var(--ease-standard);
 }
 
-.hm-sp__rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .hm-sp__row {
   display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 1rem;
   min-height: 4.75rem;
-  padding: 0.75rem 1.25rem;
+  padding: 0.5rem 1.25rem;
   border-bottom: 1px solid var(--color-ink-line);
   transition:
     background-color var(--duration-base) ease,
     box-shadow var(--duration-base) ease;
-}
-
-.hm-sp__row--mark {
-  grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
 .hm-sp__row.is-active {
@@ -316,12 +492,16 @@ li:hover > .hm-logo {
   box-shadow: inset 2px 0 0 var(--color-accent);
 }
 
+.hm-sp__row .sg-mark {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
 .hm-sp__name {
   display: block;
   font-size: 1rem;
   font-weight: 500;
   line-height: 1.35;
-  color: var(--color-ink-text);
 }
 
 .hm-sp__sub {
@@ -348,22 +528,18 @@ li:hover > .hm-logo {
   font-weight: 400;
 }
 
-.hm-sp__state--working {
-  color: var(--color-ink-text);
-}
-
-.hm-sp__state--confirmed {
+.hm-sp__state--ok {
   color: var(--color-ok-bright);
 }
 
-.hm-sp__state--mismatch {
+.hm-sp__state--attn {
   color: var(--color-attn);
 }
 
 .hm-sp__foot {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 2rem;
+  gap: 0.25rem 2rem;
   padding: 1rem 1.25rem;
   color: var(--color-ink-faint);
 }
@@ -375,6 +551,134 @@ li:hover > .hm-logo {
   font-variant-numeric: tabular-nums;
 }
 
+/* A phone's card has no room for one line: the count goes under the title, the tag stays on the right. */
+@media (max-width: 29.99rem) {
+  .hm-sp__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+
+  .hm-sp__meta {
+    grid-row: 2;
+  }
+
+  .hm-sp__head > .example-tag {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+
+  .hm-sp__state {
+    min-width: 0;
+  }
+}
+
+/* ---- The Eon band ----------------------------------------------------------------------------------------------- */
+.hm-eon__head {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.hm-eon__intro {
+  max-width: 25rem;
+}
+
+/* Edge to edge on a phone, so the world is as large as it can be. */
+.hm-eon__map {
+  margin: 2rem -1.25rem 0;
+}
+
+.hm-eon__map .sg-map__meta {
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .hm-eon__head {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .hm-eon__intro {
+    flex: 0 1 25rem;
+  }
+
+  .hm-eon__map {
+    margin: 3rem 0 0;
+  }
+
+  .hm-eon__map .sg-map__meta {
+    padding-inline: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hm-eon__head {
+    margin-top: 2.5rem;
+  }
+
+  .hm-eon__map {
+    margin-top: 3.5rem;
+  }
+}
+
+.hm-facts {
+  display: grid;
+  gap: 2rem 1.5rem;
+  margin-top: 3rem;
+}
+
+@media (min-width: 640px) {
+  .hm-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .hm-facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 3.5rem;
+  }
+}
+
+.hm-fact {
+  padding-top: 1.125rem;
+  border-top: 1px solid var(--color-ink-line-strong);
+}
+
+.hm-fact__value {
+  display: flex;
+  align-items: center;
+  margin-top: 0.875rem;
+  font-size: clamp(1.75rem, 1.2rem + 0.9vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+
+.hm-fact__value--figure {
+  font-size: 3.5rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* Side by side, the words sit on the figure's middle line. */
+@media (min-width: 640px) {
+  .hm-fact__value {
+    min-height: 3.5rem;
+  }
+}
+
+.hm-fact__line {
+  margin-top: 0.625rem;
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+
 /* ---- Results: huge figures ------------------------------------------------------------------------------------- */
 .hm-figure {
   font-size: clamp(5rem, 2.5rem + 7.5vw, 10rem);
@@ -382,27 +686,89 @@ li:hover > .hm-logo {
   color: var(--color-gold-light);
 }
 
-/* ---- Testimonials: editorial quotes ---------------------------------------------------------------------------- */
+/* ---- Clients: one quote large, two beside it --------------------------------------------------------------------- */
+.hm-quotes {
+  display: grid;
+  gap: 3rem 4rem;
+  margin-top: 2.5rem;
+}
+
 .hm-quote {
-  max-width: 34em;
-  font-size: clamp(1.5rem, 1.05rem + 1.5vw, 2.375rem);
-  line-height: 1.22;
-  letter-spacing: -0.025em;
-  font-weight: 500;
-  text-indent: -0.45em;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
   text-wrap: pretty;
-  color: var(--color-text);
 }
 
-.hm-quote__company {
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+.hm-quote--featured {
+  font-size: clamp(1.875rem, 4vw, 3.375rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  font-weight: 500;
 }
 
-/* ---- Contact: the form on a raised panel on ink ---------------------------------------------------------------- */
+.hm-quotes__side > figure + figure {
+  margin-top: 1.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-line-strong);
+}
+
+@media (min-width: 1024px) {
+  .hm-quotes {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    margin-top: 4rem;
+  }
+}
+
+/* ---- Contact ---------------------------------------------------------------------------------------------------- */
+/* Under the footer by 1px: at a fractional height the page's ground would show between them as a pale line. */
+#contact {
+  margin-bottom: -1px;
+}
+
+.hm-contact {
+  display: grid;
+  gap: 2.5rem 4rem;
+  margin-top: 2rem;
+}
+
+@media (min-width: 1024px) {
+  .hm-contact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    margin-top: 2.5rem;
+  }
+}
+
+.hm-contact__email {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  font-size: 1.0625rem;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.hm-contact__email:hover {
+  color: var(--color-gold-light);
+  text-decoration-thickness: 2px;
+}
+
+/* The form: a graphite card on the obsidian. */
 .hm-form {
-  padding: clamp(1.5rem, 0.9rem + 2vw, 2.75rem);
+  padding: 1.25rem;
+  border: 1px solid var(--color-ink-line);
+  border-radius: 1rem;
+  background: var(--color-ink-900);
+}
+
+@media (min-width: 640px) {
+  .hm-form {
+    padding: 2rem;
+  }
 }
 
 .hm-form .field-label {
@@ -410,8 +776,10 @@ li:hover > .hm-logo {
 }
 
 .hm-form .field {
+  min-height: 3rem;
   border-color: var(--color-ink-line-field);
-  background: var(--color-ink-900);
+  border-radius: 6px;
+  background: var(--color-ink-950);
   color: var(--color-ink-text);
 }
 
@@ -435,21 +803,17 @@ li:hover > .hm-logo {
   color: var(--color-err-bright);
 }
 
-.hm-form .fine {
-  color: var(--color-ink-faint);
-}
-
-/* A topic: the platform's chip, as a pill; the chosen one is the primary pill (gold on ink, obsidian in light). */
+/* A topic: a 44px pill; the chosen one is filled ivory with a tick. */
 .hm-topic {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  min-height: 2.5rem;
-  padding-inline: 1rem;
+  min-height: 2.75rem;
+  padding-inline: 1.125rem;
   border: 1px solid var(--color-ink-line-strong);
   border-radius: 999px;
   font-size: var(--text-small);
-  color: var(--color-ink-muted);
+  color: var(--color-ink-text);
   cursor: pointer;
   transition:
     border-color var(--duration-fast) ease,
@@ -459,26 +823,37 @@ li:hover > .hm-logo {
 
 .hm-topic:hover {
   border-color: var(--color-ink-faint);
-  color: var(--color-ink-text);
 }
 
 .hm-topic.is-on {
-  border-color: var(--color-cta);
-  background: var(--color-cta);
-  color: var(--color-on-cta);
+  border-color: var(--color-ink-text);
+  background: var(--color-ink-text);
+  color: var(--color-ink-950);
+  font-weight: 500;
 }
 
-.hm-topic:has(:focus-visible) {
-  outline: 2px solid var(--color-ink-text);
+/* Browsers without :has() show the ring on any focus, so keyboard users never lose it. */
+.hm-topic:focus-within {
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
-/* ---- Reduced motion: final states, nothing slides ------------------------------------------------------------- */
+@supports selector(:has(*)) {
+  .hm-topic:focus-within {
+    outline: none;
+  }
+
+  .hm-topic:has(:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* ---- Reduced motion: final states, nothing fades ---------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-  .hm-story__item,
-  .hm-deck__card,
   .hm-sp__bar > span,
   .hm-sp__row,
+  .hm-topic,
   .hm-logo {
     transition: none;
   }

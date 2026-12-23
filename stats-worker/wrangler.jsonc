@@ -1,0 +1,28 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "aletheon-stats",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Keep this off. Cloudflare turns request logs on for new Workers, and those logs can hold network addresses and
+  // browser details. We promise not to store either.
+  "observability": { "enabled": false },
+  "vars": {
+    // The sites that may send hits and open the dashboard. Local development overrides this in .dev.vars.
+    "ALLOWED_ORIGINS": "https://aletheon.ai,https://www.aletheon.ai",
+    // Counting stops for the day (UTC) after this many page views.
+    "DAILY_CAP": "50000"
+  },
+  // Deploying fails until this secret is set, so the collector can never go online without a password.
+  "secrets": { "required": ["STATS_PASSWORD"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "aletheon-stats",
+      // Filled in by `npm run db:create`. Not a secret.
+      "database_id": "not-created-yet"
+    }
+  ],
+  "dev": { "port": 8787 }
+}

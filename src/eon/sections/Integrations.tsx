@@ -1,12 +1,13 @@
+import { ChapterHead } from '../../app/components/ChapterHead';
 import { Section } from '../../app/components/Section';
 import { Reveal } from '../../app/components/motion';
 
 /*
- * A system diagram on ivory: your CRM and tools ⇄ Eon ⇄ phone lines (calls made and answered), your team under Eon. Each connector is
- * a hairline with small pulses travelling along it (what passes between the two), labelled in words. Generic on
- * purpose: no vendor or system names. Sources: DOCS/4_Product_overview (the list read from the client's system, the
- * result written back as a note, Excel export) and the one-pagers (our line or the client's office lines).
- * Wide screens: one row with the team under Eon. Below lg: a column. Reduced motion: the pulses rest on the line.
+ * A system diagram: your CRM and tools ⇄ Eon ⇄ phone lines (calls made and answered), your team under Eon. Each
+ * connector is a hairline with small pulses travelling along it (what passes between the two), labelled in words.
+ * Generic on purpose: no vendor or system names. Sources: DOCS/4_Product_overview (the list read from the client's
+ * system, the result written back as a note, Excel export) and the one-pagers (our line or the client's office lines).
+ * From 768px: one row with the team under Eon. On phones: a column. Reduced motion: the pulses rest on the line.
  */
 
 type Dir = 'out' | 'back' | 'both';
@@ -26,8 +27,8 @@ function Wire({ label, back, dir = 'both', vertical = false }: { label: string; 
 
 function Node({ kicker, title, note, eon = false }: { kicker: string; title: string; note?: string; eon?: boolean }) {
   return (
-    <div className={`eon-node ${eon ? 'eon-node--eon' : ''}`}>
-      <p className="eon-node__kicker">
+    <div className={eon ? 'stage eon-node eon-node--eon' : 'eon-node'}>
+      <p className="label eon-node__kicker">
         {eon && <span className="live-dot is-live" aria-hidden="true" />}
         {kicker}
       </p>
@@ -39,12 +40,17 @@ function Node({ kicker, title, note, eon = false }: { kicker: string; title: str
 
 export function Integrations() {
   return (
-    <Section id="integrations" tone="ivory" divided labelledBy="integrations-title">
-      <h2 id="integrations-title" className="title max-w-[20ch]">
-        Works inside the systems you already use.
-      </h2>
+    <Section id="integrations" flush className="eon-sec" labelledBy="integrations-title">
+      <ChapterHead
+        num="03"
+        label="Integrations"
+        note="Lists in, results back"
+        title="Works inside the systems you already use."
+        titleId="integrations-title"
+        titleClassName="max-w-[20ch]"
+      />
 
-      <Reveal fade className="mt-14 md:mt-20">
+      <Reveal fade className="mt-10 lg:mt-16">
         <div role="group" aria-label="How Eon connects to your systems" className="eon-diagram">
           <Node kicker="Your systems" title="CRM, spreadsheets or your API" note="Email · Ticketing · Your database" />
           <Wire label="Today’s list" back="The result, written back" />

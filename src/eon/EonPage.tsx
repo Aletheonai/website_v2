@@ -3,6 +3,7 @@ import { Navigation } from '../app/components/Navigation';
 import { Footer } from '../app/components/Footer';
 import { useInPageLinks } from '../app/useInPageLinks';
 import { useTheme } from '../app/theme';
+import { SectionMenu } from './SectionMenu';
 import { Overview } from './sections/Overview';
 import { Demo } from './sections/Demo';
 import { HowItWorks } from './sections/HowItWorks';
@@ -15,14 +16,14 @@ import { ContactCta } from './sections/ContactCta';
 import './eon.css';
 
 /*
- * The Eon product page (/eon/): cinematic and dark-first (light when the visitor picks it: every section is built
- * with surface tokens, so it follows the theme by itself). One dominant visual per section, night and ivory in turn:
- *   overview (night: the live call console) → demo (night: the call replay in a product window) → how it works
- *   (night, pinned: the call story driven by scroll) → integrations (ivory: the system diagram) → capabilities (night:
- *   the live dashboard) → languages (dark band: the call map) → use cases (ivory) → safeguards (night: the call
- *   rules) → contact-cta (dark band) → footer (night). (The rollout section is out for now: Rollout.tsx deleted.)
- * Section ids are linked from the header, the footer and the home page: keep them. Facts come from the product
- * documents only (see each section's source note). Never name vendors or clients.
+ * The Eon product page (/eon/), "Paper and stone": warm white (obsidian in the dark theme), large headlines, mono
+ * chapters, the product inside stages (white cards in light, graphite in dark).
+ *   overview (the live call console) → the section menu, which sticks → 01 a call (the voiced player) → 02 how it works
+ *   (pinned: the call story driven by scroll) → 03 integrations (the system diagram) → 04 capabilities (the live
+ *   dashboard) → 05 languages (the obsidian band: the live map) → 06 use cases → 07 safeguards (the call rules) →
+ *   contact-cta (obsidian, joined to the footer).
+ * Section ids are linked from the header, the footer, the home page and SectionMenu.tsx: keep them. Facts come from the
+ * product documents only (see each section's source note). Never name vendors or clients.
  */
 export default function EonPage() {
   useInPageLinks();
@@ -33,9 +34,10 @@ export default function EonPage() {
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-      <Navigation current="eon" hero="dark" />
-      <main id="main">
+      <Navigation current="eon" />
+      <main id="main" className="paper">
         <Overview />
+        <SectionMenu />
         <Demo />
         <HowItWorks />
         <Integrations />
@@ -45,7 +47,7 @@ export default function EonPage() {
         <Safeguards />
         <ContactCta />
       </main>
-      <Footer />
+      <Footer variant="slim" />
       <Toaster theme={theme} position="bottom-right" toastOptions={{ style: { fontFamily: 'inherit' } }} />
     </>
   );

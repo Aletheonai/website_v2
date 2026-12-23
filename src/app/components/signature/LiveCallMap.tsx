@@ -4,11 +4,13 @@
  *   <LiveCallMap className="…" density="hero" />   hero: Europe, the Mediterranean and the Gulf, 16:10
  *   <LiveCallMap density="section" />             section: the world (15 places, New York to Sydney), 2:1, calmer
  * Sizing: fills its parent's width at its aspect; pass className to override (e.g. "aspect-auto h-full"): the map
- * covers any box, centred on its region. Transparent: sits on ink.
+ * covers any box, centred on its region. Transparent: sits on ink. The section map has its "Example" tag and counter
+ * in a row under the map (never over a place); the hero map keeps them in its corner.
  *
  * From one of a few origins (cities.ts ORIGINS, picked per call, never the same twice in a row), a call draws an arc to a business, rings (soft pulses), goes live (an accent ring), then settles as
- * a blue tick (handled) or an amber mark (a difference) and fades. Flat: solid lines, crisp rings, no glows. A small
- * counter ticks as calls finish. Each place has a detail (its business, city and country, language, what the call is
+ * a blue tick (handled) or an amber mark (a difference) and fades. Flat: solid lines, crisp rings, no glows. A live
+ * call names its city and its time (mono 12px) where there is room: labelOf() picks a spot that no arc, mark or other
+ * label touches for as long as the label shows, or leaves the label out. A small counter ticks as calls finish. Each place has a detail (its business, city and country, language, what the call is
  * about, its status): hover it (mouse), tap it (touch), or, on the section map, Tab to the places and move between
  * them with the arrow keys. The schedule is a pure function of time (seeded), so reduced motion shows one composed
  * frame with calls at every stage. Paused off-screen (useCanvas). The hero map is decorative (no keyboard stops).
@@ -16,10 +18,10 @@
  * alternative below.
  */
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { FINE_POINTER, crisp, matches, useCanvas, withAlpha, type Palette } from '@/app/components/engine';
+import { FINE_POINTER, matches, useCanvas, withAlpha, type Palette } from '@/app/components/engine';
 import { LAND } from '@/app/components/visuals/dotmapData';
 import { ORIGINS, PLACES, originsIn, placesIn } from './cities';
-import { LiveTag, clamp, easeOut, hash, mmss, sansFont, step, token } from './shared';
+import { LiveTag, clamp, easeOut, hash, mmss, step, token } from './shared';
 
 export type LiveCallMapProps = {
   className?: string;
@@ -36,8 +38,19 @@ const CFG = {
   section: { lon: 33, lat: 12, span: 262, latSpan: 128, cities: PLACES, origins: ORIGINS, every: 1.9, aspect: 'aspect-[2/1]' },
 } as const;
 
+/**
+ * The whole world, coast to coast: the section map takes this view when its box is wider than 2.2:1 and large enough
+ * to keep Europe's cities apart (className="lg:aspect-[5/2]").
+ */
+const WORLD = { lon: 5, lat: 13, span: 355, latSpan: 140 };
+const viewOf = (w: number, h: number, density: 'hero' | 'section') =>
+  density === 'section' && w >= 800 && w / h > 2.2 ? WORLD : CFG[density];
+
 const PREWARM = 48;
 const DRAW = 1.1;
+/** After a call ends: its arc fades over ARC_OUT s; its mark and label are gone after MARK_OUT s. */
+const ARC_OUT = 1.4;
+const MARK_OUT = 4.4;
 
 type Call = { start: number; city: number; ring: number; live: number; attn: boolean; res: number };
 
@@ -52,7 +65,7 @@ function callAt(i: number, every: number, n: number): Call {
   return { start, city: (i * strideFor(n) + 3) % n, ring, live, attn: hash(i + 0.97) < 0.11, res: start + DRAW + ring + live };
 }
 
-const LIFE = DRAW + 2.5 + 6 + 4.4;
+const LIFE = DRAW + 2.5 + 6 + MARK_OUT;
 
 /**
  * The origin of call i: a seeded pick among the density's origins, never the previous call's origin and never the
@@ -110,13 +123,17 @@ type Geo = {
   pts: [number, number][];
   /** The origins, projected. */
   os: [number, number][];
+  /** Where each call's label goes on this map (null: no free spot), by call index. See labelOf. */
+  labels: Map<number, Rect | null>;
 };
+
+type Rect = { x: number; y: number; w: number; h: number };
 
 /** The cached land layer is drawn with the palette: rebuild it on a new size or a new theme. */
 const geoKey = (w: number, h: number, dpr: number, p: Palette) => `${w}x${h}@${dpr}/${p.theme}`;
 
 function buildGeo(w: number, h: number, dpr: number, density: 'hero' | 'section', p: Palette): Geo {
-  const c = CFG[density];
+  const c = { ...CFG[density], ...viewOf(w, h, density) };
   const cos = Math.cos((c.lat * Math.PI) / 180);
   const k = Math.max(w / (c.span * cos), h / c.latSpan);
   const X = (lon: number) => w / 2 + (lon - c.lon) * k * cos;
@@ -127,26 +144,13 @@ function buildGeo(w: number, h: number, dpr: number, density: 'hero' | 'section'
   layer.height = Math.round(h * dpr);
   const g = layer.getContext('2d')!;
   g.scale(dpr, dpr);
-  const px = 1 / dpr;
-
-  // Graticule every 10°.
-  g.fillStyle = withAlpha(p.inkText, 0.045);
-  for (let lon = -180; lon <= 180; lon += 10) {
-    const x = X(lon);
-    if (x > 0 && x < w) g.fillRect(crisp(x, px) - px / 2, 0, px, h);
-  }
-  for (let lat = -60; lat <= 80; lat += 10) {
-    const y = Y(lat);
-    if (y > 0 && y < h) g.fillRect(0, crisp(y, px) - px / 2, w, px);
-  }
 
   // Land, sampled on a screen grid.
   const s = clamp(w / 150, 4.6, 8.5);
   const r = s < 6 ? 0.8 : 1;
-  // Dots thin out towards the edges (each dot a flat alpha, in four steps), so the map has no hard frame. Land is the
-  // confirmed blue on ink; in the light theme a warm grey (a blue wash on the light page reads violet, and the light
-  // page has one accent).
-  const sea = p.theme === 'light' ? p.royal400 : token('--color-sea', p.ok);
+  // Dots thin out towards the edges (each dot a flat alpha, in four steps), so the map has no hard frame. Land is a
+  // neutral grey in both themes: gold and blue on the map always mean a call.
+  const land = p.theme === 'light' ? p.royal400 : p.inkLineField;
   const buckets: [number, number][][] = [[], [], [], []];
   for (let y = s / 2; y < h; y += s) {
     const lat = c.lat - (y - h / 2) / k;
@@ -158,7 +162,7 @@ function buildGeo(w: number, h: number, dpr: number, density: 'hero' | 'section'
     }
   }
   buckets.forEach((list, b) => {
-    g.fillStyle = withAlpha(sea, [0.2, 0.38, 0.55, 0.72][b]);
+    g.fillStyle = withAlpha(land, [0.28, 0.5, 0.72, 0.9][b]);
     g.beginPath();
     for (const [x, y] of list) {
       g.moveTo(x + r, y);
@@ -167,12 +171,12 @@ function buildGeo(w: number, h: number, dpr: number, density: 'hero' | 'section'
     g.fill();
   });
 
-
   return {
     key: geoKey(w, h, dpr, p),
     layer,
     pts: c.cities.map((ct) => [X(ct.lon), Y(ct.lat)]),
     os: c.origins.map((o) => [X(o[0]), Y(o[1])]),
+    labels: new Map(),
   };
 }
 
@@ -181,9 +185,77 @@ function bez(o: [number, number], d: [number, number], t: number): [number, numb
   const my = (o[1] + d[1]) / 2;
   const len = Math.hypot(d[0] - o[0], d[1] - o[1]);
   const cx = mx;
-  const cy = my - len * 0.28;
+  // Bent upwards, but never so far that a long arc leaves the top of the map.
+  const cy = Math.max(my - len * 0.28, 16 - my);
   const u = 1 - t;
   return [u * u * o[0] + 2 * u * t * cx + t * t * d[0], u * u * o[1] + 2 * u * t * cy + t * t * d[1]];
+}
+
+/* ---- Labels ------------------------------------------------------------------------------------------------------
+ * A label ("Tokyo 0:05") shows from the moment its call goes live until its mark has faded. The schedule is known, so
+ * its place is chosen once, for that whole time: next to its mark, clear of every arc, mark, origin, resting
+ * place and earlier label that shares any of it, and inside the map. No free spot: no label (the place still has its detail on hover or tap).
+ */
+const LABEL_H = 18;
+const labelFrom = (c: Call) => c.start + DRAW + c.ring;
+const labelTo = (c: Call) => c.res + MARK_OUT;
+const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const near = (r: Rect, x: number, y: number, d: number) =>
+  Math.hypot(x - clamp(x, r.x, r.x + r.w), y - clamp(y, r.y, r.y + r.h)) < d;
+
+function labelOf(i: number, density: 'hero' | 'section', G: Geo, w: number, h: number, widthOf: (city: string) => number) {
+  const hit = G.labels.get(i);
+  if (hit !== undefined) return hit;
+  const { cities, every } = CFG[density];
+  const n = cities.length;
+  const call = callAt(i, every, n);
+  const [x, y] = G.pts[call.city];
+  const from = labelFrom(call);
+  const to = labelTo(call);
+
+  // Everything else on the map while this label shows.
+  const points: [number, number][] = [];
+  const marks: [number, number][] = [];
+  const taken: Rect[] = [];
+  const reach = Math.ceil(LIFE / every) + 1;
+  for (let j = Math.max(0, i - reach); j <= i + reach; j++) {
+    const c = callAt(j, every, n);
+    const d = G.pts[c.city];
+    if (c.start < to && c.res + ARC_OUT > from) {
+      const o = G.os[originOf(j, density)];
+      const steps = Math.max(8, Math.ceil(Math.hypot(d[0] - o[0], d[1] - o[1]) / 5));
+      for (let k = 0; k <= steps; k++) points.push(bez(o, d, k / steps));
+    }
+    if (j !== i && c.start + DRAW < to && labelTo(c) > from) marks.push(d);
+    const other = j < i ? G.labels.get(j) : null;
+    if (other && labelFrom(c) < to && labelTo(c) > from) taken.push(other);
+  }
+
+  const tw = widthOf(cities[call.city].city);
+  const spots: [number, number][] = [
+    [x + 12, y - LABEL_H / 2],
+    [x - 12 - tw, y - LABEL_H / 2],
+    [x + 9, y + 8],
+    [x + 9, y - 8 - LABEL_H],
+    [x - 9 - tw, y + 8],
+    [x - 9 - tw, y - 8 - LABEL_H],
+    [x - tw / 2, y + 13],
+    [x - tw / 2, y - 13 - LABEL_H],
+  ];
+  const best =
+    spots
+      .map(([rx, ry]): Rect => ({ x: rx, y: ry, w: tw, h: LABEL_H }))
+      .find(
+        (r) =>
+          r.x >= 2 && r.x + r.w <= w - 2 && r.y >= 2 && r.y + r.h <= h - 2 &&
+          !taken.some((o) => overlaps(r, { x: o.x - 6, y: o.y - 3, w: o.w + 12, h: o.h + 6 })) &&
+          !points.some(([ax, ay]) => near(r, ax, ay, 3)) &&
+          !marks.some(([mx, my]) => near(r, mx, my, 13)) &&
+          !G.os.some(([ox, oy]) => near(r, ox, oy, 9)) &&
+          !G.pts.some(([cx, cy], k) => k !== call.city && near(r, cx, cy, 1)),
+      ) ?? null;
+  G.labels.set(i, best);
+  return best;
 }
 
 type Stage = { kind: 'ring' | 'live' | 'ok' | 'attn' | 'queued'; secs: number };
@@ -253,7 +325,7 @@ export function LiveCallMap({ className = '', density = 'hero' }: LiveCallMapPro
   const base = useMemo(() => finished(PREWARM, cfg.every, n), [cfg.every, n]);
 
   const { ref, invalidate } = useCanvas(
-    ({ ctx, width: w, height: h, dpr, px, time, palette: p, reduced }) => {
+    ({ ctx, width: w, height: h, dpr, time, palette: p, reduced }) => {
       const key = geoKey(w, h, dpr, p);
       if (!geo.current || geo.current.key !== key) {
         geo.current = buildGeo(w, h, dpr, density, p);
@@ -278,18 +350,19 @@ export function LiveCallMap({ className = '', density = 'hero' }: LiveCallMapPro
 
       const last = Math.floor(T / cfg.every);
       const first = Math.max(0, last - Math.ceil(LIFE / cfg.every) - 1);
-      const labels: [number, number, string][] = [];
+      ctx.font = `500 12px ${token('--font-mono', 'monospace')}`;
+      const widthOf = (city: string) => ctx.measureText(`${city} 0:00`).width + 8;
       // How strongly each origin is in use now (its brightest arc), for its marker.
       const busy = G.os.map(() => 0);
       for (let i = first; i <= last; i++) {
         const c = callAt(i, cfg.every, n);
         const age = T - c.start;
-        if (age < 0 || T > c.res + 4.4) continue;
+        if (age < 0 || T > c.res + MARK_OUT) continue;
         const d = G.pts[c.city];
         const oi = originOf(i, density);
         const o = G.os[oi];
         const drawn = easeOut(age / DRAW);
-        const arcA = 1 - step(c.res, c.res + 1.4, T);
+        const arcA = 1 - step(c.res, c.res + ARC_OUT, T);
         busy[oi] = Math.max(busy[oi], arcA);
 
         // The arc, drawn from the origin: a solid line.
@@ -337,20 +410,19 @@ export function LiveCallMap({ className = '', density = 'hero' }: LiveCallMapPro
           ctx.beginPath();
           ctx.arc(d[0], d[1], 2.4 * sc, 0, Math.PI * 2);
           ctx.fill();
-          if (!small) labels.push([d[0], d[1], `${cfg.cities[c.city].city} · ${mmss(lt)}`]);
         } else {
           // Settled: a blue tick or an amber mark, then it fades.
-          const a = 1 - step(c.res + 2.6, c.res + 4.4, T);
+          const a = 1 - step(c.res + 2.6, c.res + MARK_OUT, T);
           const g = T - c.res;
           const sIn = g < 0.35 ? 1 + 0.25 * Math.sin((g / 0.35) * Math.PI) * (g / 0.35) : 1;
           const r = 5.5 * sc * Math.min(1, easeOut(g / 0.3)) * sIn;
           ctx.globalAlpha = a;
-          // Glyphs take their fill's partner: on-attn on the amber, ivory on the blue (dark in both themes).
-          ctx.fillStyle = c.attn ? p.attn : p.ok;
+          // Glyphs take their fill's partner: on-attn on the amber, the ground's own colour on the blue.
+          ctx.fillStyle = c.attn ? p.attn : p.okBright;
           ctx.beginPath();
           ctx.arc(d[0], d[1], r, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = c.attn ? p.onAttn : p.ivory;
+          ctx.strokeStyle = c.attn ? p.onAttn : p.ink950;
           ctx.lineWidth = 1.4 * sc;
           ctx.lineCap = 'round';
           ctx.beginPath();
@@ -369,38 +441,38 @@ export function LiveCallMap({ className = '', density = 'hero' }: LiveCallMapPro
         }
       }
 
-      // Live labels.
-      if (labels.length) {
-        ctx.font = `500 11px ${sansFont()}`;
-        ctx.textBaseline = 'middle';
-        for (const [x, y, s] of labels) {
-          ctx.fillStyle = withAlpha(p.ink950, 0.7);
-          const tw = ctx.measureText(s).width;
-          const lx = x + 11 + tw + 12 > w - 6 ? x - 11 - tw - 12 : x + 11;
-          ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(lx, y - 9, tw + 12, 18, 9);
-          else ctx.rect(lx, y - 9, tw + 12, 18);
-          ctx.fill();
-          ctx.fillStyle = p.inkMuted;
-          ctx.fillText(s, lx + 6, y + 0.5);
-        }
+      // The labels: the city and the call's time, then the city alone until its mark has faded.
+      ctx.textBaseline = 'middle';
+      for (let i = Math.max(0, first - 8); i <= last; i++) {
+        const c = callAt(i, cfg.every, n);
+        // In call order, always: a label's place depends on the earlier ones.
+        const r = labelOf(i, density, G, w, h, widthOf);
+        // An open detail replaces its place's label; on a small map it covers the others too.
+        const covered = hoverRef.current === c.city || (small && hoverRef.current >= 0);
+        if (!r || T < labelFrom(c) || T > labelTo(c) || covered) continue;
+        const city = cfg.cities[c.city].city;
+        const text = T < c.res ? `${city} ${mmss(T - labelFrom(c))}` : city;
+        // The label stays against its mark: right-aligned when it sits on the left.
+        const left = r.x + r.w <= G.pts[c.city][0];
+        ctx.globalAlpha = easeOut((T - labelFrom(c)) / 0.4) * (1 - step(c.res + 2.6, c.res + MARK_OUT, T));
+        ctx.fillStyle = p.inkMuted;
+        ctx.textAlign = left ? 'right' : 'left';
+        ctx.fillText(text, left ? r.x + r.w - 4 : r.x + 4, r.y + LABEL_H / 2 + 0.5);
       }
+      ctx.globalAlpha = 1;
+      ctx.textAlign = 'left';
 
-      // The origins: a quiet accent dot each; one with a call in flight grows a breathing ring.
+      // The origins: a small open ring each; one with a call in flight grows and breathes.
       const br = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(time * 1.6);
       G.os.forEach(([ox, oy], oi) => {
         const b = busy[oi];
-        if (b > 0) {
-          ctx.strokeStyle = withAlpha(p.accent, (0.3 + 0.25 * br) * b);
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.arc(ox, oy, (8 + 2 * br) * sc, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        ctx.fillStyle = withAlpha(p.accent, 0.5 + 0.5 * b);
         ctx.beginPath();
-        ctx.arc(ox, oy, (2.4 + 1 * b) * sc, 0, Math.PI * 2);
+        ctx.arc(ox, oy, (3 + (2 + 0.6 * br) * b) * sc, 0, Math.PI * 2);
+        ctx.fillStyle = p.ink950;
         ctx.fill();
+        ctx.strokeStyle = withAlpha(p.accent, 0.55 + 0.45 * b);
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
       });
 
       // Hover.
@@ -452,11 +524,11 @@ export function LiveCallMap({ className = '', density = 'hero' }: LiveCallMapPro
     setHover(pt ? { i: best, x: pt[0], y: pt[1] } : null);
   };
 
-  // Mouse: the nearest place within 18px.
+  // Mouse: the nearest place within 22px (a 44px target).
   const onMove = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse' || !geo.current || !matches(FINE_POINTER)) return;
     const r = e.currentTarget.getBoundingClientRect();
-    show(nearest(e.clientX - r.left, e.clientY - r.top, 18));
+    show(nearest(e.clientX - r.left, e.clientY - r.top, 22));
   };
   const onLeave = (e: PointerEvent) => {
     if (e.pointerType === 'mouse') show(-1);
@@ -495,7 +567,18 @@ export function LiveCallMap({ className = '', density = 'hero' }: LiveCallMapPro
   const hc = hover ? cfg.cities[hover.i] : null;
   const w = wrap.current?.clientWidth ?? 0;
 
-  return (
+  const meta = (
+    <div className={`sg-map__meta ${keys ? '' : 'sg-map__meta--over'}`}>
+      <LiveTag />
+      <span className="sg-map__count">
+        Calls today <span ref={callsEl}>128</span>
+        <span className="sg-map__sep" aria-hidden="true">·</span>
+        Handled <span ref={okEl}>117</span>
+      </span>
+    </div>
+  );
+
+  const map = (
     <div
       ref={wrap}
       className={`sg-map relative w-full ${cfg.aspect} ${className}`}
@@ -548,14 +631,7 @@ export function LiveCallMap({ className = '', density = 'hero' }: LiveCallMapPro
           </p>
         </div>
       )}
-      <div className="sg-map__meta">
-        <LiveTag />
-        <span className="sg-map__count">
-          Calls today <span ref={callsEl}>128</span>
-          <span className="sg-map__sep" aria-hidden="true">·</span>
-          Handled <span ref={okEl}>117</span>
-        </span>
-      </div>
+      {!keys && meta}
       <p className="sr-only">
         Example with placeholder names: Eon calling clinics, hotels, stores, logistics firms and insurers in{' '}
         {density === 'section'
@@ -564,5 +640,15 @@ export function LiveCallMap({ className = '', density = 'hero' }: LiveCallMapPro
         each in the local language. Most calls are handled; a few record a difference for a person to review.
       </p>
     </div>
+  );
+
+  // The section map: the tag and the counter in a row of their own under the map.
+  return keys ? (
+    <div className="w-full">
+      {map}
+      {meta}
+    </div>
+  ) : (
+    map
   );
 }

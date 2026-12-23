@@ -1,0 +1,473 @@
+/* The visitor statistics page (/statsjjp/). Surface tokens only, so light and dark follow the site's theme. */
+
+.stats {
+  /* Page views are the context, so they are neutral. Each theme takes the grey that stays clearly apart from the gold
+     (checked for colour-blind readers); page views also carry a flat fill. */
+  --stats-visits: var(--color-gold);
+  --stats-views: var(--color-ink-line-field);
+  min-height: 100vh;
+}
+
+[data-theme='light'] .stats {
+  --stats-views: var(--color-ink-muted);
+}
+
+.stats h1 {
+  font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.stats h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-heading);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+
+/* ---- Header ------------------------------------------------------------------------------------------------------ */
+
+.stats-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 4.5rem;
+}
+
+.stats-home {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.stats-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.stats-main {
+  padding-block: 1.5rem 5rem;
+}
+
+.stats-note,
+.stats-period,
+.stats-card > p {
+  color: var(--color-ink-muted);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+}
+
+.stats-main h1 {
+  margin-bottom: 2rem;
+}
+
+.stats-main h1:has(+ .stats-note) {
+  margin-bottom: 0.75rem;
+}
+
+.stats-note {
+  margin-bottom: 2rem;
+}
+
+/* ---- Controls ---------------------------------------------------------------------------------------------------- */
+
+.stats-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1.125rem;
+  border: 1px solid var(--color-ink-line-field);
+  border-radius: var(--radius-control);
+  font-size: var(--text-small);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease;
+}
+
+.stats-button:hover {
+  background: var(--color-ink-800);
+}
+
+.stats-button:disabled {
+  color: var(--color-ink-faint);
+  cursor: default;
+}
+
+.stats-button--primary {
+  border-color: var(--color-cta);
+  background: var(--color-cta);
+  color: var(--color-on-cta);
+}
+
+.stats-button--primary:hover {
+  background: var(--color-cta-hover);
+}
+
+.stats-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.stats-ranges {
+  display: flex;
+  border: 1px solid var(--color-ink-line-field);
+  border-radius: var(--radius-control);
+}
+
+.stats-ranges button {
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  font-size: var(--text-small);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+.stats-ranges button:hover {
+  color: var(--color-ink-text);
+}
+
+.stats-ranges button[aria-pressed='true'] {
+  background: var(--color-ink-text);
+  color: var(--color-ink-950);
+}
+
+/* ---- Cards ------------------------------------------------------------------------------------------------------- */
+
+.stats-card {
+  min-width: 0;
+  padding: clamp(1rem, 0.6rem + 1.5vw, 1.75rem);
+  border: 1px solid var(--color-ink-line);
+  border-radius: var(--radius-panel);
+  background: var(--color-ink-900);
+}
+
+.stats-message {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  max-width: 30rem;
+}
+
+.stats-message > .stats-button {
+  margin-top: 0.5rem;
+}
+
+.stats-message label {
+  margin-top: 0.25rem;
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+
+.stats-unlock {
+  display: flex;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.stats-unlock input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding-inline: 0.875rem;
+  border: 1px solid var(--color-ink-line-field);
+  border-radius: var(--radius-control);
+  background: var(--color-ink-950);
+  font-size: 1rem; /* 16px: a phone does not zoom in on focus */
+}
+
+.stats-unlock input[aria-invalid='true'] {
+  border-color: var(--color-err-bright);
+}
+
+.stats .stats-failed {
+  color: var(--color-err-bright);
+}
+
+.stats p.stats-failed {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  font-size: var(--text-small);
+}
+
+.stats-loading {
+  color: var(--color-ink-muted);
+}
+
+/* While the next range loads, the current numbers stay, dimmed. */
+.stats-numbers {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+  transition: opacity var(--duration-fast) ease;
+}
+
+.stats-numbers[aria-busy='true'] {
+  opacity: 0.5;
+}
+
+.stats-totals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.stats-totals dt {
+  color: var(--color-ink-muted);
+  font-size: var(--text-small);
+}
+
+.stats-totals dd {
+  margin-top: 0.375rem;
+  font-family: var(--font-mono);
+  font-size: clamp(1.375rem, 0.7rem + 2.6vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.stats-tables {
+  display: grid;
+  align-items: start;
+  gap: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .stats-tables {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ---- Chart ------------------------------------------------------------------------------------------------------- */
+
+.stats-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.stats-legend {
+  display: flex;
+  gap: 1.25rem;
+  color: var(--color-ink-muted);
+  font-size: var(--text-small);
+}
+
+.stats-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stats-key {
+  flex: none;
+  width: 1rem;
+  height: 2px;
+}
+
+.stats-key--visits {
+  background: var(--stats-visits);
+}
+
+.stats-key--views {
+  background: var(--stats-views);
+}
+
+.stats-plot {
+  position: relative;
+  touch-action: pan-y;
+}
+
+.stats-plot svg {
+  display: block;
+  position: absolute; /* so the drawing never holds the card open when the window gets narrower */
+}
+
+.stats-plot text {
+  fill: var(--color-ink-faint);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.stats-grid {
+  stroke: var(--color-ink-line);
+}
+
+.stats-axis,
+.stats-crosshair {
+  stroke: var(--color-ink-line-field);
+}
+
+.stats-views-line,
+.stats-visits-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.stats-views-line {
+  stroke: var(--stats-views);
+}
+
+.stats-views-area {
+  fill: var(--stats-views);
+  fill-opacity: 0.08;
+}
+
+.stats-visits-line {
+  stroke: var(--stats-visits);
+}
+
+.stats-views-dot,
+.stats-visits-dot {
+  fill: var(--stats-views);
+  stroke: var(--color-ink-900);
+  stroke-width: 2;
+}
+
+.stats-visits-dot {
+  fill: var(--stats-visits);
+}
+
+.stats-tooltip {
+  position: absolute;
+  top: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--color-ink-line-strong);
+  border-radius: var(--radius-popover);
+  background: var(--color-ink-700);
+  color: var(--color-ink-muted);
+  font-size: var(--text-ui);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.stats-tooltip p {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  line-height: 1.6;
+}
+
+.stats-tooltip strong {
+  color: var(--color-ink-text);
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+/* ---- Tables ------------------------------------------------------------------------------------------------------ */
+
+.stats table {
+  width: 100%;
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+  font-size: var(--text-small);
+}
+
+.stats th,
+.stats td {
+  padding: 0.625rem 0 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--color-ink-line);
+  text-align: right;
+  vertical-align: top;
+}
+
+.stats th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.stats thead th {
+  color: var(--color-ink-muted);
+  font-size: var(--text-ui);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.stats tbody th {
+  font-weight: 500;
+}
+
+.stats tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.stats td {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-share {
+  display: block;
+  margin-top: 0.375rem;
+}
+
+.stats-share span {
+  display: block;
+  height: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--color-ink-line-field);
+}
+
+.stats-card > table + .stats-button {
+  margin-top: 0.75rem;
+}
+
+.stats summary {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  color: var(--color-ink-muted);
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.stats summary:hover {
+  color: var(--color-ink-text);
+}
+
+.stats-scroll {
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+.stats-scroll :is(th, td):last-child {
+  padding-right: 0.75rem;
+}
+
+/* ---- Phone ------------------------------------------------------------------------------------------------------- */
+
+@media (max-width: 639px) {
+  .stats-ranges {
+    width: 100%;
+  }
+
+  .stats-ranges button {
+    flex: 1 1 auto;
+    padding-inline: 0.25rem;
+  }
+}

@@ -12,6 +12,7 @@ serif, no gradients or glows anywhere.
 | Light/dark theme (section 12) | `src/app/theme.ts`, `src/app/components/ThemeToggle.tsx`, the inline script in each page's `<head>` |
 | Fonts | `@fontsource-variable/geist` and `@fontsource-variable/geist-mono` (SIL OFL), imported at the top of `index.css` and `legal.css` |
 | Legal pages (plain HTML) | `privacy-policy.html`, `terms-of-service.html`, `src/styles/legal.css` |
+| Section opener ("01  Approach" + h2) | `src/app/components/ChapterHead.tsx` |
 | Header, footer, logo | `src/app/components/Navigation.tsx`, `Footer.tsx`, `BrandLogo.tsx` |
 | Section wrapper | `src/app/components/Section.tsx` |
 | Motion (hooks and triggers) | `src/app/components/motion/` (CSS in `index.css`) |
@@ -22,10 +23,10 @@ serif, no gradients or glows anywhere.
 
 ## 1. Principles
 
-1. **Cinematic, editorial, light by default.** In dark mode the hero and key sections sit on obsidian with layered flat
-   graphite panels and live product visuals; in light mode (the default) the same sections are warm white with white cards. Big, tight Geist headlines, small precise UI
-   text: fewer, bigger things, one dominant visual per section. (Section 11 is the system; it supersedes the "flat,
-   no shadows, no cursor effects" rules of earlier versions; the ban on glows and gradients stands.)
+1. **Paper and stone** (owner, December 2026). Warm white editorial pages: very large Geist headlines, mono chapter
+   labels (01, 02 …), hairlines, one dominant visual per section. The product is shown on **stages**: white cards with a
+   hairline and a soft shadow in the light theme (owner, 2026-12-23: the light site has light cards), graphite cards in
+   the dark theme, where the pages turn obsidian, and inside the obsidian bands of either theme. The bans on glows, gradients and purple stand.
 2. **Real product as proof.** The Eon call screen (a scripted replay) is the main visual. Where a fact can be shown as a
    piece of the product's interface (a status row, a check list, a dashboard figure, a note written back, a language
    chip, a call card), show that piece instead of a sentence. No stock illustration, no generic "AI dashboard".
@@ -53,9 +54,13 @@ Defined once in `@theme` (`src/styles/index.css`); each becomes Tailwind utiliti
   `muted`, `faint`, `line*`, `accent-ink`, `ok`, `ok-ink`, `attn-ink`, `attn-soft`, `err*`…) and the brand constants
   (`obsidian`, `graphite`, `graphite-hover`, `accent-fill`). Use them on surfaces that are light in both themes.
 - **Surface** tokens describe "the ink surface": `ink-*`, `menu*`, `band`, `royal-text/faint/line`, `accent`, `gold`,
-  `accent-mark`, `gold-light`, `on-accent`, `cta*`, `ok-bright`, `attn`, `on-attn`, `attn-fill`, `err-bright`,
+  `accent-mark`, `gold-light`, `on-accent`, `cta*`, `ok-bright`, `attn`, `on-attn`, `attn-fill`, `attn-mark`, `err-bright`,
   `neutral`, `royal-bright` and the `shadow-panel/raised/popover`. Dark values in the dark theme, light values in the
   light theme. Everything built with them turns light by itself.
+
+**`.paper` bridges the two.** On a `.paper` element (`<Section tone="page">`, `pane`, `ivory`) the fixed light tokens
+(`page`, `ivory`, `pane`, `text`, `muted`, `faint`, `line*`, `accent-ink`, status inks …) take their dark counterparts in
+the dark theme. So page sections are light in light and dark in dark, whichever family they were written with.
 
 ### 2.1 Which token for what (works in both themes)
 
@@ -69,7 +74,7 @@ Defined once in `@theme` (`src/styles/index.css`); each becomes Tailwind utiliti
 | Gold as a mark (rule, live dot, icon, nav underline) | `gold` = `accent-mark` | `accent-ink` (or `gold` when it sits on ink) |
 | Gold as a fill under words | `cta` + `on-cta` (primary button), `accent` + `on-accent` | `accent-fill` + `obsidian` (never ivory words on gold) |
 | Confirmed | `ok-bright` | `ok` (mark), `ok-ink` (text), `ok-soft` (tint) |
-| Needs a person | `attn` (text or mark; glyph on it `on-attn`), `attn-fill` + `text` (a chip) | `attn-soft` chip + `text` words, `attn-ink` (text), `attn-strong` (a lone dot) |
+| Needs a person | `attn` (text or mark; glyph on it `on-attn`), `attn-fill` + `text` (a chip), `attn-mark` (a lone dot, bar or segment) | `attn-soft` chip + `text` words, `attn-ink` (text), `attn-strong` (a lone dot) |
 | Failed | `err-bright` | `err` (mark), `err-ink` (text), `err-soft` (tint) |
 | Pending | `neutral` | `muted` text on `neutral-soft` |
 | A dark fill that must stay dark in light | `obsidian`, `graphite` + `ivory` words, or `.stay-dark` on the element | same |
@@ -114,7 +119,7 @@ Defined once in `@theme` (`src/styles/index.css`); each becomes Tailwind utiliti
 | Family | On ink (dark / light theme) | Mark on light | Tint / chip on light | Text on light | Meaning |
 |---|---|---|---|---|---|
 | Confirmed | `ok-bright` #6e9bf2 / #2b63c9 | `ok` #2b63c9 | `ok-soft` #e6ecf9 | `ok-ink` #2754a6 | Confirmed, done, written back |
-| Needs a person | `attn` #f59e0b / #8a5a00; chip `attn-fill` #f59e0b / #f2b544 | `attn-strong` #c27f00 | `attn-soft` **#f2b544 chip with `text` words** (9.7) | `attn-ink` #8a5a00 | Mismatch, follow-up, review |
+| Needs a person | `attn` #f59e0b / #8a5a00; chip `attn-fill` #f59e0b / #f2b544; alone `attn-mark` #f59e0b / #c27f00 | `attn-strong` #c27f00 | `attn-soft` **#f2b544 chip with `text` words** (9.7) | `attn-ink` #8a5a00 | Mismatch, follow-up, review |
 | Failed | `err-bright` #e9655d / #b4302a | `err` #b4302a | `err-soft` #f9e8e7 | `err-ink` #b4302a | Technical failure, form error |
 | Pending | `neutral` #8b9099 / #5f6670 | `neutral` | `neutral-soft` #ece9e3 | `muted` | Scheduled, in progress, no answer |
 
@@ -150,6 +155,26 @@ Red on ink is #e9655d (the research's #e5534b fails 4.5:1 on ink-800/700 as text
 Chips: `text` on `attn-soft` 9.7, `ok-ink` on `ok-soft` 6.1, `err-ink` on `err-soft` 5.2, `muted` on `neutral-soft`
 6.4. `accent-fill` (gold) is 2.2:1 on page: never text or a lone mark on light.
 
+### 2.8 Stage tokens
+
+| Token | In the light theme | In the dark theme, or a stage inside a `.stay-dark` band | Role |
+|---|---|---|---|
+| `stage` | #ffffff | #16181d | The stage |
+| `stage-bar` | #f9f7f3 | transparent | The bar across its top |
+| `stage-2` | #fdfcfa | #1c1f25 | Its secondary column |
+| `stage-line` | #cfc9bc | #2e323a | Its outer border |
+| `stage-note` | #f7f4ee | #23262d | What Eon says or writes on it: its message, its note (with an `ink-line-strong` edge) |
+| `stage-on`, `stage-on-line` | #efebe2, #8a8373 | #f4f0e8, transparent | The chosen part of a switch, under `obsidian` words, and its edge |
+| `night` | #0c0d10 | #121418 | The feature band (`<Section tone="band">`) |
+
+Contrast on the light card (`stage` / `stage-bar` / `stage-2` / `stage-note`): `ink-text` 17.8 / 16.6 / 17.3 / 16.2,
+`ink-muted` 7.8 / 7.3 / 7.6 / 7.1, `ink-faint` 5.6 / 5.3 / 5.5 / 5.1, `accent` 5.8 / 5.4 / 5.6 / 5.3, `ok-bright` 5.6 /
+5.3 / 5.5 / 5.1, `attn` 5.9 / 5.5 / 5.8 / 5.4. The lone amber `attn-mark` is 3.3 to 3.0 (a mark, never text).
+
+Also `shadow-stage`, `radius-stage` (20px), and flat tints with their own alpha: `accent-tint`, `accent-ring`,
+`attn-tint`, `attn-line`, `accent-fill-hover`. Use these instead of `color-mix()`, which browsers from before 2023 drop
+(and a fallback declared before it does not help when it contains a `var()`).
+
 ## 3. Type
 
 **Geist** (variable 100–900; `font-sans`) for everything. **Geist Mono** (`font-mono`) for data, timestamps,
@@ -159,18 +184,23 @@ accent colour (`accent` on ink, `accent-ink` on light).
 
 | Utility (size) | Class (size + colour) | Size | Line / tracking / weight | Use |
 |---|---|---|---|---|
-| `text-display` | `.display` | 44 → 104px | 0.98 / −0.045em / 600 | The page's h1, once |
-| `text-title` | `.title` | 34 → 64px | 1.04 / −0.04em / 560 | Section h2 |
+| `text-hero` | `.display-hero` | 51 → 112px (104px at 1440) | 0.96 / −0.05em / 600 | The home page's h1, once. The owner found the earlier 204px size too big (2026-12-23): do not scale it back up |
+| `text-name` | `.display-name` | 96 → 216px (15vw) | 0.86 / −0.065em / 600 | A short product name as h1 ("Eon") |
+| — | `.display-close` | 40 → 92px | see the class | The closing line of a call-to-action band |
+| `text-title` | `.title` | 40 → 76px (5.4vw) | 1 / −0.045em / 600 | Section h2 |
+| `text-display` | `.display` | 44 → 104px | 0.98 / −0.045em / 600 | Older h1. Not in new code |
 | `text-numeral` | `.numeral` (tabular) | 44 → 84px | 0.92 / −0.05em / 500 | A big figure ("36"), with a label under it |
-| — | `.chapter` > `.chapter-num` | mono 13px + 12px caps | | `<p class="chapter"><span class="chapter-num">01</span>Align</p>` → "01 ── ALIGN" |
+| — | `<ChapterHead>` | mono 12px + `.title` | | The section opener: "01  APPROACH", a note on the right, the h2 (section 5) |
 | `text-heading` | `.h-card` | 20px | 1.3 / −0.012em / 600 | Card and column h3 |
-| `text-lead` | `.lead` (muted, max 40rem) | 18 → 21px | 1.5 | Intro under a headline |
+| `text-lead` | `.lead` (muted, max 40rem) | 17px phone, 19px iPad, 22px laptop | 1.45 | Intro under a headline. `.lead-sm` is the smaller one |
 | `text-body` | body default | 16px | 1.6 | Paragraphs |
 | `text-small` | `.fine` (faint) | 14px | 1.5 | Captions, fine print, footer |
-| `text-label` | `.eyebrow` (uppercase, muted) | 12px | 1.4 / +0.08em / 600 | Labels over headings, column titles |
+| `text-label` | `.label` (Geist Mono, uppercase, muted), `.label-faint`; `.eyebrow` = the same | 12px | 1.4 / +0.08em | Labels, column titles |
 | `text-stat` | `.stat` (tabular) | 36 → 56px | 1 / −0.04em / 500 | Big numbers in sans (product UI) |
 | `text-ui` | — | 13px | 1.4 | Dense product UI: a call row, a panel header, a tooltip |
-| `text-micro` | — | 11px | 1.3 | Axis ticks, timestamps, "Example" tags |
+| `text-micro` | — | 12px | 1.35 | Axis ticks, timestamps, "Example" tags |
+
+**Nothing on the site is smaller than 12px**, canvas labels included.
 
 `.h-display` and `.h-section` are kept as aliases of `.display` and `.title` (older components).
 
@@ -179,32 +209,63 @@ Headings use `text-wrap: balance`. Keep lines under ~70 characters.
 
 ## 4. Space and grid
 
-- Container: `.shell` (max 1280px; side padding 20px, 32px from 768px, 40px from 1280px).
+- Container: `.shell` (max 1440px, 1600px on windows of 1800px and wider; side padding `clamp(20px, 5.5vw, 80px)`).
 - Grid: 12 columns from `md`, `gap-x-8` (32px); single column on phones. Typical splits: 5/7 (headline / content),
   4/8, 6/6, 3×4 for three cards.
 - Sections: `.section` (64px → 120px vertical padding) or `.section-tight` (48px → 80px). Or use the `<Section>`
-  component: `<Section id="…" tone="page|ivory|pane|dark|night|royal" light="royal|gold|both" grain tight flush bleed
-  divided labelledBy="…">` (`flush`: no vertical padding; `bleed`: no `.shell`; `light`/`grain` on dark tones only).
-- Rhythm: ink (`night`/`dark`) for the hero and the live visuals, `ivory` (or `page`) between them for editorial
-  breathing room. `divided` draws a hairline when two same-toned sections meet.
+  component: `<Section id="…" tone="page|pane|band|obsidian" tight flush bleed divided labelledBy="…">` (`flush`: no
+  vertical padding; `bleed`: no `.shell`).
+
+  | Tone | Light theme | Dark theme | Use |
+  |---|---|---|---|
+  | `page` (default) | warm white | obsidian | Most sections |
+  | `pane` | one quiet step darker | graphite | A quiet change of ground |
+  | `band` | obsidian | #121418, a step lighter than the page | The feature band (Eon on the home page) |
+  | `obsidian` | obsidian | obsidian | Contact and call-to-action bands, right above the footer: the two read as one surface |
+
+  `band` and `obsidian` are `.stay-dark`: use surface tokens in them. `ivory`, `night`, `dark` and `royal` still work.
+- `divided` draws a hairline when two same-toned sections meet.
 - Spacing steps: 4, 8, 12, 16, 24, 32, 40, 56, 80px. Heading → lead 24px; lead → content 40–56px.
-- Header: fixed, 64px; `html` has `scroll-padding-top: 5.5rem` so anchors land below it. A page without a full-bleed
-  hero gives `<main>` `pt-16`.
+- Header: fixed, `--header-h` tall: 72px from 1024px, 68px from 768px, 60px on phones. Anchors land 24px below it. The
+  first section starts at the very top of the page and pads its content by `var(--header-h)`.
+- Viewport units: `svh`/`dvh` always with a `vh` declaration before it.
 
 ## 5. Components
 
-### Buttons (`.btn` + one variant) — all pills
+### Chapter head
 
-| Class | On light | On ink (`.on-dark`, `.on-night`, dark header, `.stay-dark`) | Use |
+`<ChapterHead num="01" label="Approach" note="Three stages" title="Three stages, one team." titleId="approach-title" />`:
+an optional hairline (`rule`, default on), the mono label with its number in the accent, an optional note on the right,
+the h2. Right on the page and on obsidian bands, in both themes. Every section opens with it.
+
+### Stage
+
+`.stage` is the one panel for product visuals: a white card with a hairline in light, graphite with a hairline in dark
+and inside a `.stay-dark` band, 20px radius (16px on phones), a soft drop shadow, no padding of its own. It has no palette
+of its own: write its content with surface tokens (`ink-*`, `accent`, `ok-bright`, `attn`, `stage-*`) and it is right on
+all three grounds, canvases included. One per section; never a stage inside a stage.
+
+| Part | What |
+|---|---|
+| `.stage-bar` | The top bar (`stage-bar`): title left, tag and action right, hairline below |
+| `.stage-side` | The secondary column, one step off the card (`stage-2`) |
+| `.example-tag` | "Example", mono 12px. Every stage with data carries one |
+| `.stage-pill` + `.stage-pill__time` | "On a call 0:09": a `.live-dot`, words, a mono time |
+| `.btn-stage` | The action pill, for actions on a stage only |
+| `<Mark status="ok\|attn\|pending\|live\|none">` | 18px marks (from `signature`): blue tick = confirmed, amber "!" = a person needs to look, ring = pending. Always with a word |
+
+### Buttons (`.btn` + one variant), all pills
+
+| Class | Light theme | Dark theme, bands, footer | Use |
 |---|---|---|---|
-| `.btn-primary` | Obsidian fill, ivory words | `cta`: gold fill, obsidian words (light theme: the obsidian pill) | The one main action of a view ("Book a call") |
-| `.btn-light` | — | `ink-text` fill, `ink-950` words (ivory pill; obsidian pill in light) | Main action on ink when gold is already used nearby |
-| `.btn-secondary` | Transparent, `line-strong` border | — | Second action on light |
-| `.btn-on-dark` | — | `ink-text` outline (28%) | Second action on ink |
-| `.btn-ghost` | Obsidian words, underline on hover | `gold-light` words | Inline "See how it works →" |
+| `.btn-primary` | Obsidian, ivory words | Gold, obsidian words | The one main action of a view |
+| `.btn-outline` | Hairline border | Hairline border | The second action (ghost pill) |
+| `.btn-stage` | Obsidian, ivory words | Gold, obsidian words | An action on a stage, with a play icon when it plays something |
 
-Sizes: default 44px; `.btn-sm` 36px (header); `.btn-lg` 48px. Radius 999px (`.btn-pill` adds side padding for hero
-CTAs). Sentence case, a verb first, ≤ 3 words. One primary per view.
+Sizes: `.btn` 44px (header, panels); `.btn-lg` 48px, 52px from 1024px (heroes, forms). Text links that act:
+`.link-action` (ink words) and `.link-gold` (accent words), both 44px tall. Sentence case, a verb first, ≤ 3 words. One
+primary per view. Older names that still work: `.btn-light` (= primary), `.btn-on-dark` (= outline), `.btn-secondary`,
+`.btn-ghost`, `.btn-sm` (now 44px), `.btn-pill` (no effect).
 
 ### Fields
 
@@ -233,17 +294,14 @@ a word ("Live", "On a call").
 
 ### Header and footer
 
-- Header: `<Navigation current="home|eon" hero="dark|light" />`. `hero="dark"` (surface tokens, so it follows the
-  theme): transparent with ivory words over a night/dark hero, solid obsidian with an `ink-line` hairline once the page
-  scrolls (gold pill "Book a call"); in light, obsidian words on the light page and the obsidian pill. The theme switch
-  (`<ThemeToggle />`) sits before the CTA on desktop and above the CTA in the phone menu.
-  `hero="light"` (default): transparent, then solid `page` with a hairline (obsidian pill). A full-bleed hero starts at the
-  very top (no `pt-16` on `<main>`) and pads its content below the 64px header. The current page or section gets a 2px gold rule and `aria-current`. Below
-  1024px a full-screen menu (focus kept inside, Escape closes, focus returns to the toggle).
-- Footer: `stay-dark on-night` (obsidian in **both** themes, the brand anchor) with grain; logo, one line, four columns
-  (Company, Eon, Contact, Legal) with `.eyebrow` titles, an `ink-line` hairline above the copyright.
-- Logo: `<BrandLogo tone="royal|white" className="h-6" />`: obsidian on light (`royal`, the old value name), `ink-text`
-  on ink (`white`: ivory in dark, obsidian in light, ivory inside `.stay-dark`). The PNG is used as a mask, filled with a token. Favicon and og-image are obsidian, ivory and gold.
+- Header: `<Navigation current="home|eon" />`. It follows the page theme: clear at the top of the page, solid with a
+  hairline once it scrolls. From 768px (iPad portrait) the full row: wordmark, Approach / Eon / Clients / Contact, theme
+  switch, "Book a call". Below 768px: wordmark, switch and a menu button that opens the full-screen menu (focus kept
+  inside, Escape closes, focus returns to the button). The current page or section gets a 2px accent rule and
+  `aria-current`.
+- Footer: `<Footer />` (home, four columns) or `<Footer variant="slim" />` (Eon, one row). Obsidian in **both** themes, no
+  border of its own, so it joins a `tone="obsidian"` section above it without a seam.
+- Logo: `<BrandLogo className="h-6" />`, filled with `ink-text`: right on every ground by itself.
 
 ### Links between pages
 
@@ -334,10 +392,10 @@ could take as real.
 
 ## 7. Depth and shape
 
-On light grounds: lines, not shadows; a product render lifted off the paper may use `shadow-float`. On ink: depth
+The stage (section 5) is the one lifted object of a section. On light grounds: lines, not shadows; a product render lifted off the paper may use `shadow-float`. On ink: depth
 (11.2); in the light theme the ink shadows become soft paper shadows by themselves.
-Radii: controls 4px (`rounded-control`), popovers 8px, panels 12px (`rounded-panel`), the big stage 16px; pills
-(`.btn-pill`) and status marks round. No blur except the header; no glassmorphism.
+Radii: controls 4px (`rounded-control`), popovers 8px, panels 12px (`rounded-panel`), the stage 20px (16px on phones); pills
+(`.btn`) and status marks round. No blur except the header; no glassmorphism.
 
 ## 8. Copy rules
 
@@ -365,7 +423,7 @@ Radii: controls 4px (`rounded-control`), popovers 8px, panels 12px (`rounded-pan
 - Both themes: every token pair in 2.7 and 11.1 passes in dark and in light; check a new component in both.
 - One `h1` per page; sections are `<section>` with `aria-labelledby` their `h2`.
 - Skip link (`.skip-link`) to `#main` on every page.
-- Touch targets ≥ 44px. Icons that carry meaning have text; decorative ones `aria-hidden`.
+- Every link and button has a hit area at least 44px tall (pad it, do not enlarge the words). No text under 12px. Icons that carry meaning have text; decorative ones `aria-hidden`.
 
 ## 11. Cinematic system
 
@@ -408,26 +466,26 @@ Fields and axes sit on ink-950…800 (not on a popover). Buttons: obsidian on th
 ### 11.2 Depth, light, grain
 
 - Elevations on ink: `.panel` (ink-900, `shadow-panel`), `.panel-raised` (ink-800, `shadow-raised`), `.panel-popover`
-  (ink-700, 8px, `shadow-popover`); `.stage` = the one big render of a section (16px, deepest shadow, overflow hidden).
+  (ink-700, 8px, `shadow-popover`); `.stage` is in section 5.
   Each has a 1px hairline, a 1px top-edge inner highlight (dark only) and a long soft shadow. In the light theme they
   are white cards with `#e3ded3` hairlines and soft paper shadows. `.panel-head` = a panel's header bar.
 - Light washes are **retired** (no gradients, no glows): `.light-gold`, `.light-royal`, `<Section light>` and
   `.spotlight` / `useSpotlight` / `<Tilt spotlight>` are kept as no-ops so old markup renders flat. Do not use them.
 - `.grain` (or `<Section grain>`): film noise at 5% under the content (`--grain-alpha`, 0 in the light theme);
   `--grain-opacity` to adjust.
-- `.example-tag` (`--light` on light grounds): the "Example" / "Live demo" pill every live visual carries.
+- `.example-tag` (`--light` on light grounds): the "Example" pill every live visual carries.
 
 ### 11.3 Engine (`src/app/components/engine`, import from `@/app/components/engine`)
 
 | Name | Use |
 |---|---|
 | `useCanvas(draw, { animate, staticTime, maxDpr, clear, rootMargin })` → `{ ref, invalidate }` | 2D canvas: DPR ≤ 2, ResizeObserver, one rAF loop, paused off-screen and in a hidden tab; `draw({ ctx, width, height, dpr, px, time, dt, frame, reduced, palette })`. Reduced motion: one frame at `staticTime`. `crisp(v, px)` snaps a hairline. Put `className="canvas-fill"` on the canvas inside a positioned box |
-| `readPalette()`, `withAlpha(color, a)` | Palette tokens from CSS variables for canvas (never a hex in a canvas); `theme`, `accent`, `accentMark`, `accentFill`, `accentInk`, `ink*`, status and the remapped old names. Follows the theme (cached per theme); `useCanvas` repaints every canvas when the theme changes. Rebuild anything you cached from it (an offscreen layer) when `palette.theme` changes |
+| `readPalette(el?)`, `groundTheme(el)`, `withAlpha(color, a)` | Palette tokens from CSS variables for canvas (never a hex in a canvas); `theme`, `accent`, `accentMark`, `accentFill`, `accentInk`, `ink*`, status and the remapped old names. Follows the theme (cached per theme); with an element inside a `.stay-dark` it returns the dark palette (`useCanvas` passes its own canvas); `useCanvas` repaints every canvas when the theme changes. Rebuild anything you cached from it (an offscreen layer) when `palette.theme` changes |
 | `useScrollProgress(ref, { mode, reducedValue })` → 0..1 | `mode: 'pin'` (default, a tall wrapper with a sticky stage) or `'through'`; native scroll, passive, rAF-throttled. Reduced motion → 1. `useScrollProgressEffect(ref, cb)` without re-renders |
 | `usePointer(ref)` → `{ x, y, nx, ny, inside, enabled }` | Normalised pointer (0..1, and −1..1 from centre), fine pointers only |
 | `useSpotlight(ref, …)` | Retired (glows are banned): `.spotlight` draws nothing |
 | `<Tilt max as className>` | Leans ≤ 4° towards the cursor, springs back (`--ease-settle`); off on touch and with reduced motion (`spotlight` is ignored) |
-| `<Pinned length stackedBelow stacked className stageClassName>{(p) => …}</Pinned>` | Scroll story: `length` × 100svh wrapper, sticky full-height stage. Below `stackedBelow` px (default 768) and with reduced motion it renders `stacked` (default `children(1)`) in normal flow. Put the tone (`on-dark on-night`) on `className`; the stage sits under the 64px header |
+| `<Pinned steps perStep maxStep stackedBelow stacked className stageClassName>{(p) => …}</Pinned>` | Scroll story. `steps` moments × `perStep` (default 0.6) of a window each, at most `maxStep` px (default 540) each. The stage is the window below the header and centres the story: give it its natural height (no `h-full`, no top padding for the header). Too tall, it is scaled to fit, never cut; design for 550px and check `data-fit="1"` on `.pinned-stage`. Below `stackedBelow` px (default 768) and with reduced motion it renders `stacked` (default `children(1)`) in normal flow. `length` (older: × 100svh) works when `steps` is not given |
 | `useMediaQuery(q)`, `useFinePointer()`, `usePinnedMode(stackedBelow)` | Live media checks |
 
 Rules: 60 fps; one rAF loop per canvas; pause off-screen and in a hidden tab; draw with palette tokens; canvases
@@ -440,14 +498,28 @@ budget ≤ ~110 kB gzip per page.
 
 | Component | Props | What |
 |---|---|---|
-| `LiveCallMap` | `className?`, `density?: 'hero' \| 'section'` | Calls going out on a world/EMEA map in real time. Fills its parent's width at 16:10 (hero) or 2:1 (section); transparent, on ink |
-| `CallConsole` | `className?`, `scenario?: 'hotel-fr' \| 'hotel-tr' \| 'hotel-it' \| 'hotel-ar'` | A large live call panel (header, conversation, waveform, checks) looping one call. A `.stage`; 16:11 from md |
+| `LiveCallMap` | `className?`, `density?: 'hero' \| 'section'` | Calls going out on a dotted map in real time. `hero`: Europe, the Mediterranean and the Gulf, 16:10, decorative. `section`: the world, 2:1, with keyboard stops. Fills its parent's width; transparent, on ink. Land dots are neutral grey. A live call names its city and time in mono 12px only where no arc, mark or other label is in the way, otherwise the label is left out (the detail still opens on hover, tap or keyboard). Places have a 44px hit area. The section map keeps its "Example" tag and counter in a row under the map, never over a place |
+| `CallConsole` | `className?`, `scenario?: 'hotel-fr' \| 'hotel-tr' \| 'hotel-it' \| 'hotel-ar' \| 'claim-it'`, `variant?: 'panel' \| 'wide'`, `action?: { label, href?, onClick? }` | A live call on a stage, looping one call. `panel` (default): the call and its checks, side by side from 560px of its own width, else stacked (a grid on a tablet, rows on a phone). `wide`: inside "Today's calls", for the full page width: three columns from 1024px, a strip and two columns from 768px, stacked below. It sets its own height, which stays fixed while the call runs, and always opens with the first exchange on screen |
 | `Waveform` | `className?`, `speaker?: 'eon' \| 'other' \| 'idle'` | Canvas voice waveform; fills its box (default `h-12 w-full`) |
-| `LiveDashboard` | `className?` | A dark live Eon operations dashboard (ticking counters, bars by day, call feed, hover tooltips). A `.stage`; 16:10 from md |
-| `CallStory` | `progress: number`, `className?` | The four moments (list → call → checks → written back) at a scroll progress 0..1; pure function of `progress`; fills its parent |
+| `LiveDashboard` | `className?` | A live Eon operations dashboard (ticking counters, bars by day, call feed, hover tooltips). A `.stage`; 16:10 from md |
+| `CallStory` | `progress: number`, `part?: 0 \| 1 \| 2 \| 3`, `className?` | The four moments (list → call → checks → written back) at a scroll progress 0..1; pure function of `progress`; fills its parent. With `part`, it shows that one moment on its own (used when the steps stack below 768px). `CALL_STORY_STEPS` holds the four step titles and lines |
 
-Each carries its own "Example"/"Live demo" tag and text alternative, uses fictional data only, and shows a composed
+Each carries its own "Example" tag and text alternative, uses fictional data only, and shows a composed
 final state with reduced motion.
+
+### 11.5 Eon page pieces (`src/eon`, `src/app/components/eon`)
+
+- `SectionMenu` (`src/eon/SectionMenu.tsx`): the row of section links that sticks under the header on the Eon page. It marks the section in view and scrolls sideways inside itself on phones; "Book a demo" shows from 1024px. Add a section to its `ITEMS` list when the page gains one.
+- `CallDemo`: the call player in "A call". It has a scenario switch, a sound button, clickable chapters, the checks and a note from Eon, and keeps one height through every scenario and chapter. Its element id is `call-player` (`playerId` in `src/eon/hrefs.ts`); the hero's "Hear a call" scrolls to it and starts it with sound.
+- The hero puts the text left and the live console right from 740px wide, so every iPad matches the laptop layout.
+
+### 11.6 Home page: the Approach story (`Approach.tsx`, `home/StageVisuals.tsx`)
+
+Owner decision, 2026-12-23: one stage at a time, not three columns. From 1024px it is a pinned story (`<Pinned steps={3}>`):
+the label, the title and the active stage on the left (large numeral, name, one line, link, a three-part rail that fills
+with the scroll); on the right a deck of three full cards, the active one in front and the earlier ones stacked behind.
+Below 1024px, and with reduced motion, the stages are stacked and each card plays when it comes into view. It must fit a
+1366x625 window unscaled. Do not turn it into a grid or a board.
 
 ## 12. Light and dark
 
@@ -456,9 +528,9 @@ visitor can switch to dark with the sun/moon switch in the header (desktop bar a
 kept in `localStorage` (`aletheon-theme` = `light` | `dark`) and applies to every page, the legal pages included.
 
 Light is "the brand with the lights on": the same layout, Geist and gold. Ink sections become light (night → the
-page #fbf9f5, dark and royal bands → ivory #f4f0e8), panels become white cards with #e3ded3 hairlines, text #16181d /
-#55524b, gold as text #7f6127, gold marks #9a7a3c, the primary button the obsidian pill. The **footer stays obsidian**.
-Canvases (map, dashboard, waveform, call story) redraw in light colours.
+page #fbf9f5, dark and royal bands → ivory #f4f0e8), panels and stages (the product cards) become white cards with hairlines, text #16181d /
+#55524b, gold as text #7f6127, gold marks #9a7a3c, the primary button the obsidian pill. The **footer and the `band` and
+`obsidian` sections stay dark**, with everything in them: a stage there is graphite. Canvases redraw with the palette of the ground they sit on.
 
 **How it works**
 

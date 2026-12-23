@@ -92,9 +92,9 @@
 }
 
 .vx-mark--mismatch {
-  background: var(--color-attn-strong);
+  background: var(--color-attn-soft);
   box-shadow: none;
-  color: var(--color-text);
+  color: var(--color-graphite);
 }
 
 .vx-mark--failed {
@@ -117,8 +117,8 @@
 
 [data-tone='dark'] .vx-mark--mismatch,
 .vx-mark--mismatch[data-tone='dark'] {
-  background: var(--color-attn);
-  color: var(--color-on-attn);
+  background: var(--color-attn-fill);
+  color: var(--color-graphite);
 }
 
 /* The tick and the cross draw themselves when the mark arrives at that state. */
@@ -133,7 +133,7 @@
 }
 
 .vx-mark__bang {
-  font-size: calc(var(--vx-mark, 1rem) * 0.66);
+  font-size: max(0.75rem, calc(var(--vx-mark, 1rem) * 0.66));
   font-weight: 700;
   line-height: 1;
   animation: vx-pop var(--duration-base) var(--ease-standard) backwards;

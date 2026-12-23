@@ -1,52 +1,68 @@
 /*
- * The parts of the Eon call screen (dark, or a white window in light): a header (who is called, for whom, live and
- * the call's clock), the conversation (a script: who and when, the words appearing as they are said, the English under a turn in another
- * language), the voice row, the details "Checked against your booking", and the call report. Used by CallDemo.tsx;
+ * The parts of the Eon call player: the header (who is called, for whom, the call's clock), the chapter bar, the
+ * conversation (the words filling in as they are said, the English under a turn in another language), the voice row,
+ * the details "Checked against…", the note Eon writes, and the call report. Used by CallDemo.tsx, inside a .stage;
  * styles in call.css.
  */
 import { forwardRef, type ReactNode, type UIEvent } from 'react';
 import { Clock, Grid3x3, Languages, PhoneOff, type LucideIcon } from 'lucide-react';
+import { LiveTag, Mark } from '../signature';
 import { Waveform } from '../signature/Waveform';
-import { StatusMark } from '../visuals/StatusMark';
-import type { CallView, CheckView, LineView, PartView, Phase } from './callModel';
+import type { CallView, CheckView, LineView, Phase, Timeline } from './callModel';
 import { duration } from './callModel';
 import type { EventIcon, Report, Scenario, Speaker } from './scenarios';
 
 // ---- Header ----------------------------------------------------------------------------------------------------------
 
-export function CallHeader({
-  scenario,
-  phase,
-  seconds,
-  started,
-}: {
-  scenario: Scenario;
-  phase: Phase;
-  seconds: number;
-  started: boolean;
-}) {
+export function CallHeader({ scenario, phase, seconds, length }: { scenario: Scenario; phase: Phase; seconds: number; length: number }) {
   return (
     <div className="ec-head">
-      <div className="ec-head__text">
-        <p className="ec-head__name">{scenario.name}</p>
+      <div className="min-w-0">
+        <h3 className="ec-head__name">{scenario.name}</h3>
         <p className="ec-head__sub">Eon calling for {scenario.client}</p>
       </div>
-      <p className="ec-state">
-        {phase === 'ended' ? (
-          <>
-            <span className="ec-state__word">Call ended</span>
-            <span className="ec-state__time">{duration(seconds)}</span>
-          </>
-        ) : !started ? (
-          <span className="ec-state__word">Ready</span>
-        ) : (
-          <>
-            <span className={`live-dot ${phase === 'live' ? 'is-live' : ''}`} aria-hidden="true" />
-            <span className="ec-state__word">{phase === 'dialling' ? 'Calling…' : 'Live'}</span>
-            <span className="ec-state__time">{duration(phase === 'live' ? seconds : 0)}</span>
-          </>
-        )}
-      </p>
+      <div className="ec-head__end">
+        <span className="ec-head__tag">
+          <LiveTag />
+        </span>
+        <p className="ec-head__time">
+          <span className="sr-only">Time in the call: </span>
+          {duration(phase === 'dialling' ? 0 : seconds)} / {duration(length)}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// ---- The chapter bar -------------------------------------------------------------------------------------------------
+
+/** The parts of the call: each fills as it plays, and is a button that jumps to it. */
+export function Chapters({ timeline, elapsed, onJump }: { timeline: Timeline; elapsed: number; onJump: (chapter: number) => void }) {
+  const { chapters } = timeline;
+  let current = 0;
+  chapters.forEach((c, i) => {
+    if (elapsed >= c.start) current = i;
+  });
+  return (
+    <div className="ec-chapters" role="group" aria-label="Jump to a part of the call">
+      {chapters.map((c, i) => {
+        const share = Math.min(1, Math.max(0, (elapsed - c.start) / Math.max(1, c.end - c.start)));
+        return (
+          <button
+            key={c.label}
+            type="button"
+            className="ec-chapter"
+            data-state={i === current ? 'on' : i < current ? 'done' : 'off'}
+            aria-current={i === current ? 'step' : undefined}
+            onClick={() => onJump(i)}
+          >
+            <span className="ec-chapter__bar" aria-hidden="true">
+              <span style={{ transform: `scaleX(${share})` }} />
+            </span>
+            <span>{c.label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -60,40 +76,38 @@ const eventIcons: Record<EventIcon, LucideIcon> = {
   end: PhoneOff,
 };
 
-function Turn({ line }: { line: Extract<LineView, { kind: 'turn' }> }) {
-  const said = line.text.slice(0, line.said);
-  const rest = line.text.slice(line.said);
+function Line({ line }: { line: LineView }) {
+  if (line.kind === 'event') {
+    const Icon = eventIcons[line.icon];
+    return (
+      <li className="ec-event" data-said={line.done || undefined}>
+        <Icon className="ec-event__icon" aria-hidden="true" />
+        <span>{line.text}</span>
+      </li>
+    );
+  }
+  if (line.kind === 'flag') {
+    return (
+      <li className="ec-flag">
+        <Mark status="attn" />
+        <span>{line.text}</span>
+      </li>
+    );
+  }
   return (
-    <li className={`ec-turn ec-turn--${line.who}${line.done ? '' : ' is-speaking'}`}>
-      <span className="ec-turn__meta">
-        <span className="ec-turn__who">{line.name}</span>
-        <span className="ec-turn__time">{line.time}</span>
-      </span>
-      {/* The whole line holds its room from the start; the words not said yet are there but unseen. */}
+    <li className={`ec-turn ec-turn--${line.who}`}>
+      <span className="ec-turn__who">{line.name}</span>
+      {/* The whole line is there from the start; the words not said yet are quiet. */}
       <span className="ec-turn__text" lang={line.lang} dir="auto">
-        {said}
-        {rest && (
-          <span className="ec-turn__rest" aria-hidden="true">
-            {rest}
-          </span>
-        )}
+        {line.text.slice(0, line.said)}
+        {line.said < line.text.length && <span className="ec-turn__rest">{line.text.slice(line.said)}</span>}
       </span>
       {line.en && (
-        <span className="ec-turn__en" data-shown={line.done ? 'true' : 'false'} aria-hidden={line.done ? undefined : true}>
+        <span className="ec-turn__en">
           <span className="sr-only">English: </span>
           {line.en}
         </span>
       )}
-    </li>
-  );
-}
-
-function EventLine({ line }: { line: Extract<LineView, { kind: 'event' }> }) {
-  const Icon = eventIcons[line.icon];
-  return (
-    <li className="ec-event">
-      <Icon className="ec-event__icon" aria-hidden="true" />
-      <span>{line.text}</span>
     </li>
   );
 }
@@ -104,11 +118,10 @@ type ConversationProps = {
   onUserScroll?: () => void;
   /** After the last line: the call report, once the call has ended. */
   after?: ReactNode;
-  empty?: string;
 };
 
 export const Conversation = forwardRef<HTMLOListElement, ConversationProps>(function Conversation(
-  { lines, onScroll, onUserScroll, after, empty },
+  { lines, onScroll, onUserScroll, after },
   ref,
 ) {
   return (
@@ -122,8 +135,9 @@ export const Conversation = forwardRef<HTMLOListElement, ConversationProps>(func
       onTouchStart={onUserScroll}
       onKeyDown={onUserScroll}
     >
-      {!lines.length && empty && <li className="ec-empty">{empty}</li>}
-      {lines.map((line) => (line.kind === 'turn' ? <Turn key={line.key} line={line} /> : <EventLine key={line.key} line={line} />))}
+      {lines.map((line) => (
+        <Line key={line.key} line={line} />
+      ))}
       {after}
     </ol>
   );
@@ -151,73 +165,64 @@ export function VoiceRow({ speaking, scenario, phase }: { speaking: Speaker | nu
   );
 }
 
-// ---- The details -----------------------------------------------------------------------------------------------------
+// ---- The details and the note ----------------------------------------------------------------------------------------
 
-const statusWords: Record<PartView['status'], string> = {
-  pending: 'not checked yet',
-  confirmed: 'confirmed',
-  mismatch: 'does not match',
-};
+const STATUS = {
+  pending: { mark: 'pending', word: 'not checked yet' },
+  confirmed: { mark: 'ok', word: 'confirmed' },
+  mismatch: { mark: 'attn', word: 'does not match' },
+} as const;
 
-function Row({ row, part }: { row: PartView; part?: boolean }) {
+export function ChecksPanel({ title, view }: { title: string; view: Pick<CallView, 'checks' | 'checked'> }) {
   return (
-    <>
-      <StatusMark status={row.status} tone="dark" size={part ? 'sm' : 'md'} className="ec-check__mark" />
-      <span className="ec-check__label">{row.label}</span>
-      <span className="ec-check__value">
-        {row.value}
-        {(row.note || row.reserve) && (
-          <span className={`ec-check__note${row.note ? '' : ' is-reserve'}`} aria-hidden={row.note ? undefined : true}>
-            {row.note || '\u00a0'}
-          </span>
-        )}
-        <span className="sr-only">, {statusWords[row.status]}</span>
-      </span>
-    </>
-  );
-}
-
-function CheckRow({ check }: { check: CheckView }) {
-  if (!check.parts) {
-    return (
-      <li className={`ec-check ec-check--${check.status}`}>
-        <Row row={check} />
-      </li>
-    );
-  }
-  return (
-    <li className={`ec-check ec-check--group ec-check--${check.status}`}>
-      <span className="ec-check__group">{check.label}</span>
-      <ul className="ec-parts">
-        {check.parts.map((part) => (
-          <li key={part.key} className={`ec-check ec-check--part ec-check--${part.status}`}>
-            <Row row={part} part />
-          </li>
-        ))}
-      </ul>
-    </li>
-  );
-}
-
-export function ChecksPanel({ title, view }: { title: string; view: Pick<CallView, 'checks' | 'confirmed' | 'counted'> }) {
-  return (
-    <div className="ec-checks-panel">
+    <div>
       <p className="ec-side__title">
         <span>{title}</span>
         <span className="ec-side__count">
-          {view.confirmed} of {view.counted}
+          {view.checked} of {view.checks.length}
         </span>
       </p>
-      <div className="ec-segs" aria-hidden="true">
+      <div className="sg-segs" aria-hidden="true">
         {view.checks.map((check) => (
-          <span key={check.key} className={`ec-seg ec-seg--${check.status}`} />
+          <span key={check.key} className={`sg-seg sg-seg--${STATUS[check.status].mark}`} />
         ))}
       </div>
       <ul className="ec-checks" aria-label={title}>
         {view.checks.map((check) => (
-          <CheckRow key={check.key} check={check} />
+          <li key={check.key} className={`ec-check ec-check--${check.status}`}>
+            <Mark status={STATUS[check.status].mark} />
+            <span className="ec-check__label">{check.label}</span>
+            <span className="ec-check__value">
+              {check.note || check.value || 'Pending'}
+              <span className="sr-only">, {STATUS[check.status].word}</span>
+            </span>
+          </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+/** What the note says while the call goes on, from the details as they stand. */
+function draft(checks: CheckView[], confirmed: number) {
+  if (!checks.some((c) => c.status !== 'pending')) return 'Eon writes this as the details are checked.';
+  const parts = [];
+  if (confirmed) parts.push(`${confirmed} ${confirmed === 1 ? 'detail' : 'details'} confirmed.`);
+  for (const c of checks) if (c.status === 'mismatch') parts.push(`${c.label} differs: ${lowerFirst(c.note)}.`);
+  return parts.join(' ');
+}
+
+/** "Note from Eon": a draft during the call, the written result once it has ended. Its box never changes size. */
+export function EonNote({ view, report }: { view: CallView; report: Report }) {
+  return (
+    <div className="ec-note">
+      <p className="ec-note__head">
+        <span>Note from Eon</span>
+        <span className="ec-note__state">{view.reportShown ? 'Written back' : 'Draft'}</span>
+      </p>
+      <p className="ec-note__text">{view.reportShown ? report.lines[0] : draft(view.checks, view.confirmed)}</p>
     </div>
   );
 }
@@ -226,17 +231,15 @@ export function ChecksPanel({ title, view }: { title: string; view: Pick<CallVie
 export function CallReport({ report }: { report: Report }) {
   return (
     <div className="ec-report">
-      <p className="ec-report__head">
-        <StatusMark status={report.tone === 'ok' ? 'confirmed' : 'mismatch'} tone="dark" size="md" />
-        <span className={`ec-report__status ec-report__status--${report.tone}`}>{report.status}</span>
+      <p className={`ec-report__head ec-report__head--${report.tone}`}>
+        <Mark status={report.tone === 'ok' ? 'ok' : 'attn'} />
+        {report.status}
       </p>
-      <div className="ec-report__lines">
-        {report.lines.map((line) => (
-          <p key={line} className="ec-report__line">
-            {line}
-          </p>
-        ))}
-      </div>
+      {report.lines.map((line) => (
+        <p key={line} className="ec-report__line">
+          {line}
+        </p>
+      ))}
     </div>
   );
 }
